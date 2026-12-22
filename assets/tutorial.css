@@ -128,12 +128,24 @@ orbit-reviewarea {
 figure.static-diagram {
   margin: 22px 0;
 }
-figure.static-diagram figcaption {
+figure.static-diagram figcaption,
+figure.media-figure figcaption {
   font-size: 13px;
   color: var(--muted);
   text-align: center;
   margin-top: 10px;
   line-height: 1.5;
+}
+figure.media-figure {
+  margin: 20px 0 24px;
+}
+figure.media-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-2);
 }
 
 /* Tutor / Facilitator sidenote (higher specificity than .margin-note) */

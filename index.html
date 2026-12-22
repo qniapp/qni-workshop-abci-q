@@ -48,7 +48,7 @@
 <h2>この教材の狙いと前提知識</h2>
 
 <p>
-  このワークショップでは、Python や Qiskit のコードを書く時間をすべて削り、「ゲートを動かした瞬間に位相や確率がどう変わるか」を自分の目で確かめることに集中します。
+  このワークショップでは、コードによる量子回路プログラミングよりも、ビジュアルに位相や確率の変化を確かめることに集中します。
   量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a> で詳しく扱っていますが、本教材だけでも最初から最後まで自己完結して理解できるよう、各章で必要な性質を順を追って確認します。
   <label for="sn-idx-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>会場には量子研究者（プロ）と他分野の研究者（初心者）が混在します。冒頭 3 分で「基本ルートは全員、プロ向けチャレンジは余裕がある人向け」と明言し、全員が自分のペースで触れる空気を作ってください。</span>
 </p>
@@ -61,48 +61,98 @@
 <h2>2 つの計算モード: ローカル WebGPU と ABCI-Q</h2>
 
 <p>
-  Qni WebGPU には、回路の規模に応じて役割分担する 2 つの計算モードがあります。
-  小規模回路は手元のブラウザで瞬時に動き、大規模回路は ABCI-Q の GPU ノードへ送って計算します。
+  Qni WebGPU には、回路の規模に応じて使い分ける <strong>Local（ローカル WebGPU）</strong> と <strong>GPU（ABCI-Q）</strong> の 2 つの計算モードがあります。
+  画面右上の <code>Local / GPU</code> トグルで切り替えられ、<code>GPU</code> モードを選ぶとツールバー中央に実行ボタン（<code>▷</code>）が現れます。
   <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">32 量子ビットの状態ベクトルは 2<sup>32</sup> = 4,294,967,296 個の複素数（単精度でも約 32 GB、倍精度で約 64 GB）になるため、手元のブラウザには収まりません。</span>
 </p>
 
+<figure class="media-figure">
+  <img src="assets/images/exec-mode-controls.png" alt="Qni WebGPU のツールバー比較。上段は Local モード選択時、下段は GPU モード選択時で中央に実行ボタン（▷）と完了ステータスが表示される。" />
+  <figcaption>図 0-1: ツールバー右上の <code>Local / GPU</code> 切替ボタン（上: Local モード、下: GPU モードと実行ボタン <code>▷</code>）。</figcaption>
+</figure>
+
+<h3>1〜16 量子ビット: Local モード（リアルタイム更新）</h3>
+
+<p>
+  1〜16 量子ビットの回路は、手元のブラウザの <strong>ローカル WebGPU</strong> で瞬時に計算します。
+  ゲートや表示ブロックをドラッグして動かした瞬間、状態ベクトル・振幅・確率・ブロッホ球が毎フレーム<strong>リアルタイムに更新</strong>するため、アルゴリズムの中身を解剖する実験に最適です。
+</p>
+
+<figure class="media-figure">
+  <img src="assets/images/local-mode-realtime.gif" alt="Local モードで Z ゲートやブロッホ球表示ブロックをドラッグすると、回路上の振幅・確率・ブロッホ球と下部の状態ベクトル表示がリアルタイムに変化する様子。" />
+  <figcaption>図 0-2: Local モード（1〜16 量子ビット）では、ゲートや表示ブロックを動かすたびに全状態ベクトルと表示ブロックがリアルタイムに追従する。</figcaption>
+</figure>
+
+<h3>17〜32 量子ビット: GPU モード（実行後にまとめて反映）</h3>
+
+<p>
+  17〜32 量子ビット（最大 2<sup>32</sup> ≈ 43 億通り）の回路は、<strong>ABCI-Q の GPU ノード</strong>で計算します。
+  GPU モードでは編集中の表示ブロックは未計算のまま（薄い紫の枠）になり、回路を組み終えてツールバーの<strong>実行ボタン（<code>▷</code>）を押した後</strong>に、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の結果がまとめて反映します。
+</p>
+
+<figure class="media-figure">
+  <img src="assets/images/gpu-mode-run.gif" alt="GPU モードでゲートを配置しても編集中は表示ブロックが未計算のままとなり、ツールバーの実行ボタン（▷）を押した後に計算結果が一斉に反映される様子。" />
+  <figcaption>図 0-3: GPU モード（ABCI-Q）では編集中は自動更新せず、実行ボタン（<code>▷</code>）を押した後に計算結果が表示ブロックへ反映する。</figcaption>
+</figure>
+
 <table>
   <thead>
-    <tr><th>量子ビット数</th><th>計算する場所</th><th>特徴とチュートリアルでの役割</th></tr>
+    <tr><th>計算モード</th><th>量子ビット数</th><th>更新のタイミングと役割</th></tr>
   </thead>
   <tbody>
     <tr>
+      <td><strong>Local</strong><br>（手元のブラウザ）</td>
       <td><strong>1〜16 量子ビット</strong></td>
-      <td>手元のブラウザ<br>（ローカル WebGPU）</td>
-      <td>ゲートを動かした瞬間に全状態ベクトル・振幅・ブロッホ球が毎フレーム更新する。アルゴリズムの中身を解剖する実験に使う。</td>
+      <td>ゲートや表示ブロックを動かした瞬間に毎フレーム<strong>リアルタイム更新</strong>。全状態ベクトルを見ながらアルゴリズムを解剖する。</td>
     </tr>
     <tr>
+      <td><strong>GPU</strong><br>（ABCI-Q ノード）</td>
       <td><strong>17〜32 量子ビット</strong></td>
-      <td>ABCI-Q GPU ノード<br>（<code>Run GPU</code>）</td>
-      <td>状態数は最大 2<sup>32</sup> ≈ 43 億通り。全状態ベクトルを転送せず、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列）だけを返す。</td>
+      <td>編集後に<strong>実行ボタン（<code>▷</code>）を押して計算</strong>。全状態ベクトルは送らず、ヒストグラムと置いた表示ブロックだけを返す。</td>
     </tr>
   </tbody>
 </table>
 
-<h2>まずは動作確認: 埋め込み回路の基本操作</h2>
+<h2>Qni の可視化ツールとリアルタイム性</h2>
+
+<p>
+  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な可視化ブロックと測定ゲート</strong>がすべてリアルタイムに動く点です。
+  回路のどこに置いても、その地点までの量子状態が即座に見えます。
+</p>
+
+<table>
+  <thead>
+    <tr><th>道具（パレット記号）</th><th>何がリアルタイムに見えるか</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>ブロッホ球表示</strong>（<code>Bloch</code>）</td><td>1 量子ビットの状態を 3 次元の球と矢印で表示。向きで位相と重ね合わせ、矢印の長さでもつれの有無がわかる。</td></tr>
+    <tr><td><strong>確率表示</strong>（<code>Probability</code>）</td><td>対象の量子ビットが <code>|0⟩</code>・<code>|1⟩</code> になる確率を棒グラフとパーセントで表示。</td></tr>
+    <tr><td><strong>振幅表示</strong>（<code>Amps</code>）</td><td>各状態の確率振幅（円の大きさ）と位相（針の角度）を複素数としてそのまま表示。</td></tr>
+    <tr><td><strong>密度行列表示</strong>（<code>Density</code>）</td><td>部分系の状態やもつれの強さを行列の各成分（大きさ・位相）で表示。</td></tr>
+    <tr><td><strong>サンプル表示</strong>（<code>Sample</code>）</td><td>量子状態を壊さずに、その地点で測定したら何が出るかの標本を 1 回表示。</td></tr>
+    <tr><td><strong>測定ゲート</strong>（<code>Measure</code>）</td><td>量子ビットを実際に測定して古典ビット（0 / 1）へ確定。回路を編集するたびに測定結果もリアルタイムに反応する。</td></tr>
+  </tbody>
+</table>
+
+<h2>まずは動作確認: 可視化ブロックを動かしてみよう</h2>
 
 <p>
   本教材の途中には、本物の Qni WebGPU 回路をそのまま埋め込んでいます。
-  まずは下の青い枠を一度クリックして操作可能にし、基本操作 4 つを試しましょう。
+  下の回路には <code>|0⟩ → H → T → Bloch</code> が並んでいます。青い枠を一度クリックして操作可能にし、ブロッホ球をゲートの間へドラッグしたり、パレットから他の可視化ブロックや測定ゲートを置いたりして、リアルタイムに変わる様子を確かめましょう。
   <label for="sn-idx-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここで会場を軽く見回り、ブラウザが WebGPU に対応しているか（Chrome / Edge 推奨）と、ABCI-Q へのログインが完了しているかを確認します。エラーが出た参加者には別ブラウザへの切り替えを案内してください。</span>
 </p>
 
 <div class="handson-box">
-  <div class="handson-title">動作確認: 4 つの基本操作</div>
+  <div class="handson-title">動作確認: リアルタイム可視化と 4 つの基本操作</div>
   <ol>
-    <li><strong>ゲートを置く:</strong> パレットから <code>Z</code> ゲートをドラッグして、<code>H</code> と <code>Bloch</code> の間に置いてみましょう。ブロッホ球の矢印が 180° 反対側へ回転します。</li>
-    <li><strong>ゲートを消す:</strong> いま置いた <code>Z</code> ゲートをドラッグして回路の枠外へ離すと消えます。</li>
-    <li><strong>元に戻す（Undo）:</strong> 操作をやり直したいときは、左上の Undo ボタン（または <code>Ctrl+Z</code> / <code>Cmd+Z</code>）で 1 手前へ戻れます。</li>
+    <li><strong>表示ブロックを動かす:</strong> 右端の <code>Bloch</code> をドラッグして、<code>H</code> の前（<code>|0⟩</code> の直後）や <code>H</code> と <code>T</code> の間へ移動してみましょう。置いた地点の状態に合わせて矢印がリアルタイムに向きを変えます。</li>
+    <li><strong>他の可視化ツールや測定を置く:</strong> パレットから <code>Probability</code>・<code>Amps</code>・<code>Density</code>・<code>Sample</code>・<code>Measure</code> をドラッグして回路に置き、どれもリアルタイムに更新する様子を確かめましょう。</li>
+    <li><strong>ゲートを消す・元に戻す:</strong> 置いたブロックを回路の枠外へドラッグすると消えます。やり直したいときは左上の Undo ボタン（<code>Ctrl+Z</code> / <code>Cmd+Z</code>）で 1 手前へ戻れます。</li>
     <li><strong>フル画面で開く:</strong> 左下の青い「Qniで開く」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が新しいタブで開きます。</li>
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="1" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="1" palette="[&quot;Bloch&quot;,&quot;Probability&quot;,&quot;Amps&quot;,&quot;Density&quot;,&quot;Sample&quot;,&quot;Measure&quot;,&quot;H&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;T&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>3 時間の全体マップ</h2>
 
@@ -129,16 +179,20 @@
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="Qni WebGPU で手元のブラウザ（ローカル WebGPU）だけでリアルタイム計算できる上限は何量子ビットですか？"
-    answer="16 量子ビット（17〜32 量子ビットは ABCI-Q の Run GPU で計算する）"
+    question="Qni WebGPU で手元のブラウザ（Local モード）だけでリアルタイム計算できる上限は何量子ビットですか？"
+    answer="16 量子ビット（17〜32 量子ビットは GPU モードで ABCI-Q へ送って計算する）"
   ></orbit-prompt>
   <orbit-prompt
-    question="32 量子ビットの計算で ABCI-Q が全状態ベクトルをブラウザへ送らない理由は？"
-    answer="状態数が 2³² ≈ 43 億通り（約 32〜64 GB）に達し、ブラウザのメモリや通信帯域に収まらないため"
+    question="Local モードと GPU モード（ABCI-Q）では、表示ブロックが更新されるタイミングにどんな違いがありますか？"
+    answer="Local モードはゲートや表示ブロックを動かすたびにリアルタイムに更新するが、GPU モードは編集後に実行ボタン（▷）を押してからまとめて反映する。"
   ></orbit-prompt>
   <orbit-prompt
-    question="17〜32 量子ビットの回路を ABCI-Q で実行したとき、全状態ベクトルの代わりに何が返ってきますか？"
-    answer="測定結果のヒストグラムと、回路上に置いた表示ブロック（部分確率・ブロッホ球・密度行列）の計算結果"
+    question="32 量子ビットの計算で ABCI-Q が全状態ベクトルをブラウザへ送らず、代わりに返すものは何ですか？"
+    answer="測定結果のヒストグラムと、回路上に置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の計算結果"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="量子状態を壊さずに 1 回のサンプリング結果だけを見たいとき、測定ゲート（Measure）の代わりに使える表示ブロックはどれですか？"
+    answer="サンプル表示ブロック（Sample）"
   ></orbit-prompt>
   <orbit-prompt
     cloze="埋め込み回路の左下の「{Qniで開く}」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が開く"
