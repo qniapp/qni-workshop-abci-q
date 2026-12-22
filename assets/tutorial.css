@@ -107,6 +107,7 @@ code {
   .content-with-margin > figure,
   .content-with-margin > .formula,
   .content-with-margin > orbit-reviewarea,
+  .content-with-margin > qni-webgpu-circuit,
   .content-with-margin > .handson-box,
   .content-with-margin > .work-box,
   .content-with-margin > details,
@@ -135,8 +136,8 @@ figure.static-diagram figcaption {
   line-height: 1.5;
 }
 
-/* Tutor / Facilitator sidenote */
-.margin-note--tutor {
+/* Tutor / Facilitator sidenote (higher specificity than .margin-note) */
+.margin-note.margin-note--tutor {
   border-left: 3px solid var(--teal);
   background: #f0f9f7;
   padding: 10px 12px;
@@ -151,7 +152,7 @@ figure.static-diagram figcaption {
   color: var(--teal);
   margin-right: 6px;
 }
-label.margin-note__toggle--tutor::after {
+label.margin-note__toggle.margin-note__toggle--tutor::after {
   background: #d8f1ec;
   color: var(--teal);
   content: "講師";
@@ -159,12 +160,14 @@ label.margin-note__toggle--tutor::after {
   padding: 1px 5px;
 }
 @media (min-width: 700px) {
-  .margin-note--tutor {
+  .margin-note.margin-note--tutor {
     background: #f4faf8;
     padding: 8px 12px 8px 14px;
     border-left: 3px solid var(--teal);
+    width: calc(100cqw - var(--prose-width) - 28px);
+    margin: 2px calc(var(--prose-width) - 100cqw) 14px 28px;
   }
-  label.margin-note__toggle--tutor::after {
+  label.margin-note__toggle.margin-note__toggle--tutor::after {
     background: #d8f1ec;
     padding: 0 4px;
     cursor: default;
@@ -206,7 +209,6 @@ qni-webgpu-circuit {
   display: block;
   clear: both;
   width: 100%;
-  max-width: 980px;
   margin: 24px 0;
 }
 
