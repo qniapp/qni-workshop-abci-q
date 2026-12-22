@@ -5,8 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>触って理解する NISQ（QAOA）と FTQC（誤り訂正）の 32 量子ビット実践 | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
 <div class="page-shell">
@@ -147,7 +161,7 @@
 <h3>2. <probability-display></probability-display> 確率表示ブロックと <measurement-gate></measurement-gate> 測定ゲート: 確率分布と確定結果を見比べたいとき</h3>
 
 <p>
-  <probability-display></probability-display> 確率表示ブロックは量子状態を壊さずに理論上の確率分布（ここではベル状態の <code>|00⟩</code> 50%・<code>|11⟩</code> 50%）を読み取れるため、第 2〜3 章の QAOA 評価で活躍します。
+  <probability-display></probability-display> 確率表示ブロックは量子状態を壊さずに理論上の確率分布（ここではベル状態の \(|00\rangle\) 50%・\(|11\rangle\) 50%）を読み取れるため、第 2〜3 章の QAOA 評価で活躍します。
   一方、<measurement-gate></measurement-gate> 測定ゲートは実際に 0 / 1 へ確定させるゲートで、パレットから <x-gate></x-gate> などを置いて回路を動かすと測定結果もリアルタイムに反応します。
 </p>
 
@@ -157,7 +171,7 @@
 
 <p>
   下の回路で <z-gate></z-gate> を外したり戻したりしても、右端の <probability-display></probability-display> 確率表示ブロックは 50% / 50% のまま変わりません。
-  ところが <amps-display></amps-display> 振幅表示ブロックを見ると、<code>|11⟩</code> の針が 180° 反転するのが一目でわかります。確率表示ブロックだけでは隠れてしまう位相バグや量子干渉を見抜くときに使います（第 1〜2 章で詳しく扱います）。
+  ところが <amps-display></amps-display> 振幅表示ブロックを見ると、\(|11\rangle\) の針が 180° 反転するのが一目でわかります。確率表示ブロックだけでは隠れてしまう位相バグや量子干渉を見抜くときに使います（第 1〜2 章で詳しく扱います）。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;Z&quot;,&quot;S&quot;,&quot;T&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Z&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;],[1],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -166,7 +180,7 @@
 
 <p>
   もつれた 2 量子ビットから <code>q0</code> だけを取り出すと、対角成分（0 と 1 の確率）だけが残る「混合状態」になります。
-  下の回路から CNOT（<control-gate></control-gate> と <x-gate></x-gate>）を外して独立な重ね合わせ <code>|+⟩</code> に戻すと、非対角成分（コヒーレンス）がくっきり現れて「純粋状態」との違いがリアルタイムに見えます。
+  下の回路から CNOT（<control-gate></control-gate> と <x-gate></x-gate>）を外して独立な重ね合わせ \(|+\rangle\) に戻すと、非対角成分（コヒーレンス）がくっきり現れて「純粋状態」との違いがリアルタイムに見えます。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Density&quot;,&quot;H&quot;,&quot;•&quot;,&quot;X&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Density&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>

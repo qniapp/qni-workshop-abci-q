@@ -5,8 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>大規模もつれ状態と 32 量子ビットのノイズ伝播 | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
 <div class="page-shell">
@@ -87,17 +101,17 @@
 <h2>なぜ 1 本の位相エラーが離れた q0 に集まるのか</h2>
 
 <p>
-  GHZ 状態 <code>(|00...0⟩ + |11...1⟩)/√2</code> は、「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
-  この状態のどのワイヤ（たとえば q3 や q15）に位相回転 <code>Rz(θ)</code> をかけても、<code>|00...0⟩</code> には <code>-θ/2</code>、<code>|11...1⟩</code> には <code>+θ/2</code> が掛かり、全体として相対位相 <code>e<sup>iθ</sup></code> が <code>|11...1⟩</code> の枝だけに乗ります。
+  GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) は、「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
+  この状態のどのワイヤ（たとえば q3 や q15）に位相回転 <code>Rz(θ)</code> をかけても、\(|00\cdots 0\rangle\) には <code>-θ/2</code>、\(|11\cdots 1\rangle\) には <code>+θ/2</code> が掛かり、全体として相対位相 <code>e<sup>iθ</sup></code> が \(|11\cdots 1\rangle\) の枝だけに乗ります。
 </p>
 
 <div class="formula">
-  (|00...0⟩ + e<sup>iθ</sup>|11...1⟩)/√2  ──逆 CNOT（もつれを解く）──▶  ((|0⟩ + e<sup>iθ</sup>|1⟩)/√2) |0...0⟩
+  $\frac{|00\cdots 0\rangle + e^{i\theta}|11\cdots 1\rangle}{\sqrt{2}} \xrightarrow{\text{逆 CNOT（もつれを解く）}} \left(\frac{|0\rangle + e^{i\theta}|1\rangle}{\sqrt{2}}\right)|0\cdots 0\rangle$
 </div>
 
 <p>
-  最後に逆向きの CNOT でもつれを解くと、q1〜q31 はすべて <code>|0⟩</code> に戻り、<strong>どのワイヤで起きた位相エラーもすべて q0 のブロッホ球へ集約します</strong>。
-  <label for="sn-c5-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c5-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「触っていない q0 の針だけが回る」のは参加者が一番驚く瞬間です。上の 1 行の式を見せて「|11...1⟩ の枝に付いた位相は全ビット共通だから、もつれを解くと先頭の q0 に集まる」と解説すると、直感と数式がピタッと一致します。</span>
+  最後に逆向きの CNOT でもつれを解くと、q1〜q31 はすべて \(|0\rangle\) に戻り、<strong>どのワイヤで起きた位相エラーもすべて q0 のブロッホ球へ集約します</strong>。
+  <label for="sn-c5-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c5-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「触っていない q0 の針だけが回る」のは参加者が一番驚く瞬間です。上の 1 行の式を見せて「\(|11\cdots 1\rangle\) の枝に付いた位相は全ビット共通だから、もつれを解くと先頭の q0 に集まる」と解説すると、直感と数式がピタッと一致します。</span>
 </p>
 
 <h2>ハンズオン 5-1: まず 8 量子ビット GHZ で局所エラーの集約を見る</h2>
@@ -106,8 +120,8 @@
   <div class="handson-title">やるべきこと（8 量子ビット・ローカル WebGPU）</div>
   <ol>
     <li>下の埋め込み回路で、中央（もつれ中）にある q0 と q3 の <bloch-display></bloch-display> ブロッホ球表示ブロック を見ます。どちらも矢印の長さが 0（球の中心に潰れた完全混合状態）になっています。</li>
-    <li>右側の逆 CNOT でもつれをほどいた直後の <bloch-display></bloch-display> ブロッホ球表示ブロック を見ます。位相エラー <code>Rz(π/2)</code> を入れた q3 自身は元の <code>|0⟩</code>（真上）に戻っているのに、<strong>まったく触っていない q0 のブロッホ球が 90° 回転している</strong> ことを確認します。</li>
-    <li>q3 の <code>Rz(π/2)</code> を削除すると、q0 の末尾の <probability-display></probability-display> 確率表示ブロック が 50%/50% から <code>|00⟩</code>（100%）へ戻ることも確かめます。</li>
+    <li>右側の逆 CNOT でもつれをほどいた直後の <bloch-display></bloch-display> ブロッホ球表示ブロック を見ます。位相エラー <code>Rz(π/2)</code> を入れた q3 自身は元の \(|0\rangle\)（真上）に戻っているのに、<strong>まったく触っていない q0 のブロッホ球が 90° 回転している</strong> ことを確認します。</li>
+    <li>q3 の <code>Rz(π/2)</code> を削除すると、q0 の末尾の <probability-display></probability-display> 確率表示ブロック が 50%/50% から \(|00\rangle\)（100%）へ戻ることも確かめます。</li>
   </ol>
 </div>
 
@@ -120,7 +134,7 @@
   <ol>
     <li>下のボタンから 32 量子ビット GHZ 回路を開き、ABCI-Q 上で <code>Run GPU</code> を押します。</li>
     <li>32 本の真ん中にある q15 に入れた <code>Rz(π/2)</code> が、逆 CNOT 後に離れた q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック と <probability-display></probability-display> 確率表示ブロック（50% / 50%）へ丸ごと集約することを確認します。</li>
-    <li>q15 の角度を <code>Rz(π)</code> に変えて再実行すると、q0 の出力が <code>|00⟩</code> から <code>|10⟩</code> へ 100% 反転します。</li>
+    <li>q15 の角度を <code>Rz(π)</code> に変えて再実行すると、q0 の出力が \(|00\rangle\) から \(|10\rangle\) へ 100% 反転します。</li>
   </ol>
   <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q Run GPU 用）を開く ↗</a>
   <div class="pro-challenge">

@@ -5,8 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ビット反転誤り訂正の基礎（3 量子ビット符号） | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
 <div class="page-shell">
@@ -49,19 +63,19 @@
 
 <p>
   古典コンピュータでビット反転ノイズ（<code>0 ↔ 1</code>）を防ぐ一番簡単な方法は、同じビットを 3 つにコピーして多数決を取ることです（<code>0 → 000</code>, <code>1 → 111</code>）。
-  しかし量子コンピュータには<strong>クローン禁止定理</strong>があるため、未知の重ね合わせ状態 <code>|ψ⟩ = α|0⟩ + β|1⟩</code> をそのまま 3 つ複製して <code>|ψ⟩|ψ⟩|ψ⟩</code> にすることは物理法則として不可能です。
-  <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。ここで「コピー（|ψ⟩|ψ⟩|ψ⟩）ではなく、もつれ（α|000⟩ + β|111⟩）で符号化する」という違いをはっきり言語化すると、初心者のモヤモヤが一気に解消します。</span>
+  しかし量子コンピュータには<strong>クローン禁止定理</strong>があるため、未知の重ね合わせ状態 \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\) をそのまま 3 つ複製して \(|\psi\rangle|\psi\rangle|\psi\rangle\) にすることは物理法則として不可能です。
+  <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。ここで「コピー（\(|\psi\rangle|\psi\rangle|\psi\rangle\)）ではなく、もつれ（\(\alpha|000\rangle + \beta|111\rangle\)）で符号化する」という違いをはっきり言語化すると、初心者のモヤモヤが一気に解消します。</span>
 </p>
 
 <h2>コピーではなく「もつれ」で符号化する</h2>
 
 <p>
-  そこで 3 量子ビット符号では、未知の状態 <code>α|0⟩ + β|1⟩</code> を q0 に置き、<code>|0⟩</code> に初期化した q1・q2 へ CNOT ゲートを 2 回かけます。
-  すると複製ではなく、基底 <code>|0⟩</code> と <code>|1⟩</code> に沿ってもつれた 3 量子ビット状態が生まれます。
+  そこで 3 量子ビット符号では、未知の状態 \(\alpha|0\rangle + \beta|1\rangle\) を q0 に置き、\(|0\rangle\) に初期化した q1・q2 へ CNOT ゲートを 2 回かけます。
+  すると複製ではなく、基底 \(|0\rangle\) と \(|1\rangle\) に沿ってもつれた 3 量子ビット状態が生まれます。
 </p>
 
 <div class="formula">
-  (α|0⟩ + β|1⟩)|00⟩  ──CNOT(q0→q1), CNOT(q0→q2)──▶  α|000⟩ + β|111⟩
+  $(\alpha|0\rangle + \beta|1\rangle)|00\rangle \xrightarrow{\mathrm{CNOT}(q_0\to q_1),\;\mathrm{CNOT}(q_0\to q_2)} \alpha|000\rangle + \beta|111\rangle$
 </div>
 
 <p>
@@ -74,10 +88,10 @@
     <tr><th>エラー箇所</th><th>エラー直後の状態</th><th>復号 CNOT 後の状態</th><th>トフォリ（q1,q2 → q0）後</th></tr>
   </thead>
   <tbody>
-    <tr><td>エラーなし</td><td><code>α|000⟩ + β|111⟩</code></td><td><code>(α|0⟩ + β|1⟩)|00⟩</code></td><td>q0 はそのまま <code>α|0⟩ + β|1⟩</code></td></tr>
-    <tr><td>q0 が反転</td><td><code>α|100⟩ + β|011⟩</code></td><td><code>(α|1⟩ + β|0⟩)|11⟩</code></td><td>q1=1, q2=1 なので q0 を反転 → 復元</td></tr>
-    <tr><td>q1 が反転</td><td><code>α|010⟩ + β|101⟩</code></td><td><code>(α|0⟩ + β|1⟩)|10⟩</code></td><td>q0 はすでに元の状態のまま</td></tr>
-    <tr><td>q2 が反転</td><td><code>α|001⟩ + β|110⟩</code></td><td><code>(α|0⟩ + β|1⟩)|01⟩</code></td><td>q0 はすでに元の状態のまま</td></tr>
+    <tr><td>エラーなし</td><td>\(\alpha|000\rangle + \beta|111\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|00\rangle\)</td><td>q0 はそのまま \(\alpha|0\rangle + \beta|1\rangle\)</td></tr>
+    <tr><td>q0 が反転</td><td>\(\alpha|100\rangle + \beta|011\rangle\)</td><td>\((\alpha|1\rangle + \beta|0\rangle)|11\rangle\)</td><td>q1=1, q2=1 なので q0 を反転 → 復元</td></tr>
+    <tr><td>q1 が反転</td><td>\(\alpha|010\rangle + \beta|101\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|10\rangle\)</td><td>q0 はすでに元の状態のまま</td></tr>
+    <tr><td>q2 が反転</td><td>\(\alpha|001\rangle + \beta|110\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|01\rangle\)</td><td>q0 はすでに元の状態のまま</td></tr>
   </tbody>
 </table>
 
@@ -114,7 +128,7 @@
 </p>
 
 <p>
-  そこで実際の誤り耐性量子計算では、<strong>データを <code>α|000⟩ + β|111⟩</code> に符号化したまま一度も解かずに、別の補助ビットへ「エラーの場所だけ」を写し取って修復する</strong>方法を使います。
+  そこで実際の誤り耐性量子計算では、<strong>データを \(\alpha|000\rangle + \beta|111\rangle\) に符号化したまま一度も解かずに、別の補助ビットへ「エラーの場所だけ」を写し取って修復する</strong>方法を使います。
   次の節（<a href="ch4-qec.html">4.2 非破壊シンドローム測定と自動訂正</a>）で、その 5 量子ビット回路を実際に動かします。
 </p>
 

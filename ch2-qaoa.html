@@ -5,8 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>QAOA の仕組みを 4 量子ビットで解剖する | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
 <div class="page-shell">
@@ -70,7 +84,7 @@
 
 <ol>
   <li><strong>初期化（全ビットに <code>H</code>）:</strong> 全 16 通りの塗り分けを、すべて同じ確率（6.25%）・同じ位相（0°）で重ね合わせます。</li>
-  <li><strong>コスト層（各辺に <code>CNOT - Rz(γ) - CNOT</code>）:</strong> 辺でつながった 2 頂点が「同じ色（<code>00</code> または <code>11</code>）」なら <code>-γ/2</code>、「違う色（<code>01</code> または <code>10</code>）」なら <code>+γ/2</code> だけ位相を回します。
+  <li><strong>コスト層（各辺に <code>CNOT - Rz(γ) - CNOT</code>）:</strong> 辺でつながった 2 頂点が「同じ色（<code>00</code> または <code>11</code>）」なら \(-\gamma/2\)、「違う色（<code>01</code> または <code>10</code>）」なら \(+\gamma/2\) だけ位相を回します。
     <label for="sn-c2-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">CNOT で 2 ビットの XOR（同じなら 0、違うなら 1）を標的ビットへ写し、Rz(γ) で位相を付けてから、2 つ目の CNOT で標的ビットを元に戻します。この 3 ゲートをまとめて Rzz(γ) と呼びます。</span>
     この時点では確率はまだ 16 通りとも 6.25% のままですが、<strong>カット数が多い状態ほど位相が大きく回った状態</strong>になります。
   </li>
@@ -81,7 +95,7 @@
 
 <p>
   コスト層の 3 ゲートが各辺の 2 ビット（<code>q0, q1</code>）に対してどう働くか、4 通りすべての基底状態で追ってみましょう。
-  1 つ目の CNOT が 2 ビットの排他的論理和（XOR: 同じ色なら <code>0</code>、違う色なら <code>1</code>）を <code>q1</code> へ写し、<code>Rz(γ)</code> がその <code>0 / 1</code> に応じて <code>-γ/2</code> または <code>+γ/2</code> の位相を付け、2 つ目の CNOT が <code>q1</code> を元の値へ戻します（アンコンピュート）。
+  1 つ目の CNOT が 2 ビットの排他的論理和（XOR: 同じ色なら <code>0</code>、違う色なら <code>1</code>）を <code>q1</code> へ写し、<code>Rz(γ)</code> がその <code>0 / 1</code> に応じて \(-\gamma/2\) または \(+\gamma/2\) の位相を付け、2 つ目の CNOT が <code>q1</code> を元の値へ戻します（アンコンピュート）。
   <label for="sn-c2-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>初心者は「なぜ最後に CNOT をもう 1 回かけるのか」で引っかかりやすいです。「位相だけを残してビットの値自体は元に戻す（アンコンピュート）」と強調すると腹落ちします。</span>
 </p>
 
@@ -90,16 +104,16 @@
     <tr><th>元の 2 ビット</th><th>辺は切れる？</th><th>1 回目 CNOT 後</th><th>Rz(γ) の位相</th><th>2 回目 CNOT 後</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>|00⟩</code></td><td>切れない（同色）</td><td><code>|00⟩</code></td><td><code>-γ/2</code></td><td><code>e<sup>-iγ/2</sup>|00⟩</code></td></tr>
-    <tr><td><code>|01⟩</code></td><td><strong>切れる（異色）</strong></td><td><code>|01⟩</code></td><td><code>+γ/2</code></td><td><code>e<sup>+iγ/2</sup>|01⟩</code></td></tr>
-    <tr><td><code>|10⟩</code></td><td><strong>切れる（異色）</strong></td><td><code>|11⟩</code></td><td><code>+γ/2</code></td><td><code>e<sup>+iγ/2</sup>|10⟩</code></td></tr>
-    <tr><td><code>|11⟩</code></td><td>切れない（同色）</td><td><code>|10⟩</code></td><td><code>-γ/2</code></td><td><code>e<sup>-iγ/2</sup>|11⟩</code></td></tr>
+    <tr><td>\(|00\rangle\)</td><td>切れない（同色）</td><td>\(|00\rangle\)</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|00\rangle\)</td></tr>
+    <tr><td>\(|01\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|01\rangle\)</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|01\rangle\)</td></tr>
+    <tr><td>\(|10\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|11\rangle\)</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|10\rangle\)</td></tr>
+    <tr><td>\(|11\rangle\)</td><td>切れない（同色）</td><td>\(|10\rangle\)</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|11\rangle\)</td></tr>
   </tbody>
 </table>
 
 <p>
   これをリングの 4 辺すべてに順番にかけると、カット数が 4 本の最適解（<code>0101, 1010</code>）には <code>+2γ</code>、2 本の中間解には <code>0</code>、0 本の最悪解（<code>0000, 1111</code>）には <code>-2γ</code> の位相が乗ります。
-  続いてミキサー層の <code>Rx(β)</code> を全ビットへかけると、1 ビット違いの隣り合う状態どうしが混ざり合い、位相の揃った最適解 <code>|0101⟩, |1010⟩</code> では波が強め合い（建設的干渉）、最悪解 <code>|0000⟩, |1111⟩</code> では波が打ち消し合います（破壊的干渉）。
+  続いてミキサー層の <code>Rx(β)</code> を全ビットへかけると、1 ビット違いの隣り合う状態どうしが混ざり合い、位相の揃った最適解 \(|0101\rangle,\; |1010\rangle\) では波が強め合い（建設的干渉）、最悪解 \(|0000\rangle,\; |1111\rangle\) では波が打ち消し合います（破壊的干渉）。
 </p>
 
 <div class="static-diagram wide">
@@ -176,7 +190,7 @@
 <h2>インタラクティブ観察: 位相の差が確率へ変わる瞬間</h2>
 
 <p>
-  下の図で「Step 1 → Step 2 → Step 3」を切り替えてみてください。最適角度 <code>(γ=3π/4, Rx=π/4)</code> のとき、Step 2 では確率が 6.25% のまま位相の針だけが +90°（最悪）・0°（中間）・-90°（最適）の 3 方向に分かれ、Step 3 で最適解 <code>|0101⟩</code> と <code>|1010⟩</code> が一気に 53.1% まで膨らみます。
+  下の図で「Step 1 → Step 2 → Step 3」を切り替えてみてください。最適角度 <code>(γ=3π/4, Rx=π/4)</code> のとき、Step 2 では確率が 6.25% のまま位相の針だけが +90°（最悪）・0°（中間）・-90°（最適）の 3 方向に分かれ、Step 3 で最適解 \(|0101\rangle\) と \(|1010\rangle\) が一気に 53.1% まで膨らみます。
 </p>
 
 <div class="qaoa-lab">
@@ -245,7 +259,7 @@
   <ol>
     <li>下の埋め込み回路をクリックして右へスクロールし、4 本の辺（q0-q1, q1-q2, q2-q3, q3-q0）に順に <code>CNOT - Rz(3π/4) - CNOT</code> が並んでいることを確認します。</li>
     <li>パレットから <amps-display></amps-display> 振幅表示ブロック を回路の途中（コスト層直後や末尾）へドラッグして置くと、上の図解と同じ位相の色分けと確率の立ち上がりをその場で観察できます。</li>
-    <li>一番右の <probability-display></probability-display> 確率表示ブロック 2 つを見て、どちらも <code>|01⟩</code> と <code>|10⟩</code> の合計が <strong>75.0%</strong>（期待カット数 3.00 / 4 本）になっていることを確かめます。</li>
+    <li>一番右の <probability-display></probability-display> 確率表示ブロック 2 つを見て、どちらも \(|01\rangle\) と \(|10\rangle\) の合計が <strong>75.0%</strong>（期待カット数 3.00 / 4 本）になっていることを確かめます。</li>
   </ol>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ:</strong> 「Qniで開く」からフル画面で開き、末尾にもう 1 層（コスト層＋ミキサー層、p=2）を継ぎ足して最適解の確率をさらに引き上げてみましょう。

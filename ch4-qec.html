@@ -5,8 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>非破壊シンドローム測定と自動訂正 | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
 <div class="page-shell">
@@ -48,16 +62,16 @@
 <h2>なぜデータを直接測らず、パリティだけ測るのか</h2>
 
 <p>
-  未知の状態 <code>α|0⟩ + β|1⟩</code> を 2 つの CNOT で <code>α|000⟩ + β|111⟩</code> へ符号化したあと、データビット <code>d0, d1, d2</code> を直接測定すると重ね合わせが壊れてしまいます。
+  未知の状態 \(\alpha|0\rangle + \beta|1\rangle\) を 2 つの CNOT で \(\alpha|000\rangle + \beta|111\rangle\) へ符号化したあと、データビット <code>d0, d1, d2</code> を直接測定すると重ね合わせが壊れてしまいます。
   そこで補助ビット <code>s0, s1</code> を追加し、4 本の CNOT で「隣り合うデータビットが一致しているか（パリティ）」だけを写し取ります。
-  <label for="sn-c4-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">s0 = d0 ⊕ d1、s1 = d1 ⊕ d2 は、それぞれ 2 つのデータビットが「同じなら 0、違うなら 1」になります。全体の α|000⟩ + β|111⟩ の重ね合わせには一切触れずに、エラーの位置情報だけを取り出せます。</span>
+  <label for="sn-c4-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">s0 = d0 ⊕ d1、s1 = d1 ⊕ d2 は、それぞれ 2 つのデータビットが「同じなら 0、違うなら 1」になります。全体の \(\alpha|000\rangle + \beta|111\rangle\) の重ね合わせには一切触れずに、エラーの位置情報だけを取り出せます。</span>
 </p>
 
 <p>
-  なぜパリティを測っても重ね合わせが壊れないのか、<code>|000⟩</code> の枝と <code>|111⟩</code> の枝を並べて確認しましょう。
-  エラーがないとき、<code>|000⟩</code> でも <code>|111⟩</code> でも隣り合うビットは同じ値なので、<code>(s0, s1)</code> はどちらも <code>(0, 0)</code> になります。
-  <code>d1</code> だけが反転して <code>α|010⟩ + β|101⟩</code> になったときも、<code>010</code> と <code>101</code> のどちらの枝でも <code>(s0, s1) = (1, 1)</code> で完全に一致するため、<code>s0, s1</code> はデータと分離（直積）して<strong>エラーの場所だけを教えます</strong>。
-  <label for="sn-c4-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「|000⟩ と |111⟩ の両方で (s0, s1) が同じ値になるから、もつれずにエラー位置だけを取り出せる」という仕組みは、表面符号のスタビライザ測定と本質的に同じです。スライドでもこの 2 枝の対比を強調すると理解が一気に深まります。</span>
+  なぜパリティを測っても重ね合わせが壊れないのか、\(|000\rangle\) の枝と \(|111\rangle\) の枝を並べて確認しましょう。
+  エラーがないとき、\(|000\rangle\) でも \(|111\rangle\) でも隣り合うビットは同じ値なので、<code>(s0, s1)</code> はどちらも <code>(0, 0)</code> になります。
+  <code>d1</code> だけが反転して \(\alpha|010\rangle + \beta|101\rangle\) になったときも、<code>010</code> と <code>101</code> のどちらの枝でも <code>(s0, s1) = (1, 1)</code> で完全に一致するため、<code>s0, s1</code> はデータと分離（直積）して<strong>エラーの場所だけを教えます</strong>。
+  <label for="sn-c4-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「\(|000\rangle\) と \(|111\rangle\) の両方で (s0, s1) が同じ値になるから、もつれずにエラー位置だけを取り出せる」という仕組みは、表面符号のスタビライザ測定と本質的に同じです。スライドでもこの 2 枝の対比を強調すると理解が一気に深まります。</span>
 </p>
 
 <div class="work-box">
@@ -90,8 +104,8 @@
   <div class="handson-title">やるべきこと（5 量子ビット: データ 3 + 補助 2）</div>
   <ol>
     <li>下の埋め込み回路をクリックし、左端の <bloch-display></bloch-display> ブロッホ球表示ブロック（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
-    <li>補助ビット（下 2 本: s0, s1）に置いた <probability-display></probability-display> 確率表示ブロック が <strong><code>|11⟩</code>（100%）</strong> を指していることを確認します。</li>
-    <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック が <code>|10⟩ → |11⟩ → |01⟩</code> と切り替わりながら、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック は一切ぶれずに保たれます。</li>
+    <li>補助ビット（下 2 本: s0, s1）に置いた <probability-display></probability-display> 確率表示ブロック が <strong>\(|11\rangle\)（100%）</strong> を指していることを確認します。</li>
+    <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック が \(|10\rangle \to |11\rangle \to |01\rangle\) と切り替わりながら、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック は一切ぶれずに保たれます。</li>
     <li>パレットから <code>X</code> ゲートをもう 1 個ドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロック が崩れることも確かめてみましょう。</li>
   </ol>
   <div class="pro-challenge">
