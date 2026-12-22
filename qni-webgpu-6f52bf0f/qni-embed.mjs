@@ -2,7 +2,7 @@ import { QniStartupError, classifyStartupError, preflightSync, diagnoseWebGpu } 
 export { QniStartupError, classifyStartupError, preflightSync, diagnoseWebGpu, STARTUP_ERROR_CODES, renderStartupError, detectPlatform, startupErrorContent } from './qni-embed-error.mjs'
 
 export const EMBED_API_VERSION = 1
-const buildSourceCommit = 'ba3d3f71e4f2a69f3529966f9b57061bcfbfac6b'
+const buildSourceCommit = '6f52bf0f18ef5f715878857b2b3863f9d01ec2e9'
 export const SOURCE_COMMIT = /^[0-9a-f]{40}$/i.test(buildSourceCommit) ? buildSourceCommit : 'unknown'
 
 let start_embed

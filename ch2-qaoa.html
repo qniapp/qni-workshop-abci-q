@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>第 2 章 2.3: 4 qubit QAOA を回路で動かす | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222c" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222c"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261223a" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261223a"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -96,7 +96,12 @@
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[1,&quot;Rz(3π/4)&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;,1],[1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
-  この 3 ゲートのかたまり（まとめて <code>Rzz(γ)</code> と呼びます）をリングの 4 辺すべてに順番にかけると、カット数が 4 本の最適解（\(|0101\rangle, |1010\rangle\)）には \(+2\gamma\)、2 本の中間解には \(0\)、0 本の最悪解（\(|0000\rangle, |1111\rangle\)）には \(-2\gamma\) の位相が乗ります。
+  この 3 ゲートのかたまりは量子計算で頻出するため、まとめて <strong><rzz-gate></rzz-gate>(\(\gamma\)) ゲート</strong>（\(R_{ZZ}(\gamma) = e^{-i\frac{\gamma}{2} Z \otimes Z}\)）と呼びます。
+  Qni WebGPU では、同じ列の 2 本のワイヤへ <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
+</p>
+
+<p>
+  リングの 4 辺すべてに <rzz-gate></rzz-gate>(\(\gamma\)) を順番にかけると、カット数が 4 本の最適解（\(|0101\rangle, |1010\rangle\)）には \(+2\gamma\)、2 本の中間解には \(0\)、0 本の最悪解（\(|0000\rangle, |1111\rangle\)）には \(-2\gamma\) の位相が乗ります。
 </p>
 
 <h2>ミキサー層の部品: 全ビットに Rx(β) をかけて干渉させる</h2>
@@ -111,23 +116,20 @@
   すると、位相の揃った最適解 \(|0101\rangle, |1010\rangle\) では周りの状態から流れ込んだ振幅が強め合い（<strong>建設的干渉</strong>）、逆向きの位相を持つ最悪解 \(|0000\rangle, |1111\rangle\) では打ち消し合います（<strong>破壊的干渉</strong>）。
 </p>
 
-<div class="tutorial-note future">
-  <p><strong>今後の Qni WebGPU アップデート予定:</strong> 下の埋め込み回路は現在の機能（<code>CNOT - Rz(3π/4) - CNOT</code> と即値角度）で組んでいます。本番までには、1 列で置ける <code>Rzz</code> ゲートと角度スライダー（パラメータバインディング）が追加され、同じ回路がよりコンパクトになります。</p>
-</div>
-
 <h2>ハンズオン 2-1: 本物の Qni WebGPU 回路で 4 qubit QAOA を動かす</h2>
 
 <p>
-  それでは、4 頂点リング（4 辺すべて）のコスト層とミキサー層をつないだ本物の QAOA 回路を動かしましょう。
+  それでは、<rzz-gate></rzz-gate> ゲートとブロック枠（<strong>初期化</strong>・<strong>コスト層</strong>・<strong>ミキサー層</strong>）を使って、4 頂点リング全体の QAOA 回路を動かしましょう。
+  1 辺が 1 列に縮んだおかげで、4 頂点リング全体がスクロールなしで一望できます。
   右端の 2 つの <probability-display></probability-display> 確率表示ブロック を見れば、<a href="ch2-maxcut.html">2.1 節</a>の手計算ワーク 2 と同じく暗算 3 秒で期待カット数を読み取れます。
-  <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>回路は右へスクロールできます。受講者にはパレットから振幅表示ブロックをコスト層直後へドラッグしてもらい、「2.2 節のインタラクティブラボと同じ現象が本物の量子回路でも起きている」と実感させてください。</span>
+  <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者にはパレットから振幅表示ブロックをコスト層直後へドラッグしてもらい、「2.2 節のインタラクティブラボと同じ現象が本物の量子回路でも起きている」と実感させてください。</span>
 </p>
 
 <div class="handson-box">
-  <div class="handson-title">やるべきこと（最適角度 \(\gamma = 3\pi/4,\; R_x = \pi/4\)）</div>
+  <div class="handson-title">やるべきこと（最適角度 \(\gamma = 3\pi/4,\; \beta = \pi/4\)）</div>
   <ol>
-    <li>下の埋め込み回路をクリックして右へスクロールし、4 本の辺（<code>q0-q1</code>, <code>q1-q2</code>, <code>q2-q3</code>, <code>q3-q0</code>）に順に <code>CNOT - Rz(3π/4) - CNOT</code> が並んでいることを確認します。</li>
-    <li>パレットから <amps-display></amps-display> 振幅表示ブロック を回路の途中（コスト層直後や末尾）へドラッグして置き、位相の揃い方と確率の立ち上がりをその場で観察します。</li>
+    <li>下の埋め込み回路を見て、<strong>初期化</strong>（<h-gate></h-gate>）・<strong>コスト層</strong>（4 本の辺 <code>q0-q1</code>, <code>q1-q2</code>, <code>q2-q3</code>, <code>q3-q0</code> に置いた <rzz-gate></rzz-gate>(\(3\pi/4\))）・<strong>ミキサー層</strong>（<rx-gate></rx-gate>(\(\pi/4\))）の 3 ブロックが一望できることを確認します。</li>
+    <li>パレットから <amps-display></amps-display> 振幅表示ブロック をコスト層とミキサー層の間へドラッグして置き、位相の揃い方と確率の立ち上がりをその場で観察します。</li>
     <li>一番右の <probability-display></probability-display> 確率表示ブロック 2 つを見て、どちらも \(|01\rangle\) と \(|10\rangle\) の合計が <strong>75.0%</strong>（期待カット数 \(0.75 \times 4 = 3.00\) 本）になっていることを確かめます。</li>
   </ol>
   <div class="pro-challenge">
@@ -135,7 +137,7 @@
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rx&quot;,&quot;Rz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;Rz(3π/4)&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;Rz(3π/4)&quot;,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;•&quot;,&quot;X&quot;],[1,1,1,&quot;Rz(3π/4)&quot;],[1,1,&quot;•&quot;,&quot;X&quot;],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rz(3π/4)&quot;,1,1,1],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[&quot;{コスト層&quot;],[&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1,1],[1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1],[1,1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;],[&quot;Rzz(3π/4)&quot;,1,1,&quot;Rzz(3π/4)&quot;],[&quot;}&quot;],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 2-2: ダメな角度 (\(\pi/2, \pi/2\)) と比べる</h2>
 
@@ -144,10 +146,10 @@
   末尾の <probability-display></probability-display> 確率表示ブロック が <strong>50.0%（ランダムと同じ 2.00 / 4 本）</strong>へ落ちており、角度のチューニングがいかに効いているかが一目で分かります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rx&quot;,&quot;Rz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;Rz(π/2)&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;Rz(π/2)&quot;,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;•&quot;,&quot;X&quot;],[1,1,1,&quot;Rz(π/2)&quot;],[1,1,&quot;•&quot;,&quot;X&quot;],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rz(π/2)&quot;,1,1,1],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[&quot;{コスト層&quot;],[&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1,1],[1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1],[1,1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;],[&quot;Rzz(π/2)&quot;,1,1,&quot;Rzz(π/2)&quot;],[&quot;}&quot;],[&quot;{ミキサー層&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
-  ここで 1 つ大きな疑問が生まれます。「4 量子ビットで見つけた最適角度 \((R_z\, 3\pi/4,\; R_x\, \pi/4)\) は、頂点が <strong>32 個</strong>に増えてもそのまま通用するのでしょうか？」
+  ここで 1 つ大きな疑問が生まれます。「4 量子ビットで見つけた最適角度 \((R_{ZZ}\, 3\pi/4,\; R_x\, \pi/4)\) は、頂点が <strong>32 個</strong>に増えてもそのまま通用するのでしょうか？」
   次の <a href="ch3-qaoa-32.html">第 3 章</a> では、この角度をそのまま ABCI-Q の 32 量子ビット回路へ持ち込みます。
 </p>
 

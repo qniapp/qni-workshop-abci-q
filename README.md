@@ -11,7 +11,7 @@
 - `ch4-qec.html`: 第 4 章 非破壊シンドローム測定と自動訂正（5 qubit 反転符号、古典条件付きゲート）
 - `ch5-ghz-32.html`: 第 5 章 大規模もつれ状態と 32 量子ビットのノイズ伝播（8 qubit GHZ 埋め込み + ABCI-Q 32 qubit リンク）
 - `docs/plan.html`: 企画書・構成案・来年 3 月までの Qni WebGPU 追加機能ロードマップ
-- `qni-webgpu-ba3d3f71/`: 埋め込み用 Qni WebGPU ランタイム（ビルド済み WASM / JS）
+- `qni-webgpu-6f52bf0f/`: 埋め込み用 Qni WebGPU ランタイム（ビルド済み WASM / JS）
 
 ## ローカルでの開き方
 

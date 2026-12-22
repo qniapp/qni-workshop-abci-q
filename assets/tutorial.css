@@ -377,7 +377,7 @@ pre.code-block .tok-str { color: #879a39; }
 pre.code-block .tok-cm  { color: #878580; font-style: italic; }
 
 /* Inline Qni gate & display-block icons (matching qni-tutorial-webgpu/src/components/circuit-display.css) */
-:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) {
+:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, rzz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) {
   position: relative;
   display: inline-block;
   width: 1.15em;
@@ -387,7 +387,7 @@ pre.code-block .tok-cm  { color: #878580; font-style: italic; }
   margin-inline: 0.08em;
   color: #FFFCF0;
 }
-:is(h-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate) {
+:is(h-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, rzz-gate, inc-gate) {
   background: #3AA99F;
   border-radius: 0.16em;
 }
@@ -395,7 +395,7 @@ x-gate {
   background: #3AA99F;
   border-radius: 50%;
 }
-:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) > svg {
+:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, rzz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) > svg {
   display: block;
   width: 100%;
   height: 100%;
