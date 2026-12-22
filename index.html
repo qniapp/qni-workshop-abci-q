@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>触って理解する NISQ（QAOA）と FTQC（誤り訂正）の 32 量子ビット実践 | Qni Tutorial (ABCI-Q 実践)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tutorial.css?v=ba3d3f71" />
+  <script type="module" src="assets/qni-embed-host.js?v=ba3d3f71"></script>
+</head>
+<body>
+<div class="page-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">はじめに</div><nav>
+<a href="index.html" class="current">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
+<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
+</nav>
+<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
+<a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する<span class="time-tag">0:25 - 1:00 (35分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+</nav>
+<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
+<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+</nav>
+  </aside>
+  <div class="page-column">
+    <header class="site-header">
+      <a class="brand-logo" href="index.html">
+        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+      </a>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:00 - 0:10 (10分)）</span>
+    </header>
+    <main>
+      <div class="page-title-block">
+        <p class="section-label">はじめに</p>
+        <h1>触って理解する NISQ（QAOA）と FTQC（誤り訂正）の 32 量子ビット実践</h1>
+        <p class="lede">コードを書かずに量子回路の振る舞いを目で追い、4 量子ビットの直感を 32 量子ビットの ABCI-Q 計算へつなぐ 3 時間のチュートリアルです。</p>
+      </div>
+      <div class="content-with-margin">
+        
+<p>
+  このチュートリアルは、ブラウザで動く量子回路シミュレータ <strong>Qni WebGPU</strong> と、産総研のスーパーコンピュータ <strong>ABCI-Q</strong> を使って、3 時間で <strong>NISQ（変分アルゴリズム QAOA）</strong> と <strong>FTQC（量子誤り訂正と大規模もつれ）</strong> を自分の手で動かしながら理解するための教材です。
+  <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は、<a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>で詳しく扱っています。本教材はそれを前提としつつ、必要な性質は各章で振り返ります。</span>
+</p>
+
+<p>
+  Python や Qiskit のコードは一切書きません。文章の途中に埋め込まれた量子回路をそのままクリックしてドラッグ編集し、ブロッホ球・振幅・確率の変化を目で追いながら進めます。
+</p>
+
+<h2>2 つの計算モード: ローカル WebGPU と ABCI-Q</h2>
+
+<p>
+  Qni WebGPU には、回路の規模に応じて自動で切り替わる 2 つの計算モードがあります。前半の小規模回路は手元のブラウザで瞬時に動き、後半の 32 量子ビット回路は ABCI-Q の GPU ノードへ送って計算します。
+</p>
+
+<table>
+  <thead>
+    <tr><th>量子ビット数</th><th>計算する場所</th><th>特徴とチュートリアルでの役割</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1〜16 量子ビット</strong></td>
+      <td>手元のブラウザ<br>（ローカル WebGPU）</td>
+      <td>ゲートを動かした瞬間に全状態ベクトル・振幅・ブロッホ球が毎フレーム更新される。アルゴリズムの中身を解剖する実験に使う。</td>
+    </tr>
+    <tr>
+      <td><strong>17〜32 量子ビット</strong></td>
+      <td>ABCI-Q GPU ノード<br>（<code>Run GPU</code>）</td>
+      <td>状態数は最大 2<sup>32</sup> ≈ 43 億通り。全状態ベクトルを転送する代わりに、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列）を返してくれる。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>まずは動作確認: 埋め込み回路を触ってみる</h2>
+
+<p>
+  下の青い枠は、本物の Qni WebGPU の埋め込み回路です。まず一度クリックしてから、次の 2 つを試してみてください。
+</p>
+
+<ul>
+  <li>パレットから <code>Z</code> ゲートをドラッグして、<code>H</code> と <code>Bloch</code> の間に置いてみましょう。ブロッホ球の矢印が 180° 反対側へ回転します。</li>
+  <li>左下の青い「Qniで開く」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が新しいタブで開きます。</li>
+</ul>
+
+<qni-webgpu-circuit max-wire-count="1" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h2>3 時間の全体マップ</h2>
+
+<table>
+  <thead>
+    <tr><th>時間</th><th>章</th><th>やることと得られる気づき</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>位相キックバックとベル状態の符号違いを、<code>Bloch</code> と <code>Amps2</code> で即座に見分ける。</td></tr>
+    <tr><td>0:25 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する</a></td><td>Max-Cut の手計算と 4 頂点リング回路で、位相の差が干渉で確率に変わる瞬間を掴む。</td></tr>
+    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットで見つけた最適角度を 32 ビットへ流し込み、ABCI-Q で 50%→75% の変化を確かめる。</td></tr>
+    <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
+    <tr><td>1:45 - 2:10</td><td><a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
+    <tr><td>2:10 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが離れた q0 へ集約する現象と、持ち帰り方を確認する。</td></tr>
+  </tbody>
+</table>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-next" href="ch1-debug.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 1 章: 表示ブロックでデバッグする</span></div></a></div></footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>大規模もつれ状態と 32 量子ビットのノイズ伝播 | Qni Tutorial (ABCI-Q 実践)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tutorial.css?v=ba3d3f71" />
+  <script type="module" src="assets/qni-embed-host.js?v=ba3d3f71"></script>
+</head>
+<body>
+<div class="page-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">はじめに</div><nav>
+<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
+<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
+</nav>
+<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
+<a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する<span class="time-tag">0:25 - 1:00 (35分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+</nav>
+<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
+<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
+<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+</nav>
+  </aside>
+  <div class="page-column">
+    <header class="site-header">
+      <a class="brand-logo" href="index.html">
+        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+      </a>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:10 - 3:00 (50分)）</span>
+    </header>
+    <main>
+      <div class="page-title-block">
+        <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
+        <h1>大規模もつれ状態と 32 量子ビットのノイズ伝播</h1>
+        <p class="lede">対数深さの並列 CNOT で作った 8〜32 量子ビット GHZ 状態で、1 ビットの位相エラーが離れた q0 へ集約する現象を観察します。</p>
+      </div>
+      <div class="content-with-margin">
+        
+<p>
+  実際の誤り耐性量子計算（表面符号など）では、1 つの論理量子ビットを守るだけでも、符号距離 3 で <strong>17 量子ビット（データ 9 + 補助 8）</strong>、距離 5 で 49 量子ビットが必要になります。手元の PC の限界（16 量子ビット）をすぐ超えてしまうため、ABCI-Q のような大規模 GPU シミュレータが不可欠になります。
+</p>
+
+<p>
+  最後の章では、ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてがもつれた GHZ 状態（<code>(|00...0⟩ + |11...1⟩)/√2</code>）の中で、たった 1 本に起きた局所エラーが全体にどう伝播するか</strong>を観察します。
+</p>
+
+<h2>対数深さ（5 段の並列 CNOT）で 32 量子ビットをもつれさせる</h2>
+
+<p>
+  32 量子ビットの GHZ 状態を作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。しかしツリー状に並列化すれば、<code>1 → 2 → 4 → 8 → 16 → 32</code> と <strong>わずか 5 段</strong> で 32 本すべてをもつれさせられます。
+  <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、画面の横幅がすっきり収まるだけでなく、実機ではデコヒーレンス（時間経過によるノイズ）の影響も大幅に減らせます。</span>
+</p>
+
+<div class="static-diagram">
+  <svg viewBox="0 0 560 140" width="560" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
+    <g stroke="#a8a29e" stroke-width="1.2">
+      <line x1="20" y1="26" x2="540" y2="26"/><line x1="20" y1="58" x2="540" y2="58"/>
+      <line x1="20" y1="90" x2="540" y2="90"/><line x1="20" y1="122" x2="540" y2="122"/>
+    </g>
+    <rect x="30" y="14" width="24" rx="4" fill="#eff6ff" stroke="#205ea6"/><text x="42" y="30" font-size="11" font-weight="700" fill="#205ea6" text-anchor="middle">H</text>
+    <rect x="68" y="14" width="84" rx="6" fill="#eff6ff" stroke="#b8cde8"/>
+    <text x="110" y="68" font-size="10.5" font-weight="700" fill="#205ea6" text-anchor="middle">並列 CNOT</text>
+    <text x="110" y="84" font-size="9.5" fill="#205ea6" text-anchor="middle">5段で32bit</text>
+    <rect x="170" y="78" width="60" rx="4" fill="#fff1f2" stroke="#af3029" stroke-width="1.5"/>
+    <text x="200" y="94" font-size="10" font-weight="700" fill="#af3029" text-anchor="middle">Rz(π/2)</text>
+    <rect x="248" y="14" width="56" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
+    <text x="276" y="68" font-size="10" font-weight="700" fill="#6f6e69" text-anchor="middle">Bloch</text>
+    <text x="276" y="83" font-size="9" fill="#6f6e69" text-anchor="middle">中心へ</text>
+    <rect x="322" y="14" width="84" rx="6" fill="#f0fdfa" stroke="#24837b"/>
+    <text x="364" y="68" font-size="10.5" font-weight="700" fill="#24837b" text-anchor="middle">逆 CNOT</text>
+    <text x="364" y="84" font-size="9.5" fill="#24837b" text-anchor="middle">もつれ解除</text>
+    <rect x="424" y="14" width="102" rx="4" fill="#fff7ed" stroke="#bc5215" stroke-width="1.5"/>
+    <text x="475" y="30" font-size="10" font-weight="700" fill="#bc5215" text-anchor="middle">q0 の Bloch!</text>
+    <text x="475" y="56" font-size="9.5" fill="#bc5215" text-anchor="middle">q15の位相が</text>
+    <text x="475" y="70" font-size="9.5" fill="#bc5215" text-anchor="middle">q0へ丸ごと集約</text>
+  </svg>
+</div>
+
+<h2>ハンズオン 5-1: まず 8 量子ビット GHZ で局所エラーの集約を見る</h2>
+
+<div class="handson-box">
+  <div class="handson-title">やるべきこと（8 量子ビット・ローカル WebGPU）</div>
+  <ol>
+    <li>下の埋め込み回路で、中央（もつれ中）にある q0 と q3 の <code>Bloch</code> を見ます。どちらも矢印の長さが 0（球の中心に潰れた完全混合状態）になっています。</li>
+    <li>右側の逆 CNOT でもつれをほどいた直後の <code>Bloch</code> を見ます。位相エラー <code>Rz(π/2)</code> を入れた q3 自身は元の <code>|0⟩</code>（真上）に戻っているのに、<strong>まったく触っていない q0 のブロッホ球が 90° 回転している</strong> ことを確認します。</li>
+    <li>q3 の <code>Rz(π/2)</code> を削除すると、q0 の末尾の <code>Probability2</code> が 50%/50% から <code>|00⟩</code>（100%）へ戻ることも確かめます。</li>
+  </ol>
+</div>
+
+<qni-webgpu-circuit max-wire-count="8" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[1,1,1,&quot;Rz(π/2)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;Probability2&quot;,1,1,1,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h2>ハンズオン 5-2: ABCI-Q で 32 量子ビット GHZ を動かす</h2>
+
+<div class="handson-box">
+  <div class="handson-title">やるべきこと（32 量子ビット・ABCI-Q <code>Run GPU</code>）</div>
+  <ol>
+    <li>下のボタンから 32 量子ビット GHZ 回路を開き、ABCI-Q 上で <code>Run GPU</code> を押します。</li>
+    <li>32 本の真ん中にある q15 に入れた <code>Rz(π/2)</code> が、逆 CNOT 後に離れた q0 の <code>Bloch</code> と <code>Probability2</code>（50% / 50%）へ丸ごと集約されることを確認します。</li>
+    <li>q15 の角度を <code>Rz(π)</code> に変えて再実行すると、q0 の出力が <code>|00⟩</code> から <code>|10⟩</code> へ 100% 反転します。</li>
+  </ol>
+  <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q Run GPU 用）を開く ↗</a>
+  <div class="pro-challenge">
+    <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: q15 と q20）に <code>Rz(π/4)</code> を 1 つずつ置いて <code>Run GPU</code> を実行すると、q0 に集約される位相は足し合わされて <code>π/2</code> になります。全 32 本に微小な磁場 θ がかかると q0 では 32θ に増幅されるため、GHZ 状態は超高感度センサとして研究されています。
+  </div>
+</div>
+
+<h2>確認クイズ</h2>
+
+<details>
+  <summary>Q1. GHZ 状態のもつれ中に 1 ビットだけ Bloch 球を見ると、なぜ矢印が球の中心に潰れるのですか？</summary>
+  <p><strong>答え: 最大もつれ状態の部分状態は完全混合状態になるからです。</strong> 他のビットと強く相関しているため、1 ビットだけ切り出すと 0 と 1 が 50% ずつ混ざった状態に見えます。</p>
+</details>
+<details>
+  <summary>Q2. 32 量子ビットの GHZ 状態を並列 CNOT で作ると、最小何段で完了しますか？</summary>
+  <p><strong>答え: 5 段です（2<sup>5</sup> = 32）。</strong></p>
+</details>
+
+<h2>おわりに: 自分の研究と学習へ持ち帰る</h2>
+
+<p>
+  3 時間で、4 量子ビットの QAOA から 32 量子ビットのパラメータ転移、5 量子ビットの非破壊シンドローム自動訂正、32 量子ビット GHZ のノイズ伝播までをコードなしで一通り動かしました。
+</p>
+
+<ul>
+  <li><strong>普段のアイデア検証・勉強（1〜16 量子ビット）:</strong> 自宅や職場のブラウザで <a href="https://qniapp.github.io/qni-webgpu/" target="_blank" rel="noopener">Qni WebGPU</a> を開くだけで、インストール不要ですぐ動きます。</li>
+  <li><strong>大規模検証（17〜32 量子ビット）:</strong> ABCI-Q 上の Qni WebGPU で <code>Run GPU</code> を使えば、43 億次元の回路から部分確率やブロッホ球を直接観測できます。</li>
+  <li><strong>回路の共有:</strong> 編集した回路はそのままブラウザの URL ハッシュに記録されます。URL をコピーして Slack やゼミ資料・論文の補足に貼るだけで、相手も同じ回路を 1 クリックで開けます。</li>
+  <li><strong>基礎をさらに学びたい方へ:</strong> <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、エンタングルメント、量子フーリエ変換、グローバー探索までを同じスタイルで解説しています。</li>
+</ul>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 4 章: 非破壊シンドローム測定と訂正</span></div></a></div></footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>
