@@ -45,8 +45,8 @@
 ## 関連リポジトリ（オンデマンド参照）
 
 - 企画書・タイムテーブル・追加機能モックアップ: `docs/plan.html`
-- 本家チュートリアルのスタイルと最新埋め込みビルド元: `/home/yasuhito/Work/qni-tutorial-webgpu`
-- Qni WebGPU 本体・Qiskit バックエンド（32 量子ビット仕様）: `/home/yasuhito/Work/qni-webgpu`
+- 本家チュートリアルのスタイルと最新埋め込みビルド元: `https://github.com/qniapp/qni-tutorial-webgpu`（公開サイト: `https://qniapp.github.io/qni-tutorial-webgpu/`）
+- Qni WebGPU 本体・Qiskit バックエンド（32 量子ビット仕様）: `https://github.com/qniapp/qni-webgpu`（公開アプリ: `https://qniapp.github.io/qni-webgpu/`）
 
 ## 変更後の検証（完了条件）
 
