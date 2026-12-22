@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -40,8 +41,8 @@
       <div class="content-with-margin">
         
 <p>
-  ここから第 1 部（NISQ: 変分量子アルゴリズム）に入ります。題材は組合せ最適化の代表である <strong>QAOA（Quantum Approximate Optimization Algorithm）</strong> です。
-  この章では、4 頂点リンググラフの Max-Cut 問題を例に、<strong>「コスト層で位相にスコアを刻み、ミキサー層で干渉させて確率へ変換する」</strong> という仕組みを、手計算と埋め込み回路の両方で完全に解剖します。
+  ここから第 1 部（NISQ）に入り、組合せ最適化の代表アルゴリズム <strong>QAOA</strong> を 4 量子ビットで解剖します。
+  「位相にスコアを刻み、干渉で確率へ変える」仕組みを手計算と回路で確かめます。
 </p>
 
 <h2>問題設定: 4 頂点リングの Max-Cut（最大カット）</h2>
@@ -75,6 +76,31 @@
   </li>
   <li><strong>ミキサー層（全ビットに <code>Rx(β)</code>）:</strong> すべての量子ビットを X 軸まわりに回転させて状態を混ぜます。するとコスト層で付けた位相の差が干渉を起こし、良い答えの確率が立ち上がります。</li>
 </ol>
+
+<h3>なぜ <code>CNOT - Rz(γ) - CNOT</code> で辺のカット有無を位相に刻めるのか</h3>
+
+<p>
+  コスト層の 3 ゲートが各辺の 2 ビット（<code>q0, q1</code>）に対してどう働くか、4 通りすべての基底状態で追ってみましょう。
+  1 つ目の CNOT が 2 ビットの排他的論理和（XOR: 同じ色なら <code>0</code>、違う色なら <code>1</code>）を <code>q1</code> へ写し、<code>Rz(γ)</code> がその <code>0 / 1</code> に応じて <code>-γ/2</code> または <code>+γ/2</code> の位相を付け、2 つ目の CNOT が <code>q1</code> を元の値へ戻します（アンコンピュート）。
+  <label for="sn-c2-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>初心者は「なぜ最後に CNOT をもう 1 回かけるのか」で引っかかりやすいです。「位相だけを残してビットの値自体は元に戻す（アンコンピュート）」と強調すると腹落ちします。</span>
+</p>
+
+<table>
+  <thead>
+    <tr><th>元の 2 ビット</th><th>辺は切れる？</th><th>1 回目 CNOT 後</th><th>Rz(γ) の位相</th><th>2 回目 CNOT 後</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>|00⟩</code></td><td>切れない（同色）</td><td><code>|00⟩</code></td><td><code>-γ/2</code></td><td><code>e<sup>-iγ/2</sup>|00⟩</code></td></tr>
+    <tr><td><code>|01⟩</code></td><td><strong>切れる（異色）</strong></td><td><code>|01⟩</code></td><td><code>+γ/2</code></td><td><code>e<sup>+iγ/2</sup>|01⟩</code></td></tr>
+    <tr><td><code>|10⟩</code></td><td><strong>切れる（異色）</strong></td><td><code>|11⟩</code></td><td><code>+γ/2</code></td><td><code>e<sup>+iγ/2</sup>|10⟩</code></td></tr>
+    <tr><td><code>|11⟩</code></td><td>切れない（同色）</td><td><code>|10⟩</code></td><td><code>-γ/2</code></td><td><code>e<sup>-iγ/2</sup>|11⟩</code></td></tr>
+  </tbody>
+</table>
+
+<p>
+  これをリングの 4 辺すべてに順番にかけると、カット数が 4 本の最適解（<code>0101, 1010</code>）には <code>+2γ</code>、2 本の中間解には <code>0</code>、0 本の最悪解（<code>0000, 1111</code>）には <code>-2γ</code> の位相が乗ります。
+  続いてミキサー層の <code>Rx(β)</code> を全ビットへかけると、1 ビット違いの隣り合う状態どうしが混ざり合い、位相の揃った最適解 <code>|0101⟩, |1010⟩</code> では波が強め合い（建設的干渉）、最悪解 <code>|0000⟩, |1111⟩</code> では波が打ち消し合います（破壊的干渉）。
+</p>
 
 <div class="static-diagram wide">
   <svg viewBox="0 0 900 200" width="900" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
@@ -116,6 +142,7 @@
 
 <p>
   古典側がやっているのは「測定で出たビット列のカット数を平均し、平均点が高くなる角度を探す」ことです。まずは 4 回の測定結果から平均点を手で出してみましょう。
+  <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>手計算ワーク 1・2 は合わせて 3〜4 分が目安です。全員に答えを入力してもらい、「16 状態全部を足さなくても、辺 1 本の Probability2 を 4 倍すればいい」という気づきをここで全員揃えておくと、第 3 章（32 qubit）がスムーズに入ります。</span>
 </p>
 
 <div class="work-box">
@@ -235,16 +262,27 @@
 
 <qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rx&quot;,&quot;Rz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;Rz(π/2)&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,1,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;Rz(π/2)&quot;,1],[1,&quot;•&quot;,&quot;X&quot;,1],[1,1,&quot;•&quot;,&quot;X&quot;],[1,1,1,&quot;Rz(π/2)&quot;],[1,1,&quot;•&quot;,&quot;X&quot;],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rz(π/2)&quot;,1,1,1],[&quot;X&quot;,1,1,&quot;•&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>確認クイズ</h2>
+<h2>クイズ</h2>
 
-<details>
-  <summary>Q1. QAOA のコスト層を通過した直後、各ビット列の測定確率は変わっていますか？</summary>
-  <p><strong>答え: 変わっていません（すべて 6.25% のままです）。</strong> コスト層は対角演算（Z 軸回転の組み合わせ）なので位相だけを変え、次のミキサー層（Rx）で初めて確率の差へ変換されます。</p>
-</details>
-<details>
-  <summary>Q2. 4 頂点リングの期待カット数を、16 状態すべて足さずに暗算で求めるにはどこを見ればよいですか？</summary>
-  <p><strong>答え: 隣接する 2 ビット（例: q0 と q1）の <code>Probability2</code> を見て <code>P(01) + P(10)</code> を 4 倍します。</strong></p>
-</details>
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="QAOA のコスト層（全辺への CNOT - Rz(γ) - CNOT）を通過した直後、各ビット列の測定確率はどうなっていますか？"
+    answer="変わらない（全 16 状態とも 6.25% のまま）。コスト層は位相だけを変え、次のミキサー層（Rx）の干渉で初めて確率の差に変わる。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="コスト層の 1 辺あたり CNOT - Rz(γ) - CNOT で、2 回目の CNOT をかける理由は？"
+    answer="1 回目の CNOT で標的ビットへ写した XOR の結果に位相を付けたあと、標的ビットの値を元の状態へ戻す（アンコンピュートする）ため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 頂点リングの期待カット数を、16 状態すべて足さずに暗算で求めるにはどこを見ればよいですか？"
+    answer="隣接する 2 ビット（例: q0 と q1）の Probability2 を見て、カット確率 P(01) + P(10) を 4 倍する"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="4 頂点リングの p=1 QAOA で最適角度 (γ=3π/4, Rx=π/4) を選ぶと、1 辺あたりのカット確率は 50% から {75.0%}（期待カット数 3.00 / 4 本）まで上がる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
         <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch1-debug.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 1 章: 表示ブロックでデバッグする</span></div></a><a class="page-footer-link page-footer-next" href="ch3-qaoa-32.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 3 章: 32 qubit へのパラメータ転移</span></div></a></div></footer>
       </div>

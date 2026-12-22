@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html" class="current">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -40,20 +41,32 @@
       <div class="content-with-margin">
         
 <p>
-  第 2 章では 4 量子ビット（16 状態）で最適角度 <code>(Rz 3π/4, Rx π/4)</code> を見つけました。
-  この章では、ローカル WebGPU の上限である 16 量子ビット（65,536 状態）を経て、<strong>ABCI-Q の 32 量子ビット（2<sup>32</sup> ≈ 43 億状態）</strong> へ一気にスケールアップします。
+  <a href="ch2-qaoa.html">第 2 章</a>では 4 量子ビットで最適角度 <code>(Rz 3π/4, Rx π/4)</code> を見つけました。
+  この章では 16 量子ビットを経て、<strong>ABCI-Q の 32 量子ビット（約 43 億状態）</strong>へ一気にスケールアップします。
 </p>
 
 <h2>なぜ 4 ビットの最適角度が 32 ビットでもそのまま効くのか</h2>
 
 <p>
-  32 量子ビットになると、状態ベクトルは数十 GB に達し、手元の PC のブラウザでは計算できません。また、32 桁のヒストグラムだけを見ても手計算でスコアを出すのは不可能です。
+  量子ビットを 1 本増やすたびに状態数は 2 倍になります。4 量子ビットでは 16 状態、16 量子ビットでは 65,536 状態ですが、32 量子ビットになると <code>2<sup>32</sup> = 4,294,967,296</code>（約 43 億）状態に達します。
+  複素数 1 個あたり 8〜16 バイトを使うため、状態ベクトルだけで <strong>32〜64 GB</strong> になり、手元の PC のブラウザでは計算できません。
 </p>
 
 <p>
-  ここでカギになるのが <strong>パラメータ転移（Parameter Concentration）</strong> です。1 層（p=1）の QAOA では、ある 1 本の辺 <code>(q0, q1)</code> のカット確率は、その両隣（2 ホップ先）までの構造だけで決まります。
-  <label for="sn-c3-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c3-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">量子回路のゲートが影響を与える範囲をライトコーン（光円錐）と呼びます。リンググラフの p=1 では、頂点数が 4 でも 16 でも 32 でも、各辺のライトコーンが完全に同型になります。</span>
-  そのため、4 量子ビットで見つけた角度 <code>(Rz 3π/4, Rx π/4)</code> を 32 量子ビットリングへそのまま流し込んでも、<strong>すべての辺のカット確率が厳密に 75.0%（期待カット 24.0 / 32 本）</strong> に跳ね上がります。
+  ここでカギになるのが <strong>パラメータ転移（Parameter Concentration）</strong> です。
+  なぜ 4 量子ビットで見つけた角度が 32 量子ビットでもそのまま効くのか、3 ステップで整理しましょう。
+  <label for="sn-c3-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c3-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「32 量子ビットで毎回パラメータ最適化し直さなくても、小規模で探した角度を転移できる」というのは、NISQ 研究の実務でも重要な知見です。ここを丁寧に話すと、プロ研究者も強く納得します。</span>
+</p>
+
+<ol>
+  <li><strong>1 層（p=1）の因果範囲（ライトコーン）:</strong> コスト層とミキサー層を 1 回ずつ通すだけでは、ある 1 本の辺 <code>(q0, q1)</code> の結果に影響を及ぼせるのは、直接つながる隣の辺 <code>(q31, q0)</code> と <code>(q1, q2)</code> までです。</li>
+  <li><strong>局所構造が完全に同型:</strong> リンググラフの頂点数が 4 でも 16 でも 32 でも、任意の 1 辺から見た周囲のつながり方（4 頂点の鎖）はまったく同じ形になります。</li>
+  <li><strong>すべての辺で同じ 75.0%:</strong> したがって 4 量子ビットで見つけた最適角度 <code>(Rz 3π/4, Rx π/4)</code> を 32 量子ビットリングへそのまま流し込んでも、<strong>全 32 辺それぞれのカット確率が厳密に 75.0%（期待カット 24.0 / 32 本）</strong>へ跳ね上がります。</li>
+</ol>
+
+<p>
+  <label for="sn-c3-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c3-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">量子回路のゲートが影響を及ぼせる範囲をライトコーン（光円錐）と呼びます。層数 p を増やすとライトコーンが広がり、より遠くの辺の構造まで見渡せるようになります。</span>
+  第 2 章で学んだ「期待値の線形性」により、32 桁のヒストグラムを全部眺めなくても、辺に置いた <code>Probability2</code> を読むだけで厳密な期待カット数が即座にわかります。
 </p>
 
 <h2>ハンズオン 3-1: まず 16 量子ビット（ローカル上限）で確かめる</h2>
@@ -76,6 +89,7 @@
 
 <p>
   17 量子ビットを超えるとローカル WebGPU の上限に達するため、ここからは ABCI-Q 上の Qni WebGPU（外部 GPU バックエンド）で実行します。下の 2 つのボタンから、ダメな角度と転移した最適角度を順に開いて比べてみましょう。
+  <label for="sn-c3-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c3-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>会場の 100〜200 人が一斉に <code>Run GPU</code> を押すとキュー待ちが数秒発生することがあります。「ダメな角度を先に押して、結果が出たら最適角度へ進む」流れにしておくと自然にタイミングが分散します。</span>
 </p>
 
 <div class="handson-box">
@@ -91,18 +105,29 @@
   </div>
 </div>
 
-<h2>確認クイズ</h2>
+<h2>クイズ</h2>
 
-<details>
-  <summary>Q1. 32 量子ビットの計算で、ABCI-Q はなぜ全状態ベクトルをブラウザへ送らないのですか？</summary>
-  <p><strong>答え: 2<sup>32</sup> 個の複素数は約 32〜64 GB になり、ブラウザのメモリにもネットワーク帯域にも収まらないからです。</strong> 代わりに ABCI-Q 側でヒストグラムと、回路上に置いた表示ブロック（部分確率やブロッホ球）だけを集計して返します。</p>
-</details>
-<details>
-  <summary>Q2. 32 頂点リングに p=1 の最適角度を適用したとき、期待カット数は最大 32 本のうち何本ですか？</summary>
-  <p><strong>答え: 24.0 本です（32 本 × 75.0%）。</strong></p>
-</details>
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="32 量子ビットの計算で、ABCI-Q はなぜ全状態ベクトルをブラウザへ送らないのですか？"
+    answer="2³² 個の複素数は約 32〜64 GB になり、ブラウザのメモリにも通信帯域にも収まらないため。代わりにヒストグラムと置いた表示ブロックの結果だけを返す。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 量子ビットリングで見つけた p=1 の最適角度が、32 量子ビットリングでもそのまま効く理由は？"
+    answer="p=1 のライトコーン（因果範囲）は各辺のすぐ隣までしか届かず、4 頂点でも 32 頂点でも各辺から見た局所構造が完全に同型だから。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="32 頂点リングに p=1 の最適角度を転移したとき、期待カット数は最大 32 本のうち何本ですか？"
+    answer="24.0 本（32 本 × 75.0%）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="32 頂点リングの q0-q16 にショートカット辺を 1 本追加して p=1 を実行しても、ライトコーンの外側にある離れた辺（q14-q15 など）のカット確率は {75.0% のまま変わらない}"
+  ></orbit-prompt>
+</orbit-reviewarea>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 2 章: 4 qubit QAOA を解剖する</span></div></a><a class="page-footer-link page-footer-next" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 4 章: 非破壊シンドローム測定と訂正</span></div></a></div></footer>
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 2 章: 4 qubit QAOA を解剖する</span></div></a><a class="page-footer-link page-footer-next" href="ch4-bitflip.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 4 章 4.1: ビット反転誤り訂正の基礎</span></div></a></div></footer>
       </div>
     </main>
   </div>

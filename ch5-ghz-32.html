@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -29,7 +30,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:10 - 3:00 (50分)）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:15 - 3:00 / 45分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -40,11 +41,15 @@
       <div class="content-with-margin">
         
 <p>
-  実際の誤り耐性量子計算（表面符号など）では、1 つの論理量子ビットを守るだけでも、符号距離 3 で <strong>17 量子ビット（データ 9 + 補助 8）</strong>、距離 5 で 49 量子ビットが必要になります。手元の PC の限界（16 量子ビット）をすぐ超えてしまうため、ABCI-Q のような大規模 GPU シミュレータが不可欠になります。
+  <a href="ch4-qec.html">第 4 章</a>で学んだ誤り訂正を実用規模（表面符号など）へ広げると、1 論理量子ビットだけで 17〜49 量子ビット以上が必要になります。
+  この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてがもつれた GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
 </p>
 
+<h2>なぜ大規模 FTQC の検証に ABCI-Q が要るのか</h2>
+
 <p>
-  最後の章では、ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてがもつれた GHZ 状態（<code>(|00...0⟩ + |11...1⟩)/√2</code>）の中で、たった 1 本に起きた局所エラーが全体にどう伝播するか</strong>を観察します。
+  実際の誤り耐性量子計算（表面符号など）では、1 つの論理量子ビットを守るだけでも、符号距離 3 で <strong>17 量子ビット（データ 9 + 補助 8）</strong>、符号距離 5 で 49 量子ビットが必要です。
+  ローカル WebGPU の上限（16 量子ビット）をすぐ超えるため、ABCI-Q のような大規模 GPU シミュレータが不可欠になります。
 </p>
 
 <h2>対数深さ（5 段の並列 CNOT）で 32 量子ビットをもつれさせる</h2>
@@ -79,6 +84,22 @@
   </svg>
 </div>
 
+<h2>なぜ 1 本の位相エラーが離れた q0 に集まるのか</h2>
+
+<p>
+  GHZ 状態 <code>(|00...0⟩ + |11...1⟩)/√2</code> は、「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
+  この状態のどのワイヤ（たとえば q3 や q15）に位相回転 <code>Rz(θ)</code> をかけても、<code>|00...0⟩</code> には <code>-θ/2</code>、<code>|11...1⟩</code> には <code>+θ/2</code> が掛かり、全体として相対位相 <code>e<sup>iθ</sup></code> が <code>|11...1⟩</code> の枝だけに乗ります。
+</p>
+
+<div class="formula">
+  (|00...0⟩ + e<sup>iθ</sup>|11...1⟩)/√2  ──逆 CNOT（もつれを解く）──▶  ((|0⟩ + e<sup>iθ</sup>|1⟩)/√2) |0...0⟩
+</div>
+
+<p>
+  最後に逆向きの CNOT でもつれを解くと、q1〜q31 はすべて <code>|0⟩</code> に戻り、<strong>どのワイヤで起きた位相エラーもすべて q0 のブロッホ球へ集約します</strong>。
+  <label for="sn-c5-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c5-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「触っていない q0 の針だけが回る」のは参加者が一番驚く瞬間です。上の 1 行の式を見せて「|11...1⟩ の枝に付いた位相は全ビット共通だから、もつれを解くと先頭の q0 に集まる」と解説すると、直感と数式がピタッと一致します。</span>
+</p>
+
 <h2>ハンズオン 5-1: まず 8 量子ビット GHZ で局所エラーの集約を見る</h2>
 
 <div class="handson-box">
@@ -98,25 +119,36 @@
   <div class="handson-title">やるべきこと（32 量子ビット・ABCI-Q <code>Run GPU</code>）</div>
   <ol>
     <li>下のボタンから 32 量子ビット GHZ 回路を開き、ABCI-Q 上で <code>Run GPU</code> を押します。</li>
-    <li>32 本の真ん中にある q15 に入れた <code>Rz(π/2)</code> が、逆 CNOT 後に離れた q0 の <code>Bloch</code> と <code>Probability2</code>（50% / 50%）へ丸ごと集約されることを確認します。</li>
+    <li>32 本の真ん中にある q15 に入れた <code>Rz(π/2)</code> が、逆 CNOT 後に離れた q0 の <code>Bloch</code> と <code>Probability2</code>（50% / 50%）へ丸ごと集約することを確認します。</li>
     <li>q15 の角度を <code>Rz(π)</code> に変えて再実行すると、q0 の出力が <code>|00⟩</code> から <code>|10⟩</code> へ 100% 反転します。</li>
   </ol>
   <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q Run GPU 用）を開く ↗</a>
   <div class="pro-challenge">
-    <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: q15 と q20）に <code>Rz(π/4)</code> を 1 つずつ置いて <code>Run GPU</code> を実行すると、q0 に集約される位相は足し合わされて <code>π/2</code> になります。全 32 本に微小な磁場 θ がかかると q0 では 32θ に増幅されるため、GHZ 状態は超高感度センサとして研究されています。
+    <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: q15 と q20）に <code>Rz(π/4)</code> を 1 つずつ置いて <code>Run GPU</code> を実行すると、q0 に集約する位相が足し合わさって <code>π/2</code> になります。全 32 本に微小な磁場 θ がかかると q0 では 32θ に増幅するため、GHZ 状態を超高感度センサへ応用する研究が進んでいます。
   </div>
 </div>
 
-<h2>確認クイズ</h2>
+<h2>クイズ</h2>
 
-<details>
-  <summary>Q1. GHZ 状態のもつれ中に 1 ビットだけ Bloch 球を見ると、なぜ矢印が球の中心に潰れるのですか？</summary>
-  <p><strong>答え: 最大もつれ状態の部分状態は完全混合状態になるからです。</strong> 他のビットと強く相関しているため、1 ビットだけ切り出すと 0 と 1 が 50% ずつ混ざった状態に見えます。</p>
-</details>
-<details>
-  <summary>Q2. 32 量子ビットの GHZ 状態を並列 CNOT で作ると、最小何段で完了しますか？</summary>
-  <p><strong>答え: 5 段です（2<sup>5</sup> = 32）。</strong></p>
-</details>
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="GHZ 状態のもつれ中に 1 ビットだけ Bloch 球を見ると、なぜ矢印が球の中心に潰れるのですか？"
+    answer="最大もつれ状態から 1 ビットだけを取り出した部分状態は、0 と 1 が 50% ずつ混ざった完全混合状態になるから。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="32 量子ビットの GHZ 状態をツリー状の並列 CNOT で作ると、最小何段で完了しますか？"
+    answer="5 段（1 → 2 → 4 → 8 → 16 → 32、つまり log₂ 32 = 5 段）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="32 量子ビット GHZ 状態の q15 だけに Rz(π/2) をかけて逆 CNOT でもつれを解くと、位相 π/2 はどのビットに現れますか？"
+    answer="まったく触っていない q0 に丸ごと集約し、q15 自身は元の |0⟩ へ戻る。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="32 量子ビット GHZ 状態の全ビットに微小な位相 θ がかかると、q0 に集約する位相は {32θ} に増幅するため、量子センシングへの応用が進んでいる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 <h2>おわりに: 自分の研究と学習へ持ち帰る</h2>
 

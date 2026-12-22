@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -29,7 +30,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:10 - 0:25 (15分)）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:10 - 0:25 / 15分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -38,52 +39,96 @@
         <p class="lede">Python で状態ベクトルを print する代わりに、回路の途中に Bloch や Amps を置いて動きを観察します。</p>
       </div>
       <div class="content-with-margin">
-        
+
 <p>
-  この章では、基本ゲート（<code>H</code>, <code>X</code>, <code>Z</code>, CNOT）の働きを振り返りながら、<strong>Qni の表示ブロックを「量子回路のデバッガ」として使う方法</strong>を身につけます。
+  <a href="index.html">はじめに</a>で Qni の基本操作を確かめました。
+  この章では、<strong>表示ブロック（<code>Bloch</code>・<code>Amps2</code>・<code>Probability2</code>）を量子回路のデバッガとして使う方法</strong>を身につけます。
 </p>
 
 <h2>コードで書くデバッグと、Qni の表示ブロックの違い</h2>
 
 <p>
-  Python や Qiskit で量子回路を書いていると、「途中で狙いどおりの位相になっているか」を確かめるだけでも手間がかかります。回路を途中で分割するか、<code>save_statevector()</code> を差し込んで数値の配列を print し、複素数の並びを頭の中で解釈する必要があるからです。
+  Python や Qiskit で量子回路を書いていると、「途中のステップで狙いどおりの位相になっているか」を確かめるだけでも手間がかかります。
+  回路を途中で分割するか、<code>save_statevector()</code> を差し込んで複素数の配列を print し、頭の中で意味を読み解く必要があるからです。
 </p>
 
-<div class="static-diagram">
+<figure class="static-diagram">
   <pre class="code-block">qc = QuantumCircuit(3)
 qc.h([0, 1]); qc.x(2); qc.h(2)
 # 途中の状態を見たいときは、ここで回路を止めて状態ベクトルを取り出す必要がある
 qc.cx(0, 2)
 qc.h([0, 1])</pre>
-  <div class="diagram-caption">コードベースのデバッグでは、途中の状態を見るたびに実行と数値の読み解きが必要になる</div>
-</div>
+  <figcaption>コードベースのデバッグでは、途中の状態を見るたびに実行と数値配列の読み解きが必要になる</figcaption>
+</figure>
 
 <p>
   Qni WebGPU では、見たい列に <code>Bloch</code>（ブロッホ球）や <code>Amps</code>（振幅表示）をドラッグして置くだけで、その地点の量子状態がリアルタイムに見えます。
   <label for="sn-c1-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c1-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">表示ブロックは射影測定（Measure）ではないため、回路の途中にいくつ置いても量子状態を壊しません。</span>
 </p>
 
+<h2>3 つの表示ブロックの読み方（おさらい）</h2>
+
+<p>
+  このあとの実験で迷わないよう、本教材で何度も登場する 3 種類の表示ブロックの読み方を先に整理しておきます。
+  <label for="sn-c1-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>他分野の研究者（初心者）は「ブロッホ球の矢印が消える＝バグ」と誤解しがちです。「もつれると矢印が中心に潰れる」と一言添えておくと、第 5 章の GHZ 状態への伏線になります。</span>
+</p>
+
+<table>
+  <thead>
+    <tr><th>表示ブロック</th><th>何を見せるか</th><th>読み方のコツ</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Bloch</code></td>
+      <td>1 量子ビットの状態（3 次元球上の矢印）</td>
+      <td>北極（真上）が <code>|0⟩</code>、南極（真下）が <code>|1⟩</code>、赤道の手前が <code>|+⟩</code>、奥が <code>|-⟩</code>。他のビットともつれると矢印が短くなり、最大もつれでは中心に潰れる。</td>
+    </tr>
+    <tr>
+      <td><code>Amps2</code> / <code>Amps4</code></td>
+      <td>2〜4 量子ビットの複素振幅（円と針）</td>
+      <td><strong>円の面積が測定確率</strong>、<strong>針の角度が位相</strong>を表す。確率が同じでも位相（符号）が違うと針の向きが変わる。</td>
+    </tr>
+    <tr>
+      <td><code>Probability2</code></td>
+      <td>選んだ 2 量子ビットの測定確率</td>
+      <td>32 量子ビットの大規模回路でも、注目する 2 ビット（例: グラフの 1 辺）の確率 4 通り（<code>00, 01, 10, 11</code>）だけを取り出して読める。</td>
+    </tr>
+  </tbody>
+</table>
+
 <h2>実験 1-1: 位相キックバックを目で追う</h2>
 
 <p>
-  量子アルゴリズム（グローバー探索や位相推定など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。CNOT ゲートは普通「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが <code>|-⟩ = (|0⟩ - |1⟩)/√2</code> の状態にあると、逆に<strong>制御ビット側の位相が 180° 反転</strong>します。
+  量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。
+  CNOT ゲートは普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが <code>|-⟩ = (|0⟩ - |1⟩)/√2</code> の状態にあると、まったく逆の現象が起きます。
 </p>
 
+<p>
+  なぜ逆向きに作用するのか、3 ステップで追ってみましょう。
+</p>
+
+<ol>
+  <li>まず <code>X</code> ゲートは <code>|0⟩</code> と <code>|1⟩</code> を入れ替えるため、<code>|-⟩</code> に <code>X</code> をかけると符号だけが反転します（<code>X|-⟩ = (|1⟩ - |0⟩)/√2 = -|-⟩</code>）。</li>
+  <li>制御ビットが <code>|+⟩ = (|0⟩ + |1⟩)/√2</code> のとき、<code>|0⟩</code> の枝では何も起きず、<code>|1⟩</code> の枝では標的の <code>|-⟩</code> に <code>X</code> がかかって <code>-1</code> が出ます。</li>
+  <li>この <code>-1</code> は 2 量子ビット全体の係数なので、制御ビット側へ付け替えられます。結果として、<strong>標的ビットは <code>|-⟩</code> のまま動かず、制御ビットだけが <code>|+⟩ → |-⟩</code> へ 180° 反転します</strong>。</li>
+</ol>
+
 <div class="formula">
-  CNOT |1⟩ |-⟩ = |1⟩ (X |-⟩) = |1⟩ (-|-⟩) = (-|1⟩) |-⟩
+  CNOT |+⟩|-⟩ = (|0⟩|-⟩ + |1⟩(X|-⟩))/√2 = (|0⟩|-⟩ - |1⟩|-⟩)/√2 = |-⟩|-⟩
 </div>
 
 <p>
-  数式では 1 行ですが、実際の回路で「標的はまったく動かず、制御側だけが反転する」様子を下の埋め込み回路で確かめてみましょう。
+  下の埋め込み回路で、本当に標的（q2）が動かず制御側（q0）だけが反転する様子を確かめましょう。
+  <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは、q2 先頭の <code>X</code> ゲートをドラッグで外したり戻したりして見せると、末尾の <code>Probability2</code> が <code>|10⟩</code> ↔ <code>|00⟩</code> でパタパタ切り替わるのが視覚的に伝わりやすいです。</span>
 </p>
 
 <div class="handson-box">
   <div class="handson-title">ハンズオン 1-1: やるべきこと</div>
   <ol>
     <li>下の回路をクリックして操作可能にします。CNOT（<code>•</code> と <code>X</code>）の直前にある 3 つの <code>Bloch</code> を見て、q0・q1 が <code>|+⟩</code>（手前向き）、q2 が <code>|-⟩</code>（奥向き）を指していることを確認します。</li>
-    <li>CNOT の直後にある 3 つの <code>Bloch</code> を比べます。標的側の q2 は奥向きのまま変わっていないのに、<strong>制御側の q0 だけが 180° 反転して <code>|-⟩</code> になっている</strong> ことを確認します。</li>
-    <li>q2 の先頭にある <code>X</code> ゲートをドラッグして回路の外へ捨ててみてください。q2 が <code>|+⟩</code> に変わるとキックバックが消え、末尾の <code>Probability2</code> が <code>|10⟩</code>（100%）から <code>|00⟩</code>（100%）へ切り替わります。</li>
-    <li>元に戻したいときは左上の Undo（戻す）を押すか、<code>X</code> を置き直してください。</li>
+    <li>CNOT の直後にある 3 つの <code>Bloch</code> を比べます。標的側の q2 は奥向きのまま変わっていないのに、<strong>制御側の q0 だけが 180° 反転して <code>|-⟩</code> に変わる</strong>ことを確認します。</li>
+    <li>最後の <code>H</code> ゲートは <code>|+⟩ → |0⟩</code>、<code>|-⟩ → |1⟩</code> に変換するため、末尾の <code>Probability2</code> は <code>|10⟩</code>（q0=1, q1=0）を 100% で示します。</li>
+    <li>q2 の先頭にある <code>X</code> ゲートをドラッグして枠外へ捨ててみましょう。q2 が <code>|+⟩</code> に変わるとキックバックが消え、末尾の <code>Probability2</code> が <code>|10⟩</code> から <code>|00⟩</code>（100%）へ切り替わります。</li>
   </ol>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ:</strong> q2 の <code>H</code> ゲートを外してもつれ状態を作り、<code>Bloch</code> に制御ドット <code>•</code> を付けて「条件付きブロッホ球」がどう変化するか観察してみましょう。
@@ -95,29 +140,43 @@ qc.h([0, 1])</pre>
 <h2>実験 1-2: 確率では見えない「相対位相のバグ」を 1 秒で見つける</h2>
 
 <p>
-  量子回路のバグでいちばん厄介なのが「測定確率は合っているのに、相対位相の符号だけ逆になっている」ケースです。たとえば 2 つのベル状態 <code>(|00⟩ + |11⟩)/√2</code> と <code>(|00⟩ - |11⟩)/√2</code> は、測定確率だけ見てもどちらも 50% / 50% で区別がつきません。
+  量子回路のデバッグで最も厄介なのが、「測定確率は期待どおりなのに、相対位相の符号だけが逆になっている」というバグです。
+  たとえば 2 つのベル状態 <code>(|00⟩ + |11⟩)/√2</code> と <code>(|00⟩ - |11⟩)/√2</code> は、測定確率だけ見てもどちらも 50% / 50% でまったく区別がつきません。
+  しかし後続の回路で干渉（<code>H</code> ゲートなど）をかけると、符号 1 つの違いで測定結果が 100% 逆転してしまいます。
 </p>
 
 <div class="handson-box">
   <div class="handson-title">ハンズオン 1-2: やるべきこと</div>
   <ol>
-    <li>下の回路で、<code>Z</code> ゲートの前後にある 2 つの <code>Amps2</code> 表示を比べます。<code>|11⟩</code> の円の大きさ（確率 50%）は同じですが、<strong>針の向き（位相）が真上から真下へ 180° 反転している</strong> ことを見てください。</li>
+    <li>下の回路で、<code>Z</code> ゲートの前後にある 2 つの <code>Amps2</code> 表示を比べます。<code>|11⟩</code> の円の大きさ（確率 50%）は同じですが、<strong>針の向き（位相）が真上から真下へ 180° 反転している</strong>ことを見てください。</li>
     <li>末尾の <code>Probability2</code> は <code>|00⟩</code> と <code>|11⟩</code> が 50% ずつです。<code>Z</code> ゲートを外したり戻したりしても <code>Probability2</code> は一切変わりませんが、<code>Amps2</code> なら違いが一目で分かります。</li>
+    <li>余裕があれば、パレットから <code>•</code> と <code>X</code>（CNOT）と <code>H</code> を末尾に追加してベル測定を組むと、<code>Z</code> の有無で結果が <code>|00⟩</code> 100% と <code>|10⟩</code> 100% に真っ二つに分かれることも確かめられます。</li>
   </ol>
 </div>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,1],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;],[1],[&quot;Z&quot;,1],[&quot;Amps2&quot;],[1],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>確認クイズ</h2>
+<h2>クイズ</h2>
 
-<details>
-  <summary>Q1. 位相キックバックが起きるのは、標的ビットがどの状態のときですか？</summary>
-  <p><strong>答え: <code>|-⟩ = (|0⟩ - |1⟩)/√2</code> のときです。</strong> <code>X |-⟩ = -|-⟩</code>（固有値 -1）となるため、制御ビットが <code>|1⟩</code> の成分にだけ -1 の位相が乗ります。</p>
-</details>
-<details>
-  <summary>Q2. 回路の途中に <code>Bloch</code> や <code>Amps2</code> を置くと、後ろの計算結果は変わりますか？</summary>
-  <p><strong>答え: 変わりません。</strong> 表示ブロックはシミュレータの内部状態を可視化するだけの道具であり、測定のように状態を収縮させません。</p>
-</details>
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="回路の途中に Bloch や Amps2 の表示ブロックを置くと、後ろの計算結果は変わりますか？"
+    answer="変わらない。表示ブロックはシミュレータ内部の状態を可視化するだけで、測定のように状態を壊さないため。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="CNOT で位相キックバックが起きるのは、標的ビットがどの状態のときですか？"
+    answer="|-⟩ = (|0⟩ - |1⟩)/√2 のとき（X|-⟩ = -|-⟩ より、制御ビットの |1⟩ 成分にだけ -1 の位相が乗る）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="2 つのベル状態 (|00⟩ + |11⟩)/√2 と (|00⟩ - |11⟩)/√2 の違いを見分けるには、Probability2 と Amps2 のどちらが適していますか？"
+    answer="Amps2。Probability2 ではどちらも 50%/50% で同じだが、Amps2 なら |11⟩ の針の向き（位相 180° の違い）が一目で見える。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="単一量子ビットが他の量子ビットと最大にもつれると、その 1 ビットだけを見た Bloch 球の矢印は{球の中心（長さ 0）}に潰れる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
         <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="index.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">チュートリアルの進め方</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 2 章: 4 qubit QAOA を解剖する</span></div></a></div></footer>
       </div>
