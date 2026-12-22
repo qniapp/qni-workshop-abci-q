@@ -342,5 +342,12 @@ details p { margin: 10px 0 0; font-size: 15px; color: #3a3936; }
 
 pre.code-block {
   background: #1c1b1a; color: #f2f0e5; padding: 14px 16px; border-radius: 8px;
-  overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.55; margin: 12px 0;
+  overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; margin: 12px 0;
 }
+/* Flexoki Dark syntax highlight tokens for Python code blocks */
+pre.code-block .tok-kw  { color: #ce5d97; font-weight: 600; }
+pre.code-block .tok-fn  { color: #4385be; }
+pre.code-block .tok-cls { color: #d0a215; }
+pre.code-block .tok-num { color: #da702c; }
+pre.code-block .tok-str { color: #879a39; }
+pre.code-block .tok-cm  { color: #878580; font-style: italic; }

@@ -41,7 +41,7 @@
       <div class="content-with-margin">
 
 <p>
-  <a href="index.html">はじめに</a>で Qni の基本操作を確かめました。
+  <a href="index.html">はじめに</a>で Qni の可視化ツールを一通り確かめました。
   この章では、<strong>表示ブロック（<code>Bloch</code>・<code>Amps2</code>・<code>Probability2</code>）を量子回路のデバッガとして使う方法</strong>を身につけます。
 </p>
 
@@ -50,27 +50,36 @@
 <p>
   Python や Qiskit で量子回路を書いていると、「途中のステップで狙いどおりの位相になっているか」を確かめるだけでも手間がかかります。
   回路を途中で分割するか、<code>save_statevector()</code> を差し込んで複素数の配列を print し、頭の中で意味を読み解く必要があるからです。
+  <label for="sn-c1-tutor-0" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-0" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>まず上の Python コードを見せて「途中状態のデバッグは意外と面倒」と共感を得てから、すぐ下の Qni 回路で <code>Bloch</code> を別の列へドラッグして見せると、GUI デバッグの圧倒的な速さが一瞬で伝わります。</span>
 </p>
 
 <figure class="static-diagram">
-  <pre class="code-block">qc = QuantumCircuit(3)
-qc.h([0, 1]); qc.x(2); qc.h(2)
-# 途中の状態を見たいときは、ここで回路を止めて状態ベクトルを取り出す必要がある
-qc.cx(0, 2)
-qc.h([0, 1])</pre>
-  <figcaption>コードベースのデバッグでは、途中の状態を見るたびに実行と数値配列の読み解きが必要になる</figcaption>
+  <pre class="code-block"><span class="tok-kw">from</span> qiskit <span class="tok-kw">import</span> <span class="tok-cls">QuantumCircuit</span>
+
+qc = <span class="tok-cls">QuantumCircuit</span>(<span class="tok-num">3</span>)
+qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="tok-num">1</span>]); qc.<span class="tok-fn">x</span>(<span class="tok-num">2</span>); qc.<span class="tok-fn">h</span>(<span class="tok-num">2</span>)
+<span class="tok-cm"># 途中の状態を見るには、ここで save_statevector() を入れて実行し</span>
+<span class="tok-cm"># 出力された 8 個の複素数配列を頭の中で読み解く必要がある</span>
+qc.<span class="tok-fn">save_statevector</span>(label=<span class="tok-str">"before_cx"</span>)
+qc.<span class="tok-fn">cx</span>(<span class="tok-num">0</span>, <span class="tok-num">2</span>)
+qc.<span class="tok-fn">save_statevector</span>(label=<span class="tok-str">"after_cx"</span>)
+qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="tok-num">1</span>])</pre>
+  <figcaption>図 1-1: Python / Qiskit で途中の状態を確認するコード例（実行と数値配列の読み解きが必要）。</figcaption>
 </figure>
 
 <p>
-  Qni WebGPU では、見たい列に <code>Bloch</code>（ブロッホ球）や <code>Amps</code>（振幅表示）をドラッグして置くだけで、その地点の量子状態がリアルタイムに見えます。
+  まったく同じ 3 量子ビット回路を Qni WebGPU で開くと、見たい列に <code>Bloch</code> や <code>Amps</code> をドラッグして置くだけで、その地点の量子状態がリアルタイムに見えます。
+  下の回路で <code>Bloch</code> を別の列へ動かしたり、パレットから <code>Amps</code> を差し込んだりして、コードを書かずに途中状態を覗き込める感覚を確かめてください。
   <label for="sn-c1-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c1-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">表示ブロックは射影測定（Measure）ではないため、回路の途中にいくつ置いても量子状態を壊しません。</span>
 </p>
 
-<h2>3 つの表示ブロックの読み方（おさらい）</h2>
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;Bloch&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;X&quot;],[1,1,&quot;H&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;•&quot;,1,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;H&quot;,&quot;H&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h2>3 つの表示ブロックの読み方を実例で押さえる</h2>
 
 <p>
-  このあとの実験で迷わないよう、本教材で何度も登場する 3 種類の表示ブロックの読み方を先に整理しておきます。
-  <label for="sn-c1-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>他分野の研究者（初心者）は「ブロッホ球の矢印が消える＝バグ」と誤解しがちです。「もつれると矢印が中心に潰れる」と一言添えておくと、第 5 章の GHZ 状態への伏線になります。</span>
+  このあとの実験や第 2 章以降で何度も登場する 3 種類の表示ブロック（<code>Bloch</code>・<code>Amps2</code>・<code>Probability2</code>）について、実際の回路を動かしながら読み方を揃えておきましょう。
+  <label for="sn-c1-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>他分野の研究者（初心者）は「ブロッホ球の矢印が消える＝バグ」と誤解しがちです。下の実例 1 で「もつれると矢印が中心に潰れる」ことを先に見せておくと、第 5 章の GHZ 状態への伏線になります。</span>
 </p>
 
 <table>
@@ -96,29 +105,69 @@ qc.h([0, 1])</pre>
   </tbody>
 </table>
 
-<h2>実験 1-1: 位相キックバックを目で追う</h2>
+<h3>実例 1: <code>Bloch</code>（北極 → 赤道手前 → 赤道奥 → もつれて中心へ）</h3>
+
+<p>
+  下の回路を左から右へ追ってみましょう。<code>q0</code> のブロッホ球は、初期状態 <code>|0⟩</code>（真上＝北極）→ <code>H</code> 後の <code>|+⟩</code>（赤道の手前）→ <code>Z</code> 後の <code>|-⟩</code>（赤道の奥）と向きを変え、最後の CNOT で <code>q1</code> ともつれた瞬間に<strong>矢印が消えて中心の点（完全混合状態）に潰れます</strong>。
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;Bloch&quot;],[&quot;H&quot;],[&quot;Bloch&quot;],[&quot;Z&quot;],[&quot;Bloch&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h3>実例 2: <code>Amps2</code>（円の面積＝確率、針の角度＝位相）</h3>
+
+<p>
+  下の回路では、<code>H</code> の直後に <code>|00⟩</code> と <code>|01⟩</code> が同じ大きさの円（各 50%）で現れます。
+  続けて <code>T</code> をかけると <code>|01⟩</code> の針だけが 45° 回ります。さらにパレットから <code>S</code> や <code>Z</code> を置いて、<strong>円の大きさ（確率）を変えずに針の角度（位相）だけが変わる様子</strong>を確かめてください。
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;H&quot;,&quot;T&quot;,&quot;S&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Amps2&quot;],[1],[&quot;T&quot;],[&quot;Amps2&quot;],[1]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h3>実例 3: <code>Probability2</code>（多ビット回路から注目する 2 ビットだけを抜粋）</h3>
+
+<p>
+  下の 3 量子ビット回路では、<code>q2</code> も <code>H</code> で重ね合わせになっていますが、<code>q0</code> と <code>q1</code> に置いた <code>Probability2</code> は 2 ビット分の 4 通り（<code>00: 50%, 11: 50%</code>）だけをすっきり取り出して表示します。
+  第 3 章の 32 量子ビット回路でも、同じ要領で注目したい 2 ビット（グラフの 1 辺）の確率だけを即座に読めます。
+</p>
+
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;Probability&quot;,&quot;H&quot;,&quot;X&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;,1,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h2>実験 1-1: 位相キックバックを 3 ステップの回路で追う</h2>
 
 <p>
   量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。
-  CNOT ゲートは普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが <code>|-⟩ = (|0⟩ - |1⟩)/√2</code> の状態にあると、まったく逆の現象が起きます。
+  CNOT ゲートは普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが <code>|-⟩ = (|0⟩ - |1⟩)/√2</code> の状態にあると、まったく逆向きに作用します。
 </p>
+
+<h3>ステップ 1: <code>|-⟩</code> に <code>X</code> をかけると、形は変わらず符号（-1）だけが出る</h3>
 
 <p>
-  なぜ逆向きに作用するのか、3 ステップで追ってみましょう。
+  まず 1 量子ビットだけで確かめましょう。<code>|1⟩ → H</code> で作った <code>|-⟩</code> は、<code>|0⟩</code> が真上（+）、<code>|1⟩</code> が真下（-）を向いた状態です。
+  ここに <code>X</code> ゲートをかけると <code>|0⟩</code> と <code>|1⟩</code> が入れ替わるため、下の 2 つの <code>Amps1</code> のように<strong>円の大きさは同じまま、両方の針が 180° 反転（全体に <code>-1</code> 倍）</strong>します（<code>X|-⟩ = -|-⟩</code>）。
 </p>
 
-<ol>
-  <li>まず <code>X</code> ゲートは <code>|0⟩</code> と <code>|1⟩</code> を入れ替えるため、<code>|-⟩</code> に <code>X</code> をかけると符号だけが反転します（<code>X|-⟩ = (|1⟩ - |0⟩)/√2 = -|-⟩</code>）。</li>
-  <li>制御ビットが <code>|+⟩ = (|0⟩ + |1⟩)/√2</code> のとき、<code>|0⟩</code> の枝では何も起きず、<code>|1⟩</code> の枝では標的の <code>|-⟩</code> に <code>X</code> がかかって <code>-1</code> が出ます。</li>
-  <li>この <code>-1</code> は 2 量子ビット全体の係数なので、制御ビット側へ付け替えられます。結果として、<strong>標的ビットは <code>|-⟩</code> のまま動かず、制御ビットだけが <code>|+⟩ → |-⟩</code> へ 180° 反転します</strong>。</li>
-</ol>
+<qni-webgpu-circuit max-wire-count="1" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;],[&quot;H&quot;],[&quot;Amps1&quot;],[&quot;X&quot;],[&quot;Amps1&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h3>ステップ 2: CNOT の標的を <code>|-⟩</code> にすると、<code>-1</code> が制御ビット側へ跳ね返る</h3>
+
+<p>
+  次に制御ビット <code>q0</code> を <code>|+⟩ = (|0⟩ + |1⟩)/√2</code>、標的ビット <code>q1</code> を <code>|-⟩</code> にして CNOT をかけます。
+  <code>q0</code> が <code>|0⟩</code> の枝では何も起きず、<code>|1⟩</code> の枝ではステップ 1 のとおり <code>X|-⟩ = -|-⟩</code> となって <code>-1</code> が出ます。この <code>-1</code> は 2 ビット全体の係数なので制御ビット側へ付け替えられ、<strong>標的 <code>q1</code> は <code>|-⟩</code> のまま動かず、制御 <code>q0</code> だけが <code>|+⟩ → |-⟩</code> へ 180° 反転します</strong>。
+</p>
 
 <div class="formula">
   CNOT |+⟩|-⟩ = (|0⟩|-⟩ + |1⟩(X|-⟩))/√2 = (|0⟩|-⟩ - |1⟩|-⟩)/√2 = |-⟩|-⟩
 </div>
 
 <p>
-  下の埋め込み回路で、本当に標的（q2）が動かず制御側（q0）だけが反転する様子を確かめましょう。
+  下の 2 量子ビット回路で、CNOT の前後にある <code>Bloch</code> を見比べてください。下の <code>q1</code> は奥向きのまま微動だにしないのに、上の <code>q0</code> だけが手前（<code>|+⟩</code>）から奥（<code>|-⟩</code>）へくるっと反転します。
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;X&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h3>ステップ 3: 3 量子ビット回路でキックバックを確率として読み出す</h3>
+
+<p>
+  最後に、最初の Python コードと同じ 3 量子ビット回路で、反転した位相を <code>H</code> ゲートで <code>|0⟩ / |1⟩</code> の確率へ変換して読み出しましょう。
   <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは、q2 先頭の <code>X</code> ゲートをドラッグで外したり戻したりして見せると、末尾の <code>Probability2</code> が <code>|10⟩</code> ↔ <code>|00⟩</code> でパタパタ切り替わるのが視覚的に伝わりやすいです。</span>
 </p>
 
@@ -143,6 +192,7 @@ qc.h([0, 1])</pre>
   量子回路のデバッグで最も厄介なのが、「測定確率は期待どおりなのに、相対位相の符号だけが逆になっている」というバグです。
   たとえば 2 つのベル状態 <code>(|00⟩ + |11⟩)/√2</code> と <code>(|00⟩ - |11⟩)/√2</code> は、測定確率だけ見てもどちらも 50% / 50% でまったく区別がつきません。
   しかし後続の回路で干渉（<code>H</code> ゲートなど）をかけると、符号 1 つの違いで測定結果が 100% 逆転してしまいます。
+  <label for="sn-c1-tutor-3" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-3" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここは第 2 章（QAOA）への直結ポイントです。「確率表示だけでは変わらない位相の違いを、<code>Amps2</code> で見抜いて干渉へ活かす」流れを強調しておくと、次の QAOA のコスト層・ミキサー層がすんなり理解できます。</span>
 </p>
 
 <div class="handson-box">
