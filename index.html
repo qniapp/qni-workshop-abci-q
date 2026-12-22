@@ -171,14 +171,14 @@
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Density&quot;,&quot;H&quot;,&quot;•&quot;,&quot;X&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Density&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>5. サンプル表示（<code>Sample</code>）: 状態を壊さずに 1 回の測定結果を覗き見したいとき</h3>
+<h3>5. サンプル表示（<code>Sample</code>）: 各ビットの 0 / 1（オン・オフ）をビット列として一目で読みたいとき</h3>
 
 <p>
-  回路の途中に <code>Measure</code> を置くと状態が収縮して後ろの計算が変わってしまいますが、<code>Sample</code> は<strong>量子状態を壊さずに</strong> 1 回分のサンプリング結果だけを表示します。
-  下の回路で <code>Sample2</code> の後ろに置いた <code>Probability2</code> が 50% / 50% のまま保たれる点に注目し、パレットの <code>Measure</code> と置き換えた場合の違いも比べてみてください。
+  <code>Sample</code> は、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルでビット列を表示します（量子状態を壊さず、測定による収縮も起きません）。
+  下の回路では 3 ビット整数 <code>101</code>（q0=1, q1=0, q2=1 の 5）を <code>+1</code>（インクリメント）して <code>110</code>（6）に変える前後を <code>Sample3</code> で並べています。パレットから <code>X</code> や <code>|0⟩</code>・<code>|1⟩</code> を置いてみると、オン・オフのビット列がリアルタイムに切り替わります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;Sample&quot;,&quot;Measure&quot;,&quot;X&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Sample2&quot;],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;Sample&quot;,&quot;X&quot;,&quot;inc1&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;Sample3&quot;],[&quot;inc3&quot;],[&quot;Sample3&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>まずは動作確認: 基本操作 4 つを試そう</h2>
 
