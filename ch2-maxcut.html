@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第 2 章 2.1: Max-Cut 問題とは？ | Qni Tutorial (ABCI-Q 実践)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222c" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222c"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="page-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">はじめに</div><nav>
+<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
+<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
+</nav>
+<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
+<a href="ch2-maxcut.html" class="current">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+</nav>
+<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+</nav>
+  </aside>
+  <div class="page-column">
+    <header class="site-header">
+      <a class="brand-logo" href="index.html">
+        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+      </a>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:25 - 0:35 / 10分）</span>
+    </header>
+    <main>
+      <div class="page-title-block">
+        <p class="section-label">第 1 部: NISQ（QAOA）</p>
+        <h1>第 2 章 2.1: Max-Cut 問題とは？</h1>
+        <p class="lede">量子回路を組む前に、QAOA が解く代表問題「Max-Cut（最大カット）」のルール、難しさ、スコアの計算方法を視覚的に押さえます。</p>
+      </div>
+      <div class="content-with-margin">
+
+<p>
+  ここから第 1 部（NISQ）に入り、組合せ最適化の代表問題 <strong>Max-Cut（最大カット）</strong> を学びます。
+  まず量子回路は置いておき、問題のルールと「なぜ計算が難しいのか」を図で掴みます。
+</p>
+
+<h2>グラフを 2 色に塗り分け、切れる辺を最大にする</h2>
+
+<p>
+  点（<strong>頂点</strong>）と線（<strong>辺</strong>）でできたネットワークを<strong>グラフ</strong>と呼びます。
+  Max-Cut 問題のルールはとても単純です。グラフのすべての頂点を「0（青）」と「1（オレンジ）」の 2 グループに分け、<strong>異なる色どうしを結ぶ辺の本数（カット数）</strong>をできるだけ大きくする塗り分けを探します。
+  <label for="sn-mc-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは量子力学の用語をまだ出さず、「2 色に塗り分けて違う色をつなぐ辺を数えるパズル」として直感を揃えるのがコツです。</span>
+</p>
+
+<p>
+  一見パズルのようですが、実社会のさまざまな最適化問題が Max-Cut に帰着します。たとえば、隣り合う基地局どうしの電波干渉を減らすための 2 周波数割り当て、半導体チップ上の配線を 2 層へ振り分ける設計、ネットワークを 2 クラスタへ分割する問題などが代表例です。
+</p>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 185" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <!-- Panel 1: 0000 (Cut 0) -->
+    <rect x="6" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="98" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#af3029">最悪解: 0000（カット 0 本）</text>
+    <line x1="60" y1="62" x2="136" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
+    <line x1="136" y1="62" x2="136" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
+    <line x1="136" y1="134" x2="60" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
+    <line x1="60" y1="134" x2="60" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
+    <circle cx="60" cy="62" r="15" fill="#205ea6"/><text x="60" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="136" cy="62" r="15" fill="#205ea6"/><text x="136" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="136" cy="134" r="15" fill="#205ea6"/><text x="136" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="60" cy="134" r="15" fill="#205ea6"/><text x="60" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <text x="98" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">すべての辺が同じ色どうし</text>
+
+    <!-- Panel 2: 0011 (Cut 2) -->
+    <rect x="208" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">中間解: 0011（カット 2 本）</text>
+    <line x1="262" y1="62" x2="338" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
+    <line x1="338" y1="62" x2="338" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="338" y1="134" x2="262" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
+    <line x1="262" y1="134" x2="262" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="262" cy="62" r="15" fill="#205ea6"/><text x="262" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="338" cy="62" r="15" fill="#205ea6"/><text x="338" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="338" cy="134" r="15" fill="#bc5215"/><text x="338" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <circle cx="262" cy="134" r="15" fill="#bc5215"/><text x="262" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <text x="300" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">左右の 2 辺だけが切れる</text>
+
+    <!-- Panel 3: 0101 (Cut 4) -->
+    <rect x="410" y="8" width="184" height="168" rx="10" fill="#eff6ff" stroke="#205ea6" stroke-width="1.5"/>
+    <text x="502" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">最適解: 0101（カット 4 本）</text>
+    <line x1="464" y1="62" x2="540" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="540" y1="62" x2="540" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="540" y1="134" x2="464" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="464" y1="134" x2="464" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="464" cy="62" r="15" fill="#205ea6"/><text x="464" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="540" cy="62" r="15" fill="#bc5215"/><text x="540" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <circle cx="540" cy="134" r="15" fill="#205ea6"/><text x="540" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="464" cy="134" r="15" fill="#bc5215"/><text x="464" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <text x="502" y="166" text-anchor="middle" font-size="11" fill="#205ea6">4 辺すべてが切れる！</text>
+  </svg>
+  <figcaption>図 2-1: 4 頂点リング（C4）の塗り分け例。破線（緑）が異なる色どうしを結ぶ「カットされた辺」を表す。</figcaption>
+</figure>
+
+<p>
+  下のインタラクティブ図で、4 つの頂点（<code>q0</code>〜<code>q3</code>）をクリックして色を反転させてみてください。
+  異なる色どうしをつなぐ辺だけが緑の破線になり、右側のビット列とカット数が即座に変わります。
+</p>
+
+<div class="maxcut-lab">
+  <div class="maxcut-grid">
+    <svg id="mc-svg" viewBox="0 0 220 185" width="220" style="display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <line id="mc-e0" x1="58" y1="44" x2="162" y2="44" stroke="#b7b5ac" stroke-width="3"/>
+      <line id="mc-e1" x1="162" y1="44" x2="162" y2="140" stroke="#b7b5ac" stroke-width="3"/>
+      <line id="mc-e2" x1="162" y1="140" x2="58" y2="140" stroke="#b7b5ac" stroke-width="3"/>
+      <line id="mc-e3" x1="58" y1="140" x2="58" y2="44" stroke="#b7b5ac" stroke-width="3"/>
+      <g class="maxcut-node" onclick="toggleNode(0)" role="button" tabindex="0" aria-label="頂点 q0 の色を切り替え">
+        <circle id="mc-n0" cx="58" cy="44" r="20" fill="#205ea6" stroke="#100f0f" stroke-width="1.5"/>
+        <text id="mc-t0" x="58" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q0=0</text>
+      </g>
+      <g class="maxcut-node" onclick="toggleNode(1)" role="button" tabindex="0" aria-label="頂点 q1 の色を切り替え">
+        <circle id="mc-n1" cx="162" cy="44" r="20" fill="#205ea6" stroke="#100f0f" stroke-width="1.5"/>
+        <text id="mc-t1" x="162" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q1=0</text>
+      </g>
+      <g class="maxcut-node" onclick="toggleNode(2)" role="button" tabindex="0" aria-label="頂点 q2 の色を切り替え">
+        <circle id="mc-n2" cx="162" cy="140" r="20" fill="#bc5215" stroke="#100f0f" stroke-width="1.5"/>
+        <text id="mc-t2" x="162" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q2=1</text>
+      </g>
+      <g class="maxcut-node" onclick="toggleNode(3)" role="button" tabindex="0" aria-label="頂点 q3 の色を切り替え">
+        <circle id="mc-n3" cx="58" cy="140" r="20" fill="#bc5215" stroke="#100f0f" stroke-width="1.5"/>
+        <text id="mc-t3" x="58" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q3=1</text>
+      </g>
+      <text x="110" y="176" text-anchor="middle" font-size="11" fill="#6f6e69">各頂点をクリックして 0 / 1 を切替</text>
+    </svg>
+    <div class="maxcut-stat">
+      <div style="font-size:12px; color:var(--muted); font-weight:700;">現在の塗り分け（ビット列）</div>
+      <div id="mc-bits" style="font-family:var(--mono); font-size:18px; font-weight:700; margin:2px 0 8px;">|0011⟩</div>
+      <div style="font-size:12px; color:var(--muted); font-weight:700;">カット数 C(z)</div>
+      <div id="mc-score" class="big-score">2 / 4 本</div>
+      <div id="mc-judge" style="font-size:13px; color:#575653;">中間解です。隣り合う頂点が違う色になるように変えてみましょう。</div>
+      <div style="margin-top:10px;">
+        <button type="button" class="preset-btn" onclick="setBits([0,0,0,0])">0000</button>
+        <button type="button" class="preset-btn" onclick="setBits([0,0,1,1])">0011</button>
+        <button type="button" class="preset-btn" onclick="setBits([0,1,0,1])">0101（最適）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p>
+  4 頂点リング（C4）の全 16 通りの塗り分けをカット数ごとに分類すると、次の 3 グループに分かれます。
+</p>
+
+<table>
+  <thead>
+    <tr><th>塗り分けの例（4 ビット列）</th><th>状態数</th><th>カット数（最大 4）</th><th>位置づけ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>0101</code>, <code>1010</code></td><td>2 通り</td><td><strong>4 本</strong></td><td>最適解（すべての辺が切れる）</td></tr>
+    <tr><td><code>0001</code>, <code>0011</code>, <code>0110</code> など</td><td>12 通り</td><td>2 本</td><td>中間解</td></tr>
+    <tr><td><code>0000</code>, <code>1111</code></td><td>2 通り</td><td>0 本</td><td>最悪解（1 本も切れない）</td></tr>
+  </tbody>
+</table>
+
+<h2>なぜ難しいのか: NP 完全問題と組み合わせ爆発</h2>
+
+<p>
+  4 頂点リングなら全部で \(2^4 = 16\) 通りしかないので、人間でも一瞬で最適解を見つけられます。
+  しかし、辺が複雑に入り組んだ一般のグラフで頂点数 \(n\) が増えると、塗り分けの総数は \(2^n\) 通りと指数関数的に爆発します。
+</p>
+
+<table>
+  <thead>
+    <tr><th>頂点数 \(n\)</th><th>塗り分けの総数 \(2^n\)</th><th>規模のイメージ</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>4 頂点（本章）</td><td>16 通り</td><td>紙に全部書き出せる</td></tr>
+    <tr><td>16 頂点（ローカル WebGPU 上限）</td><td>65,536 通り</td><td>手元のブラウザで瞬時に全探索できる</td></tr>
+    <tr><td>32 頂点（第 3 章 ABCI-Q）</td><td>約 43 億通り</td><td>状態ベクトルが約 32〜64 GB になる</td></tr>
+    <tr><td>100 頂点（実用規模）</td><td>約 \(1.27 \times 10^{30}\) 通り</td><td>世界中のスパコンでも全探索は不可能</td></tr>
+  </tbody>
+</table>
+
+<p>
+  一般グラフの Max-Cut は、計算量理論で <strong>NP 完全問題</strong> に分類されます。
+  これは「どんなグラフに対しても高速（多項式時間）に必ず厳密な最適解を見つけるアルゴリズムは知られていない」クラスの難問です。
+  <label for="sn-mc-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">リンググラフ（偶数頂点）のような二部グラフは特別に簡単ですが、三角形を含む複雑な一般グラフでは途端に NP 完全になります。本ワークショップでは、まず答えがすぐ分かるリンググラフを「検算しやすい実験台」として使います。</span>
+  そのため実用では、完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA は、まさにその近似解を狙う量子アルゴリズムです。
+</p>
+
+<h2>数学的な表し方と、期待カット数の暗算テクニック</h2>
+
+<p>
+  このあと量子回路へ翻訳しやすいように、カット数を式で書いておきます。
+  各頂点 \(i\) の色を \(z_i \in \{0, 1\}\) とすると、\((-1)^{z_i}\) は <code>0</code> のとき \(+1\)、<code>1</code> のとき \(-1\) になります。
+  すると辺 \((u, v)\) の両端が同じ色なら \((-1)^{z_u}(-1)^{z_v} = +1\)、違う色なら \(-1\) になるので、グラフ全体のカット数 \(C(z)\) は次のように書けます。
+</p>
+
+<p class="formula">$$C(z) = \sum_{(u, v) \in E} \frac{1 - (-1)^{z_u}(-1)^{z_v}}{2}$$</p>
+
+<p>
+  各項は「辺 \((u, v)\) が切れていれば <code>1</code>、切れていなければ <code>0</code>」を足し上げているだけです。
+  もし 4 頂点を完全にランダムに塗り分けると、各辺が切れる確率はちょうど 50% なので、期待カット数は \(0.5 \times 4 = 2.0\) 本になります。QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
+</p>
+
+<p>
+  量子コンピュータは測定のたびに確率的に 1 つのビット列を出力します。まずは 4 回の測定結果から平均カット数を手で計算してみましょう。
+  <label for="sn-mc-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>手計算ワーク 1・2 は合わせて 3 分が目安です。ここで「16 状態全部を足さなくても、辺 1 本のカット確率を 4 倍すれば期待値が出る」という見方を全員で揃えておくと、2.3 節や第 3 章（32 量子ビット）の読み取りが一気に楽になります。</span>
+</p>
+
+<div class="work-box">
+  <div class="work-title">手計算ワーク 1: 4 ショットの平均カット数を求める</div>
+  <p style="margin:6px 0;">4 頂点リングで、<code>0101</code>（4 本）、<code>0011</code>（2 本）、<code>1010</code>（4 本）、<code>0000</code>（0 本）が 1 回ずつ出ました。平均カット数はいくつでしょうか。</p>
+  <div class="calc-input-row">
+    <label for="w1-ans" style="font-size:14px; font-weight:700;">平均カット数 =</label>
+    <input id="w1-ans" type="number" step="0.1" placeholder="例: 2.5" />
+    <button type="button" onclick="checkW1()">答え合わせ</button>
+  </div>
+  <div id="w1-fb" class="calc-feedback"></div>
+</div>
+
+<p>
+  ところが状態数が増えると、全状態の確率を足し上げるのは大変です。そこで <strong>期待値の線形性（全体の期待カット数 ＝ 各辺が切れる確率の合計）</strong> を使います。
+  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
+</p>
+
+<div class="work-box">
+  <div class="work-title">手計算ワーク 2: 確率表示ブロックから暗算 3 秒で期待値を出す</div>
+  <p style="margin:6px 0;">辺 <code>q0-q1</code> の <probability-display></probability-display> 確率表示ブロック が \(P(00)=12.5\%\)、\(P(01)=37.5\%\)、\(P(10)=37.5\%\)、\(P(11)=12.5\%\) でした。4 辺合計の期待カット数はいくつでしょうか。</p>
+  <div class="calc-input-row">
+    <label for="w2-ans" style="font-size:14px; font-weight:700;">期待カット数 =</label>
+    <input id="w2-ans" type="number" step="0.1" placeholder="例: 3.0" />
+    <button type="button" onclick="checkW2()">答え合わせ</button>
+  </div>
+  <div id="w2-fb" class="calc-feedback"></div>
+</div>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Max-Cut 問題で最大化したい量（カット数）とは何ですか？"
+    answer="頂点を 2 色（0 と 1）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="一般グラフの Max-Cut 問題が古典コンピュータで難しいのはなぜですか？"
+    answer="塗り分けの総数が頂点数 n に対して 2^n 通りと指数関数的に増え、NP 完全問題に分類されるため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 頂点リングをランダムに塗り分けたとき、期待カット数は何本になりますか？"
+    answer="2.0 本（4 本の各辺がそれぞれ 50% の確率で切れるため 0.5 × 4 = 2.0）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="期待値の線形性を使うと、対称な 4 頂点リングの期待カット数は、隣接する 2 ビットのカット確率 P(01) + P(10) を {4 倍} するだけで厳密に求められる"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch1-debug.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 1 章: 表示ブロックでデバッグする</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa-overview.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 2 章 2.2: QAOA とは何か（概要と直感）</span></div></a></div></footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const mcBits = [0, 0, 1, 1];
+const mcEdges = [[0,1], [1,2], [2,3], [3,0]];
+function renderMaxCut() {
+  for (let i = 0; i < 4; i++) {
+    const circle = document.getElementById('mc-n' + i);
+    const label = document.getElementById('mc-t' + i);
+    circle.setAttribute('fill', mcBits[i] === 0 ? '#205ea6' : '#bc5215');
+    label.textContent = 'q' + i + '=' + mcBits[i];
+  }
+  let cut = 0;
+  mcEdges.forEach(([u, v], idx) => {
+    const line = document.getElementById('mc-e' + idx);
+    const isCut = mcBits[u] !== mcBits[v];
+    if (isCut) {
+      cut++;
+      line.setAttribute('stroke', '#24837b');
+      line.setAttribute('stroke-width', '3.6');
+      line.setAttribute('stroke-dasharray', '6,4');
+    } else {
+      line.setAttribute('stroke', '#b7b5ac');
+      line.setAttribute('stroke-width', '2.5');
+      line.removeAttribute('stroke-dasharray');
+    }
+  });
+  document.getElementById('mc-bits').textContent = '|' + mcBits.join('') + '⟩';
+  const scoreEl = document.getElementById('mc-score');
+  scoreEl.textContent = cut + ' / 4 本';
+  scoreEl.style.color = cut === 4 ? '#205ea6' : (cut === 0 ? '#af3029' : '#24837b');
+  const judgeEl = document.getElementById('mc-judge');
+  if (cut === 4) {
+    judgeEl.textContent = '最適解です！4 辺すべてが異なる色どうしをつないでいます。';
+  } else if (cut === 0) {
+    judgeEl.textContent = '最悪解です。全頂点が同じ色なので 1 本も切れません。';
+  } else {
+    judgeEl.textContent = '中間解です。隣り合う頂点が違う色になるように変えてみましょう。';
+  }
+}
+function toggleNode(i) {
+  mcBits[i] = 1 - mcBits[i];
+  renderMaxCut();
+}
+function setBits(arr) {
+  for (let i = 0; i < 4; i++) mcBits[i] = arr[i];
+  renderMaxCut();
+}
+renderMaxCut();
+
+function checkW1() {
+  const v = parseFloat(document.getElementById('w1-ans').value);
+  const fb = document.getElementById('w1-fb');
+  if (Math.abs(v - 2.5) < 0.01) {
+    fb.style.color = '#24837b';
+    fb.textContent = '正解です。(4 + 2 + 4 + 0) / 4 = 2.5 本です。';
+  } else {
+    fb.style.color = '#af3029';
+    fb.textContent = 'もう一度計算してみてください。(4 + 2 + 4 + 0) ÷ 4 です。';
+  }
+}
+function checkW2() {
+  const v = parseFloat(document.getElementById('w2-ans').value);
+  const fb = document.getElementById('w2-fb');
+  if (Math.abs(v - 3.0) < 0.01) {
+    fb.style.color = '#24837b';
+    fb.textContent = '正解です。0.75 × 4 = 3.0 本になります。';
+  } else {
+    fb.style.color = '#af3029';
+    fb.textContent = 'ヒント: P(01) + P(10) = 0.75 を 4 辺分掛けます。';
+  }
+}
+</script>
+</body>
+</html>

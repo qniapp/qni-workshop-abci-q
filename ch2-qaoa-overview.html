@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>第 2 章 2.2: QAOA とは何か（概要と直感） | Qni Tutorial (ABCI-Q 実践)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222c" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222c"></script>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+      startup: {
+        ready() {
+          MathJax.startup.defaultReady();
+          MathJax.startup.promise.then(() => {
+            document.documentElement.dataset.mathjax = "ready";
+          });
+        }
+      }
+    };
+  </script>
+  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<div class="page-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">はじめに</div><nav>
+<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
+<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
+</nav>
+<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
+<a href="ch2-qaoa-overview.html" class="current">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+</nav>
+<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+</nav>
+  </aside>
+  <div class="page-column">
+    <header class="site-header">
+      <a class="brand-logo" href="index.html">
+        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+      </a>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:35 - 0:45 / 10分）</span>
+    </header>
+    <main>
+      <div class="page-title-block">
+        <p class="section-label">第 1 部: NISQ（QAOA）</p>
+        <h1>第 2 章 2.2: QAOA とは何か（概要と直感）</h1>
+        <p class="lede">具体的なゲート列に入る前に、QAOA が「位相への刻印」と「波の干渉」で良い答えの確率を押し上げる全体像を掴みます。</p>
+      </div>
+      <div class="content-with-margin">
+
+<p>
+  <a href="ch2-maxcut.html">2.1 節</a>で、Max-Cut が組合せ爆発を起こす難問だと分かりました。
+  この節では、量子と古典の協力で良い近似解を狙う <strong>QAOA</strong> の全体像と直感を掴みます。
+</p>
+
+<h2>量子と古典がキャッチボールする「変分アルゴリズム」</h2>
+
+<p>
+  <strong>QAOA（Quantum Approximate Optimization Algorithm：量子近似最適化アルゴリズム）</strong>は、現在のノイズがある量子コンピュータ（NISQ）でも動く浅い回路で、組合せ最適化の近似解を探すアルゴリズムです。
+  最大の特徴は、量子コンピュータ（QPU）だけで完結せず、<strong>古典コンピュータとキャッチボールしながら回路の角度を調整する</strong>点にあります。
+  <label for="sn-ov-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは数式や CNOT の詳細に踏み込まず、「QPU が位相と干渉で候補を絞り、古典側がつまみ (γ, β) を回して平均点を上げる」という全体像だけをしっかり押さえてください。</span>
+</p>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 225" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#6f6e69"/></marker>
+      <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#205ea6"/></marker>
+    </defs>
+    <!-- QPU Box -->
+    <rect x="6" y="6" width="588" height="122" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="18" y="25" font-size="11.5" font-weight="700" fill="#205ea6">QPU 側（量子回路で候補をサンプリング）</text>
+
+    <rect x="16" y="36" width="118" height="78" rx="8" fill="#ffffff" stroke="#dad8ce"/>
+    <text x="75" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#100f0f">1. 初期化</text>
+    <text x="75" y="75" text-anchor="middle" font-size="10.5" fill="#6f6e69">全候補を均等に</text>
+    <text x="75" y="90" text-anchor="middle" font-size="10.5" fill="#6f6e69">重ね合わせる</text>
+
+    <line x1="134" y1="75" x2="152" y2="75" stroke="#6f6e69" stroke-width="1.6" marker-end="url(#arr-m)"/>
+
+    <rect x="156" y="36" width="138" height="78" rx="8" fill="#ffffff" stroke="#205ea6" stroke-width="1.5"/>
+    <text x="225" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#205ea6">2. コスト層 (γ)</text>
+    <text x="225" y="75" text-anchor="middle" font-size="10.5" fill="#6f6e69">カット数に応じて</text>
+    <text x="225" y="90" text-anchor="middle" font-size="10.5" fill="#6f6e69">位相だけを回す</text>
+
+    <line x1="294" y1="75" x2="312" y2="75" stroke="#6f6e69" stroke-width="1.6" marker-end="url(#arr-m)"/>
+
+    <rect x="316" y="36" width="138" height="78" rx="8" fill="#ffffff" stroke="#24837b" stroke-width="1.5"/>
+    <text x="385" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">3. ミキサー層 (β)</text>
+    <text x="385" y="75" text-anchor="middle" font-size="10.5" fill="#6f6e69">隣の状態を混ぜて</text>
+    <text x="385" y="90" text-anchor="middle" font-size="10.5" fill="#6f6e69">位相を確率へ変える</text>
+
+    <line x1="454" y1="75" x2="472" y2="75" stroke="#6f6e69" stroke-width="1.6" marker-end="url(#arr-m)"/>
+
+    <rect x="476" y="36" width="106" height="78" rx="8" fill="#ffffff" stroke="#dad8ce"/>
+    <text x="529" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#100f0f">4. 測定</text>
+    <text x="529" y="75" text-anchor="middle" font-size="10.5" fill="#6f6e69">ビット列と</text>
+    <text x="529" y="90" text-anchor="middle" font-size="10.5" fill="#6f6e69">カット数を読む</text>
+
+    <!-- Classical Box -->
+    <rect x="156" y="154" width="426" height="62" rx="10" fill="#fff7ed" stroke="#e6cfa8"/>
+    <text x="170" y="176" font-size="12.5" font-weight="700" fill="#bc5215">5. 古典側（スコア評価と角度更新）</text>
+    <text x="170" y="198" font-size="11" fill="#7c2d12">期待カット数が高くなるように次の角度 (γ, β) を決めて 2・3 へ戻す</text>
+
+    <!-- Loop Arrows -->
+    <path d="M 529 114 L 529 150" stroke="#6f6e69" stroke-width="1.6" fill="none" marker-end="url(#arr-m)"/>
+    <path d="M 225 154 L 225 118" stroke="#205ea6" stroke-width="1.6" fill="none" marker-end="url(#arr-b)"/>
+    <path d="M 385 154 L 385 118" stroke="#205ea6" stroke-width="1.6" fill="none" marker-end="url(#arr-b)"/>
+  </svg>
+  <figcaption>図 2-2: QAOA のハイブリッド計算ループ。QPU が実行と測定を担い、古典側が角度 \((\gamma, \beta)\) を更新する。</figcaption>
+</figure>
+
+<p>
+  このように、角度パラメータ \((\gamma, \beta)\) という 2 つの「つまみ」を古典側で調整しながら、量子回路から良い答えが出る確率を高めていく方式を<strong>変分量子アルゴリズム</strong>と呼びます。
+</p>
+
+<h2>3 ステップで起きる「位相マーク → 干渉 → 確率の増幅」</h2>
+
+<p>
+  では、QPU の中ではどうやって「カット数が多い答えの確率だけ」を増やしているのでしょうか。
+  カギになるのは、第 1 章で見た<strong>位相（振幅の針の向き）</strong>と<strong>波の干渉</strong>の 3 ステップです。
+</p>
+
+<ol>
+  <li><strong>Step 1（初期化）:</strong> すべての候補（4 頂点なら 16 通り）を、同じ大きさ（6.25%）・同じ針の向き（0°）で均等に重ね合わせます。</li>
+  <li><strong>Step 2（コスト層・角度 \(\gamma\)）:</strong> 各候補のカット数に応じて、<strong>針の向き（位相）だけ</strong>を回します。この瞬間、確率は 16 通りとも 6.25% のままで 1 ミリも変わりません。</li>
+  <li><strong>Step 3（ミキサー層・角度 \(\beta\)）:</strong> 1 ビットだけ違う隣り合う候補どうしを混ぜ合わせます。すると Step 2 で付けた針の向きの違いが波の干渉を起こし、最適解では波が強め合って確率が跳ね上がり、最悪解では波が打ち消し合って確率が縮みます。</li>
+</ol>
+
+<p>
+  ポイントは、<strong>コスト層だけでは測定確率が変わらない</strong>ことです。測定確率は振幅の円の大きさ（絶対値の 2 乗）だけで決まるため、針の向き（位相）を回しただけでは画面の確率グラフは動きません。
+  続くミキサー層で隣り合う状態どうしを足し引きして初めて、「位相の差」が「確率の差」へ変換されます。
+</p>
+
+<h2>インタラクティブ観察: 位相の差が確率へ変わる瞬間</h2>
+
+<p>
+  下のインタラクティブラボで、上の 3 ステップを自分の目で追ってみましょう。
+  まず「最適角度 (γ=3π/4, Rx=π/4)」を選んだまま、タブを <strong>Step 1 → Step 2 → Step 3</strong> の順に押してみてください。
+  <label for="sn-ov-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者に必ず「Step 2 を押したとき確率が 6.25% のまま変わらないこと」「針の向きだけが 3 グループ（+90°, 0°, -90°）に分かれること」を確認してもらってから、Step 3 を押すと「おおっ」という納得が生まれます。</span>
+</p>
+
+<div class="qaoa-lab">
+  <div style="margin-bottom:8px;">
+    <button type="button" class="preset-btn" onclick="setAngles(0.75, 0.25)">最適角度 (γ=3π/4, Rx=π/4)</button>
+    <button type="button" class="preset-btn" onclick="setAngles(0.50, 0.50)">ダメな角度 (γ=π/2, Rx=π/2)</button>
+    <button type="button" class="preset-btn" onclick="setAngles(0.00, 0.00)">角度ゼロ</button>
+  </div>
+  <div class="step-tabs">
+    <button type="button" class="step-tab" data-step="1" onclick="setStep(1)">Step 1: 初期化直後</button>
+    <button type="button" class="step-tab" data-step="2" onclick="setStep(2)">Step 2: コスト層直後</button>
+    <button type="button" class="step-tab active" data-step="3" onclick="setStep(3)">Step 3: ミキサー層直後</button>
+  </div>
+  <p id="step-desc" style="font-size:13.5px; background:var(--bg-2); padding:10px 12px; border-radius:8px; margin:0 0 12px;"></p>
+  <div class="lab-controls">
+    <div class="slider-group">
+      <label><span>コスト層角度 γ</span><span id="gamma-lbl" style="font-family:var(--mono); color:var(--link);">0.75 π</span></label>
+      <input id="gamma-slider" type="range" min="0" max="2" step="0.05" value="0.75" oninput="updateLab()">
+    </div>
+    <div class="slider-group">
+      <label><span>ミキサー層 Rx 角度</span><span id="rx-lbl" style="font-family:var(--mono); color:var(--teal);">0.25 π</span></label>
+      <input id="rx-slider" type="range" min="0" max="2" step="0.05" value="0.25" oninput="updateLab()">
+    </div>
+  </div>
+  <div class="lab-top-row">
+    <div style="border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg); text-align:center;">
+      <div style="font-size:11.5px; font-weight:700; margin-bottom:2px;">4 頂点リング（最大カット = 4）</div>
+      <svg viewBox="0 0 190 150" width="180" style="display:block; margin:0 auto;">
+        <line x1="50" y1="34" x2="140" y2="34" stroke="#24837b" stroke-width="2.8" stroke-dasharray="5,4"/>
+        <line x1="140" y1="34" x2="140" y2="112" stroke="#24837b" stroke-width="2.8" stroke-dasharray="5,4"/>
+        <line x1="140" y1="112" x2="50" y2="112" stroke="#24837b" stroke-width="2.8" stroke-dasharray="5,4"/>
+        <line x1="50" y1="112" x2="50" y2="34" stroke="#24837b" stroke-width="2.8" stroke-dasharray="5,4"/>
+        <circle cx="50" cy="34" r="15" fill="#205ea6"/><text x="50" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">q0</text>
+        <circle cx="140" cy="34" r="15" fill="#bc5215"/><text x="140" y="38" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">q1</text>
+        <circle cx="140" cy="112" r="15" fill="#205ea6"/><text x="140" y="116" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">q2</text>
+        <circle cx="50" cy="112" r="15" fill="#bc5215"/><text x="50" y="116" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">q3</text>
+        <text x="95" y="142" text-anchor="middle" fill="#6f6e69" font-size="10.5">最適解: 0101, 1010</text>
+      </svg>
+    </div>
+    <div style="border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff;">
+      <div style="font-size:12px; font-weight:700; margin-bottom:6px;"><probability-display></probability-display> 確率表示ブロック（辺 q0-q1）</div>
+      <div id="edge-bars" style="font-family:var(--mono); font-size:11.5px;"></div>
+    </div>
+  </div>
+  <div style="font-size:12px; font-weight:700; margin-bottom:6px;">全 16 状態の振幅（円の大きさ = 確率、針 = 位相、青枠 = 最適解）</div>
+  <div id="amp-grid" class="amp-grid"></div>
+  <div class="kpi-row">
+    <div class="kpi-box"><div class="kpi-val" id="kpi-cut">3.00 / 4</div><div class="kpi-lbl">期待カット数</div></div>
+    <div class="kpi-box"><div class="kpi-val" id="kpi-edge">75.0%</div><div class="kpi-lbl">辺のカット確率</div></div>
+    <div class="kpi-box"><div class="kpi-val" id="kpi-opt">53.1%</div><div class="kpi-lbl">最適解確率</div></div>
+  </div>
+</div>
+
+<p>
+  次に「ダメな角度 (γ=π/2, Rx=π/2)」も押してみてください。角度の選び方を間違えると、干渉がうまく働かず辺のカット確率は 50.0%（ランダムと同じ 2.00 / 4 本）に逆戻りします。
+  つまり QAOA の性能は、良い角度 \((\gamma, \beta)\) を見つけられるかどうかにかかっています。
+</p>
+
+<h2>深さ \(p\) を増やすとどうなる？</h2>
+
+<p>
+  今の観察では、コスト層とミキサー層のペアを 1 回だけ適用しました。この繰り返し回数を QAOA の<strong>深さ \(p\)</strong>と呼びます（今は \(p=1\) です）。
+  ペアを \(p=2, 3, \dots\) と重ねて角度 \((\gamma_1, \beta_1, \gamma_2, \beta_2, \dots)\) を調整すれば、理論上はいくらでも最適解の確率を 100% へ近づけられます。
+  <label for="sn-ov-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">深さ p を大きくしていくと、QAOA は断熱量子計算の時間発展を細かく刻んだもの（トロッター展開）へ近づくことが知られています。</span>
+</p>
+
+<p>
+  ただし実機（NISQ）では、回路が深くなるほどゲート数が増えてノイズの影響も大きくなります。そのため現場では、浅い深さ（\(p=1\) や \(p=2\)）でどれだけ高いスコアを出せるかが腕の見せどころになります。
+  次の <a href="ch2-qaoa.html">2.3 節</a> では、いよいよこのコスト層とミキサー層を本物の量子ゲートへ分解し、Qni WebGPU の回路で動かします。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="QAOA で、量子コンピュータ（QPU）側と古典コンピュータ側はそれぞれ何を担当しますか？"
+    answer="QPU 側が指定された角度 (γ, β) で量子回路を実行・測定し、古典側が期待カット数を評価して次の角度 (γ, β) を更新する"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="QAOA のコスト層を通過した直後（Step 2）、各ビット列の測定確率はどうなっていますか？"
+    answer="変わらない（全 16 状態とも 6.25% のまま）。コスト層はカット数に応じて位相（針の向き）だけを回す。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="コスト層で付けた位相の差を、測定で見える「確率の差」へ変換する役割を持つのはどの層ですか？"
+    answer="ミキサー層（隣り合う状態どうしを混ぜて波の干渉を起こす）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="QAOA でコスト層とミキサー層のペアを繰り返す回数を {深さ p} と呼び、増やすほど理論精度は上がるが NISQ 実機ではノイズも増える"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-maxcut.html"><div class="page-footer-text"><span class="page-footer-label">← 前の節</span><span class="page-footer-title">第 2 章 2.1: Max-Cut 問題とは？</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 2 章 2.3: 4 qubit QAOA を回路で動かす</span></div></a></div></footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const EDGES = [[0,1], [1,2], [2,3], [3,0]];
+const CUTS = Array.from({length: 16}, (_, idx) => {
+  let c = 0;
+  for (const [u, v] of EDGES) if (((idx >> (3 - u)) & 1) !== ((idx >> (3 - v)) & 1)) c++;
+  return c;
+});
+let currentStep = 3;
+const STEP_TEXT = {
+  1: "Step 1（初期化直後）: 全 16 状態の確率が 6.25%、位相はすべて 0°（真上）で均等です。",
+  2: "Step 2（コスト層直後）: 確率は 6.25% のまま変わりません。針の向き（位相）だけが最悪・中間・最適の 3 グループへ分かれます。",
+  3: "Step 3（ミキサー層直後）: 位相の差が干渉し、最適角度では |0101⟩ と |1010⟩ が各 26.6%（合計 53.1%）、辺のカット確率が 75.0% へ跳ね上がります。"
+};
+function simulate(gammaPi, rxPi, step) {
+  const gamma = gammaPi * Math.PI, rx = rxPi * Math.PI;
+  let re = new Array(16).fill(0.25), im = new Array(16).fill(0.0);
+  if (step >= 2) {
+    for (const [u, v] of EDGES) {
+      for (let i = 0; i < 16; i++) {
+        const bu = (i >> (3 - u)) & 1, bv = (i >> (3 - v)) & 1;
+        const ang = -0.5 * gamma * (bu === bv ? 1 : -1);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const r = re[i], m = im[i];
+        re[i] = r * ca - m * sa; im[i] = r * sa + m * ca;
+      }
+    }
+  }
+  if (step >= 3) {
+    const c = Math.cos(rx / 2), s = -Math.sin(rx / 2);
+    for (let q = 0; q < 4; q++) {
+      const bit = 1 << (3 - q);
+      const nre = new Array(16).fill(0), nim = new Array(16).fill(0);
+      for (let i = 0; i < 16; i++) {
+        const j = i ^ bit;
+        nre[i] = c * re[i] - s * im[j];
+        nim[i] = c * im[i] + s * re[j];
+      }
+      re = nre; im = nim;
+    }
+  }
+  return { re, im };
+}
+function setStep(s) {
+  currentStep = s;
+  document.querySelectorAll('.step-tab').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.step) === s));
+  updateLab();
+}
+function setAngles(g, r) {
+  document.getElementById('gamma-slider').value = g;
+  document.getElementById('rx-slider').value = r;
+  updateLab();
+}
+function updateLab() {
+  const g = parseFloat(document.getElementById('gamma-slider').value);
+  const r = parseFloat(document.getElementById('rx-slider').value);
+  document.getElementById('gamma-lbl').textContent = g.toFixed(2) + " π";
+  document.getElementById('rx-lbl').textContent = r.toFixed(2) + " π";
+  document.getElementById('step-desc').textContent = STEP_TEXT[currentStep];
+  const { re, im } = simulate(g, r, currentStep);
+  const grid = document.getElementById('amp-grid');
+  grid.innerHTML = "";
+  let expCut = 0, optProb = 0;
+  const edgeP = [0, 0, 0, 0];
+  for (let i = 0; i < 16; i++) {
+    const prob = re[i] * re[i] + im[i] * im[i];
+    const amp = Math.sqrt(prob);
+    const phase = Math.atan2(im[i], re[i]);
+    const ket = i.toString(2).padStart(4, '0');
+    const isOpt = (CUTS[i] === 4);
+    expCut += prob * CUTS[i];
+    if (isOpt) optProb += prob;
+    edgeP[((i >> 3) & 1) * 2 + ((i >> 2) & 1)] += prob;
+    const maxR = 16, rad = Math.min(maxR, Math.max(1.5, (amp / 0.55) * maxR));
+    const nx = Math.sin(phase) * rad, ny = -Math.cos(phase) * rad;
+    const fillCol = isOpt ? "#bfdbfe" : (CUTS[i] === 0 ? "#fecdd3" : "#e6e4d9");
+    const strokeCol = isOpt ? "#205ea6" : (CUTS[i] === 0 ? "#af3029" : "#6f6e69");
+    const cell = document.createElement('div');
+    cell.className = 'amp-cell' + (isOpt ? ' optimal' : '');
+    cell.innerHTML = `<svg viewBox="-20 -20 40 40" width="38"><circle cx="0" cy="0" r="16" fill="none" stroke="#dad8ce" stroke-width="1"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.3"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.5" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}% / c${CUTS[i]}</div>`;
+    grid.appendChild(cell);
+  }
+  const edgeCutProb = (edgeP[1] + edgeP[2]) * 100;
+  document.getElementById('kpi-cut').textContent = expCut.toFixed(2) + " / 4";
+  document.getElementById('kpi-edge').textContent = edgeCutProb.toFixed(1) + "%";
+  document.getElementById('kpi-opt').textContent = (optProb * 100).toFixed(1) + "%";
+  const labels = ["00", "01 (cut)", "10 (cut)", "11"], colors = ["#b7b5ac", "#24837b", "#24837b", "#b7b5ac"];
+  document.getElementById('edge-bars').innerHTML = edgeP.map((p, idx) => `<div style="margin-bottom:5px;"><div style="display:flex; justify-content:space-between;"><span>|${labels[idx]}⟩</span><span>${(p*100).toFixed(1)}%</span></div><div style="background:#e6e4d9; height:7px; border-radius:4px; overflow:hidden;"><div style="width:${(p*100).toFixed(1)}%; background:${colors[idx]}; height:100%;"></div></div></div>`).join("") + `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #dad8ce; font-weight:700; color:#24837b;">カット確率 = ${edgeCutProb.toFixed(1)}%</div>`;
+}
+updateLab();
+</script>
+</body>
+</html>

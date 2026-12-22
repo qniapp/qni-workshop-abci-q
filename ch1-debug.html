@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>表示ブロックをデバッガとして使う | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222c" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222c"></script>
   <script>
     window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
       startup: {
         ready() {
           MathJax.startup.defaultReady();
@@ -30,7 +30,9 @@
 <a href="ch1-debug.html" class="current">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する<span class="time-tag">0:25 - 1:00 (35分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
@@ -169,7 +171,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 </p>
 
 <div class="formula">
-  $\mathrm{CNOT}\,|+\rangle|-\rangle = \frac{|0\rangle|-\rangle + |1\rangle(X|-\rangle)}{\sqrt{2}} = \frac{|0\rangle|-\rangle - |1\rangle|-\rangle}{\sqrt{2}} = |-\rangle|-\rangle$
+  $$\mathrm{CNOT}\,|+\rangle|-\rangle = \frac{|0\rangle|-\rangle + |1\rangle(X|-\rangle)}{\sqrt{2}} = \frac{|0\rangle|-\rangle - |1\rangle|-\rangle}{\sqrt{2}} = |-\rangle|-\rangle$$
 </div>
 
 <p>
@@ -242,7 +244,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="index.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">チュートリアルの進め方</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 2 章: 4 qubit QAOA を解剖する</span></div></a></div></footer>
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="index.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">チュートリアルの進め方</span></div></a><a class="page-footer-link page-footer-next" href="ch2-maxcut.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 2 章 2.1: Max-Cut 問題とは？</span></div></a></div></footer>
       </div>
     </main>
   </div>

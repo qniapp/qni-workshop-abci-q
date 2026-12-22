@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>触って理解する NISQ（QAOA）と FTQC（誤り訂正）の 32 量子ビット実践 | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261222b" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261222b"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261222c" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261222c"></script>
   <script>
     window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$", "$"]] },
+      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
       startup: {
         ready() {
           MathJax.startup.defaultReady();
@@ -30,7 +30,9 @@
 <a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する<span class="time-tag">0:25 - 1:00 (35分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
@@ -224,7 +226,9 @@
   </thead>
   <tbody>
     <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球表示ブロックと振幅表示ブロックの読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
-    <tr><td>0:25 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する</a></td><td>Max-Cut の手計算と 4 頂点リング回路で、コスト層の位相がミキサー層の干渉で確率へ変わる瞬間を掴む。</td></tr>
+    <tr><td>0:25 - 0:35</td><td><a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？</a></td><td>グラフの 2 色塗り分け、NP 完全問題の難しさ、期待カット数の暗算テクニックを図と手計算で押さえる。</td></tr>
+    <tr><td>0:35 - 0:45</td><td><a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）</a></td><td>変分ループの全体像と、コスト層の位相マークがミキサー層の干渉で確率へ変わる瞬間を観察する。</td></tr>
+    <tr><td>0:45 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす</a></td><td>1 辺の CNOT−Rz−CNOT から 4 頂点リング全体の回路までを Qni WebGPU で動かし、最適角度とダメな角度を比べる。</td></tr>
     <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた「うまくいく角度の設定」を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で 50% → 75% の跳ね上がりを確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
     <tr><td>1:45 - 1:55</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
