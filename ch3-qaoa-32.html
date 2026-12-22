@@ -53,15 +53,20 @@
 </p>
 
 <p>
-  ここでカギになるのが <strong>パラメータ転移（Parameter Concentration）</strong> です。
-  なぜ 4 量子ビットで見つけた角度が 32 量子ビットでもそのまま効くのか、3 ステップで整理しましょう。
-  <label for="sn-c3-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c3-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「32 量子ビットで毎回パラメータ最適化し直さなくても、小規模で探した角度を転移できる」というのは、NISQ 研究の実務でも重要な知見です。ここを丁寧に話すと、プロ研究者も強く納得します。</span>
+  32 量子ビットの大きな回路で一から角度を探し直すと、毎回巨大な GPU 計算が必要になってしまいます。
+  ところが実際には、<strong>4 量子ビットの小さな問題で見つけた「うまくいく角度の設定」を、そのまま 32 量子ビットへコピーして使い回す</strong>だけで一発で結果が出ます。
+  このように小規模な問題で見つけた設定を大規模な問題へ使い回すワザを <strong>パラメータ転移（Parameter Concentration）</strong> と呼びます。
+  <label for="sn-c3-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c3-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「32 量子ビットで毎回角度を探し直さなくても、小規模で探した設定を使い回せる」というのは NISQ 研究の実務でも重要な知見です。他分野の研究者には「4 人と 32 人で手をつないだ輪っか」のたとえを添えると一発で伝わります。</span>
+</p>
+
+<p>
+  なぜそんな都合のいいことができるのでしょうか。4 人で輪になって手をつないでも、32 人で輪になって手をつないでも、1 人ひとりから見れば「右に 1 人、左に 1 人」という景色はまったく同じです。この視点で 3 ステップに整理しましょう。
 </p>
 
 <ol>
-  <li><strong>1 層（p=1）の因果範囲（ライトコーン）:</strong> コスト層とミキサー層を 1 回ずつ通すだけでは、ある 1 本の辺 <code>(q0, q1)</code> の結果に影響を及ぼせるのは、直接つながる隣の辺 <code>(q31, q0)</code> と <code>(q1, q2)</code> までです。</li>
-  <li><strong>局所構造が完全に同型:</strong> リンググラフの頂点数が 4 でも 16 でも 32 でも、任意の 1 辺から見た周囲のつながり方（4 頂点の鎖）はまったく同じ形になります。</li>
-  <li><strong>すべての辺で同じ 75.0%:</strong> したがって 4 量子ビットで見つけた最適角度 <code>(Rz 3π/4, Rx π/4)</code> を 32 量子ビットリングへそのまま流し込んでも、<strong>全 32 辺それぞれのカット確率が厳密に 75.0%（期待カット 24.0 / 32 本）</strong>へ跳ね上がります。</li>
+  <li><strong>すぐ隣までしか見えない（1 層の届く範囲＝ライトコーン）:</strong> コスト層とミキサー層を 1 回ずつ通すだけでは、ある 1 本の辺 <code>(q0, q1)</code> の結果に影響するのは、すぐ隣の辺 <code>(q31, q0)</code> と <code>(q1, q2)</code> までです。</li>
+  <li><strong>4 頂点でも 32 頂点でも、ご近所の形がまったく同じ:</strong> 輪っかの頂点数が 4 でも 16 でも 32 でも、どの 1 辺から見ても「左右に 1 本ずつ辺が伸びた 4 頂点の鎖」という周囲の形は完全に同じになります。</li>
+  <li><strong>だから同じ角度で全辺が一斉に 75.0%:</strong> したがって 4 量子ビットで見つけた最適角度 <code>(Rz 3π/4, Rx π/4)</code> を 32 量子ビットリングへそのまま使い回すだけで、<strong>全 32 辺それぞれのカット確率が厳密に 75.0%（期待カット 24.0 / 32 本）</strong>へ跳ね上がります。</li>
 </ol>
 
 <p>
@@ -114,7 +119,7 @@
   ></orbit-prompt>
   <orbit-prompt
     question="4 量子ビットリングで見つけた p=1 の最適角度が、32 量子ビットリングでもそのまま効く理由は？"
-    answer="p=1 のライトコーン（因果範囲）は各辺のすぐ隣までしか届かず、4 頂点でも 32 頂点でも各辺から見た局所構造が完全に同型だから。"
+    answer="1 層（p=1）の操作はすぐ隣の辺までしか影響が届かず（ライトコーン）、4 頂点でも 32 頂点でも各辺から見たご近所の形がまったく同じだから。"
   ></orbit-prompt>
   <orbit-prompt
     question="32 頂点リングに p=1 の最適角度を転移したとき、期待カット数は最大 32 本のうち何本ですか？"
