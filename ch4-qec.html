@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html" class="current">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html" class="current">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -29,7 +30,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:45 - 2:10 (25分)）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:55 - 2:15 / 20分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -40,17 +41,23 @@
       <div class="content-with-margin">
         
 <p>
-  ここから後半の第 2 部（FTQC: 誤り耐性量子計算）に入ります。
-  既存の Qni チュートリアル「<a href="https://qniapp.github.io/qni-tutorial-webgpu/bit_flip_code/" target="_blank" rel="noopener">ビット反転誤り訂正</a>」では、復号 CNOT とトフォリゲートで 1 ビットエラーを直す回路を学びました。
-  この章ではそこから一歩進み、<strong>データを復号せずに補助ビット 2 本（<code>s0, s1</code>）でパリティだけを測り続ける「非破壊シンドローム測定」と自動訂正</strong>を体験します。
+  <a href="ch4-bitflip.html">前の節（4.1）</a>では、3 量子ビット符号の仕組みと「復号してしまうと裸のビットが無防備になる」弱点を確かめました。
+  ここではデータを復号せずに補助ビット 2 本（<code>s0, s1</code>）でパリティだけを測り続ける<strong>非破壊シンドローム測定と自動訂正</strong>を体験します。
 </p>
 
 <h2>なぜデータを直接測らず、パリティだけ測るのか</h2>
 
 <p>
-  未知の状態 <code>α|0⟩ + β|1⟩</code> を 2 つの CNOT で <code>α|000⟩ + β|111⟩</code> へ符号化したあと、もしデータビット <code>d0, d1, d2</code> を直接測定してしまうと重ね合わせが壊れてしまいます。
-  そこで補助ビット <code>s0, s1</code> を用意し、隣り合うデータビットの差（パリティ）だけを写し取ります。
+  未知の状態 <code>α|0⟩ + β|1⟩</code> を 2 つの CNOT で <code>α|000⟩ + β|111⟩</code> へ符号化したあと、データビット <code>d0, d1, d2</code> を直接測定すると重ね合わせが壊れてしまいます。
+  そこで補助ビット <code>s0, s1</code> を追加し、4 本の CNOT で「隣り合うデータビットが一致しているか（パリティ）」だけを写し取ります。
   <label for="sn-c4-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">s0 = d0 ⊕ d1、s1 = d1 ⊕ d2 は、それぞれ 2 つのデータビットが「同じなら 0、違うなら 1」になります。全体の α|000⟩ + β|111⟩ の重ね合わせには一切触れずに、エラーの位置情報だけを取り出せます。</span>
+</p>
+
+<p>
+  なぜパリティを測っても重ね合わせが壊れないのか、<code>|000⟩</code> の枝と <code>|111⟩</code> の枝を並べて確認しましょう。
+  エラーがないとき、<code>|000⟩</code> でも <code>|111⟩</code> でも隣り合うビットは同じ値なので、<code>(s0, s1)</code> はどちらも <code>(0, 0)</code> になります。
+  <code>d1</code> だけが反転して <code>α|010⟩ + β|101⟩</code> になったときも、<code>010</code> と <code>101</code> のどちらの枝でも <code>(s0, s1) = (1, 1)</code> で完全に一致するため、<code>s0, s1</code> はデータと分離（直積）して<strong>エラーの場所だけを教えます</strong>。
+  <label for="sn-c4-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「|000⟩ と |111⟩ の両方で (s0, s1) が同じ値になるから、もつれずにエラー位置だけを取り出せる」という仕組みは、表面符号のスタビライザ測定と本質的に同じです。スライドでもこの 2 枝の対比を強調すると理解が一気に深まります。</span>
 </p>
 
 <div class="work-box">
@@ -82,8 +89,8 @@
 <div class="handson-box">
   <div class="handson-title">やるべきこと（5 量子ビット: データ 3 + 補助 2）</div>
   <ol>
-    <li>下の埋め込み回路をクリックし、左端の <code>Bloch</code>（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <code>Bloch</code>（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に復元している</strong> ことを確認します。</li>
-    <li>補助ビット（下 2 本: s0, s1）に置かれた <code>Probability2</code> が <strong><code>|11⟩</code>（100%）</strong> を指していることを確認します。</li>
+    <li>下の埋め込み回路をクリックし、左端の <code>Bloch</code>（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <code>Bloch</code>（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
+    <li>補助ビット（下 2 本: s0, s1）に置いた <code>Probability2</code> が <strong><code>|11⟩</code>（100%）</strong> を指していることを確認します。</li>
     <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<code>Probability2</code> が <code>|10⟩ → |11⟩ → |01⟩</code> と切り替わりながら、右端の q0 の <code>Bloch</code> は一切ぶれずに保たれます。</li>
     <li>パレットから <code>X</code> ゲートをもう 1 個ドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <code>Bloch</code> が崩れることも確かめてみましょう。</li>
   </ol>
@@ -103,18 +110,29 @@
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[1,&quot;H&quot;,1],[1,&quot;•&quot;,&quot;X&quot;],[&quot;•&quot;,&quot;X&quot;,1],[&quot;H&quot;,1,1],[&quot;Measure&gt;a&quot;,&quot;Measure&gt;b&quot;,1],[1,1,&quot;X&lt;b&quot;],[1,1,&quot;Z&lt;a&quot;],[1,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 <p><a class="qni-open-btn sub" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">最新の Qni WebGPU で古典条件付き版 (Measure&gt;a, X&lt;b, Z&lt;a) を開く ↗</a></p>
 
-<h2>確認クイズ</h2>
+<h2>クイズ</h2>
 
-<details>
-  <summary>Q1. 3 量子ビット反転符号で、同時に 2 ビットが反転したときはどうなりますか？</summary>
-  <p><strong>答え: 誤訂正が起きてしまいます。</strong> たとえば d0 と d1 が反転するとシンドロームは (0, 1) になり、回路は「d2 が反転した」と判断して d2 を反転してしまうため、全 3 ビットが反転した状態になります。</p>
-</details>
-<details>
-  <summary>Q2. データビットを直接測定せず、補助ビットのパリティだけを測定する理由は何ですか？</summary>
-  <p><strong>答え: データビットの重ね合わせ状態（α|0⟩ + β|1⟩）を壊さずに、エラーの位置情報だけを取り出すためです。</strong></p>
-</details>
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="データビットを直接測定せず、補助ビットのパリティ（s0 = d0⊕d1, s1 = d1⊕d2）だけを測定する理由は？"
+    answer="α|000⟩ + β|111⟩ のどちらの枝でもシンドロームが同じ値になるため、重ね合わせを壊さずにエラーの位置情報だけを取り出せるから。"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="5 量子ビット回路で d1 にだけ X エラーが起きたとき、シンドローム (s0, s1) は何になりますか？"
+    answer="(1, 1)（d0 とのパリティも d2 とのパリティも不一致になるため）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="3 量子ビット反転符号で、同時に 2 ビット（例: d0 と d1）が反転するとどうなりますか？"
+    answer="シンドロームが (0, 1) になり、回路が「d2 が反転した」と誤認して d2 を反転するため誤訂正（論理エラー）が起きる。"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="ビット反転符号の前後を 3 本すべての {H ゲート} で挟むと、HZH = X により位相反転（Z）エラーもまったく同じ仕組みで訂正できる"
+  ></orbit-prompt>
+</orbit-reviewarea>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch3-qaoa-32.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 3 章: 32 qubit へのパラメータ転移</span></div></a><a class="page-footer-link page-footer-next" href="ch5-ghz-32.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 5 章: 大規模もつれとノイズ伝播</span></div></a></div></footer>
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch4-bitflip.html"><div class="page-footer-text"><span class="page-footer-label">← 前の節</span><span class="page-footer-title">第 4 章 4.1: ビット反転誤り訂正の基礎</span></div></a><a class="page-footer-link page-footer-next" href="ch5-ghz-32.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 5 章: 大規模もつれとノイズ伝播</span></div></a></div></footer>
       </div>
     </main>
   </div>

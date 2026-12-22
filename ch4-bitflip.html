@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ビット反転誤り訂正の基礎（3 量子ビット符号） | Qni Tutorial (ABCI-Q 実践)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/tutorial.css?v=ba3d3f71" />
+  <script type="module" src="assets/qni-embed-host.js?v=ba3d3f71"></script>
+</head>
+<body>
+<div class="page-shell">
+  <aside class="sidebar">
+    <div class="sidebar-title">はじめに</div><nav>
+<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
+<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
+</nav>
+<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
+<a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する<span class="time-tag">0:25 - 1:00 (35分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+</nav>
+<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
+<a href="ch4-bitflip.html" class="current">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+</nav>
+  </aside>
+  <div class="page-column">
+    <header class="site-header">
+      <a class="brand-logo" href="index.html">
+        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+      </a>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:45 - 1:55 / 10分）</span>
+    </header>
+    <main>
+      <div class="page-title-block">
+        <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
+        <h1>ビット反転誤り訂正の基礎（3 量子ビット符号）</h1>
+        <p class="lede">クローン禁止定理を破らずに 1 量子ビットを 3 本へ符号化し、次の節の「非破壊シンドローム測定」へつなぎます。</p>
+      </div>
+      <div class="content-with-margin">
+
+<p>
+  ここから後半の第 2 部（FTQC: 誤り耐性量子計算）に入ります。
+  まずは次の節の「非破壊シンドローム測定」を理解する土台として、<strong>3 量子ビットのビット反転符号</strong>の仕組みをステップバイステップで確かめます。
+</p>
+
+<h2>なぜ古典のように単純コピーできないのか</h2>
+
+<p>
+  古典コンピュータでビット反転ノイズ（<code>0 ↔ 1</code>）を防ぐ一番簡単な方法は、同じビットを 3 つにコピーして多数決を取ることです（<code>0 → 000</code>, <code>1 → 111</code>）。
+  しかし量子コンピュータには<strong>クローン禁止定理</strong>があるため、未知の重ね合わせ状態 <code>|ψ⟩ = α|0⟩ + β|1⟩</code> をそのまま 3 つ複製して <code>|ψ⟩|ψ⟩|ψ⟩</code> にすることは物理法則として不可能です。
+  <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。ここで「コピー（|ψ⟩|ψ⟩|ψ⟩）ではなく、もつれ（α|000⟩ + β|111⟩）で符号化する」という違いをはっきり言語化すると、初心者のモヤモヤが一気に解消します。</span>
+</p>
+
+<h2>コピーではなく「もつれ」で符号化する</h2>
+
+<p>
+  そこで 3 量子ビット符号では、未知の状態 <code>α|0⟩ + β|1⟩</code> を q0 に置き、<code>|0⟩</code> に初期化した q1・q2 へ CNOT ゲートを 2 回かけます。
+  すると複製ではなく、基底 <code>|0⟩</code> と <code>|1⟩</code> に沿ってもつれた 3 量子ビット状態が生まれます。
+</p>
+
+<div class="formula">
+  (α|0⟩ + β|1⟩)|00⟩  ──CNOT(q0→q1), CNOT(q0→q2)──▶  α|000⟩ + β|111⟩
+</div>
+
+<p>
+  この符号化はクローン禁止定理に違反しません。
+  しかも 3 本のうち<strong>どれか 1 本だけ</strong>にビット反転エラー（<code>X</code>）が起きても、あとから同じ 2 つの CNOT で復号すると、エラーが起きた場所の情報だけが q1・q2 に集まります。
+</p>
+
+<table>
+  <thead>
+    <tr><th>エラー箇所</th><th>エラー直後の状態</th><th>復号 CNOT 後の状態</th><th>トフォリ（q1,q2 → q0）後</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>エラーなし</td><td><code>α|000⟩ + β|111⟩</code></td><td><code>(α|0⟩ + β|1⟩)|00⟩</code></td><td>q0 はそのまま <code>α|0⟩ + β|1⟩</code></td></tr>
+    <tr><td>q0 が反転</td><td><code>α|100⟩ + β|011⟩</code></td><td><code>(α|1⟩ + β|0⟩)|11⟩</code></td><td>q1=1, q2=1 なので q0 を反転 → 復元</td></tr>
+    <tr><td>q1 が反転</td><td><code>α|010⟩ + β|101⟩</code></td><td><code>(α|0⟩ + β|1⟩)|10⟩</code></td><td>q0 はすでに元の状態のまま</td></tr>
+    <tr><td>q2 が反転</td><td><code>α|001⟩ + β|110⟩</code></td><td><code>(α|0⟩ + β|1⟩)|01⟩</code></td><td>q0 はすでに元の状態のまま</td></tr>
+  </tbody>
+</table>
+
+<p>
+  注目してほしいのは、<strong>どのケースでも q0 の重ね合わせ（<code>α</code> と <code>β</code>）を一度も直接測定せずに修復できている</strong>点です。
+  1 ビットあたりの誤り率が <code>p = 10%</code> のとき、3 量子ビット符号が失敗するのは 2 ビット以上同時に反転した場合（<code>3p² - 2p³ = 2.8%</code>）だけになり、誤り率を約 3.6 分の 1 まで下げられます。
+  <label for="sn-c4a-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4a-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">3p² - 2p³ &lt; p が成り立つのは p &lt; 0.5（50% 未満）のときです。物理誤り率 p が十分に小さいほど、符号化による改善幅は急激に大きくなります（例: p = 1% → 0.03%）。</span>
+</p>
+
+<h2>ハンズオン 4.1: 3 量子ビット符号で X エラーを直す</h2>
+
+<p>
+  下の回路では、左端で q0 にテスト状態 <code>Rx(π/3)</code> を作り、CNOT 2 回で符号化したあと、中央で q0 にビット反転エラー（<code>X</code>）を入れています。
+  右側の復号 CNOT 2 回とトフォリゲートで、q0 のブロッホ球が元の角度へ戻ることを確かめましょう。
+</p>
+
+<div class="handson-box">
+  <div class="handson-title">やるべきこと（3 量子ビット符号・復号型）</div>
+  <ol>
+    <li>下の回路をクリックし、左端の <code>Bloch</code>（エラー前の <code>Rx(π/3)</code>）と、右端の q0 の <code>Bloch</code> を比べます。途中に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に一致している</strong>ことを確認します。</li>
+    <li>中央の <code>X</code> ゲートをドラッグして q1 や q2 へ移しても、右端の q0 の <code>Bloch</code> が一切変わらないことを確かめます。</li>
+    <li>パレットから <code>X</code> をもう 1 個追加して「2 ビット同時エラー」を作ると、多数決が裏目に出て q0 の <code>Bloch</code> が反転してしまうことも確認しましょう。</li>
+  </ol>
+</div>
+
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;X&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,&quot;•&quot;,&quot;•&quot;],[&quot;Bloch&quot;,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<h2>なぜ「復号する方式」だけでは FTQC に不十分なのか</h2>
+
+<p>
+  上の 3 量子ビット回路はシンプルで分かりやすい反面、長時間の量子計算（FTQC）を続けるには致命的な弱点があります。
+  訂正のたびに<strong>一度復号して「裸の 1 量子ビット」へ戻してしまう</strong>ため、復号している瞬間に起きたノイズに対して無防備になるからです。
+  <label for="sn-c4a-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>この「復号して裸に戻すと無防備になる」という 1 点が、次の節（4.2 非破壊シンドローム測定）へ進む最大の動機です。スライドでは 1 枚丸ごと使って対比させると構成が締まります。</span>
+</p>
+
+<p>
+  そこで実際の誤り耐性量子計算では、<strong>データを <code>α|000⟩ + β|111⟩</code> に符号化したまま一度も解かずに、別の補助ビットへ「エラーの場所だけ」を写し取って修復する</strong>方法を使います。
+  次の節（<a href="ch4-qec.html">4.2 非破壊シンドローム測定と自動訂正</a>）で、その 5 量子ビット回路を実際に動かします。
+</p>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="3 量子ビットのビット反転符号では、未知の状態 α|0⟩ + β|1⟩ をどのように符号化しますか？"
+    answer="CNOT を 2 回使い、複製ではなくもつれ状態 α|000⟩ + β|111⟩ へ符号化する"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="この符号化がクローン禁止定理に違反しない理由は？"
+    answer="独立した 3 つのコピー |ψ⟩|ψ⟩|ψ⟩ を作るのではなく、基底 |0⟩, |1⟩ に沿ってもつれさせているだけだから"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="1 ビットあたりの誤り率が 10%（p = 0.1）のとき、3 量子ビット符号の論理誤り率 3p² - 2p³ はおよそ何%になりますか？"
+    answer="2.8%（元の約 3.6 分の 1 に下がる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="3 量子ビットの復号型回路だけでは FTQC に不十分な理由は、訂正のたびに一度復号して{裸の 1 量子ビット}へ戻してしまい、その瞬間のノイズに無防備になるから"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+
+        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch3-qaoa-32.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 3 章: 32 qubit へのパラメータ転移</span></div></a><a class="page-footer-link page-footer-next" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 4 章 4.2: 非破壊シンドローム測定と訂正</span></div></a></div></footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

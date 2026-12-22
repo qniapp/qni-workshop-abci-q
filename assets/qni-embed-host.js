@@ -158,6 +158,15 @@ class QniWebgpuCircuit extends HTMLElement {
 
   updateAutoHeight() {
     const width = Math.max(1, this.getBoundingClientRect().width - 4);
+    const paletteAttr = this.getAttribute('palette');
+    let hasPalette = true;
+    try {
+      if (paletteAttr !== null) {
+        const parsed = JSON.parse(paletteAttr);
+        if (Array.isArray(parsed) && parsed.length === 0) hasPalette = false;
+      }
+    } catch (_) {}
+
     let height;
     if (this.runner) {
       try { height = this.runner.preferredHeight(width); }
@@ -168,11 +177,16 @@ class QniWebgpuCircuit extends HTMLElement {
       const showStatePanel = this.getAttribute('show-state-panel') !== 'false';
       height = estimateEmbedHeight(
         circuit,
-        this.getAttribute('palette'),
+        paletteAttr,
         rawMax > 0 ? rawMax : undefined,
         showStatePanel,
         width,
       );
+    }
+    // Leave enough vertical room below the palette so hovering a gate
+    // does not force its tooltip popup over the gate being dragged.
+    if (hasPalette) {
+      height = Math.max(height, 340);
     }
     const px = `${Math.ceil(height)}px`;
     if (this.frame.style.getPropertyValue('--qni-frame-height') !== px) {

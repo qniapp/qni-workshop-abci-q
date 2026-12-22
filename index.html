@@ -20,8 +20,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正<span class="time-tag">1:45 - 2:10 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:10 - 3:00 (50分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -29,7 +30,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:00 - 0:10 (10分)）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:00 - 0:10 / 10分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -38,20 +39,31 @@
         <p class="lede">コードを書かずに量子回路の振る舞いを目で追い、4 量子ビットの直感を 32 量子ビットの ABCI-Q 計算へつなぐ 3 時間のチュートリアルです。</p>
       </div>
       <div class="content-with-margin">
-        
+
 <p>
-  このチュートリアルは、ブラウザで動く量子回路シミュレータ <strong>Qni WebGPU</strong> と、産総研のスーパーコンピュータ <strong>ABCI-Q</strong> を使って、3 時間で <strong>NISQ（変分アルゴリズム QAOA）</strong> と <strong>FTQC（量子誤り訂正と大規模もつれ）</strong> を自分の手で動かしながら理解するための教材です。
-  <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は、<a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>で詳しく扱っています。本教材はそれを前提としつつ、必要な性質は各章で振り返ります。</span>
+  ブラウザで動く量子回路シミュレータ <strong>Qni WebGPU</strong> と産総研 <strong>ABCI-Q</strong> を使い、3 時間で <strong>NISQ（QAOA）</strong> と <strong>FTQC（誤り訂正と大規模もつれ）</strong> を体験します。
+  コードは一切書かず、回路を直接触って状態の変化を目で追いながら進めます。
+</p>
+
+<h2>この教材の狙いと前提知識</h2>
+
+<p>
+  このワークショップでは、Python や Qiskit のコードを書く時間をすべて削り、「ゲートを動かした瞬間に位相や確率がどう変わるか」を自分の目で確かめることに集中します。
+  量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a> で詳しく扱っていますが、本教材だけでも最初から最後まで自己完結して理解できるよう、各章で必要な性質を順を追って確認します。
+  <label for="sn-idx-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>会場には量子研究者（プロ）と他分野の研究者（初心者）が混在します。冒頭 3 分で「基本ルートは全員、プロ向けチャレンジは余裕がある人向け」と明言し、全員が自分のペースで触れる空気を作ってください。</span>
 </p>
 
 <p>
-  Python や Qiskit のコードは一切書きません。文章の途中に埋め込まれた量子回路をそのままクリックしてドラッグ編集し、ブロッホ球・振幅・確率の変化を目で追いながら進めます。
+  各ハンズオンには、全員が取り組む<strong>基本ルート</strong>と、量子計算に慣れた方向けの<strong>プロ向けチャレンジ</strong>を併記しています。
+  まずは基本ルートで「何が起きているか」の直感を掴み、時間が余ったらプロ向けチャレンジへ進んでください。
 </p>
 
 <h2>2 つの計算モード: ローカル WebGPU と ABCI-Q</h2>
 
 <p>
-  Qni WebGPU には、回路の規模に応じて自動で切り替わる 2 つの計算モードがあります。前半の小規模回路は手元のブラウザで瞬時に動き、後半の 32 量子ビット回路は ABCI-Q の GPU ノードへ送って計算します。
+  Qni WebGPU には、回路の規模に応じて役割分担する 2 つの計算モードがあります。
+  小規模回路は手元のブラウザで瞬時に動き、大規模回路は ABCI-Q の GPU ノードへ送って計算します。
+  <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">32 量子ビットの状態ベクトルは 2<sup>32</sup> = 4,294,967,296 個の複素数（単精度でも約 32 GB、倍精度で約 64 GB）になるため、手元のブラウザには収まりません。</span>
 </p>
 
 <table>
@@ -62,44 +74,78 @@
     <tr>
       <td><strong>1〜16 量子ビット</strong></td>
       <td>手元のブラウザ<br>（ローカル WebGPU）</td>
-      <td>ゲートを動かした瞬間に全状態ベクトル・振幅・ブロッホ球が毎フレーム更新される。アルゴリズムの中身を解剖する実験に使う。</td>
+      <td>ゲートを動かした瞬間に全状態ベクトル・振幅・ブロッホ球が毎フレーム更新する。アルゴリズムの中身を解剖する実験に使う。</td>
     </tr>
     <tr>
       <td><strong>17〜32 量子ビット</strong></td>
       <td>ABCI-Q GPU ノード<br>（<code>Run GPU</code>）</td>
-      <td>状態数は最大 2<sup>32</sup> ≈ 43 億通り。全状態ベクトルを転送する代わりに、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列）を返してくれる。</td>
+      <td>状態数は最大 2<sup>32</sup> ≈ 43 億通り。全状態ベクトルを転送せず、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列）だけを返す。</td>
     </tr>
   </tbody>
 </table>
 
-<h2>まずは動作確認: 埋め込み回路を触ってみる</h2>
+<h2>まずは動作確認: 埋め込み回路の基本操作</h2>
 
 <p>
-  下の青い枠は、本物の Qni WebGPU の埋め込み回路です。まず一度クリックしてから、次の 2 つを試してみてください。
+  本教材の途中には、本物の Qni WebGPU 回路をそのまま埋め込んでいます。
+  まずは下の青い枠を一度クリックして操作可能にし、基本操作 4 つを試しましょう。
+  <label for="sn-idx-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここで会場を軽く見回り、ブラウザが WebGPU に対応しているか（Chrome / Edge 推奨）と、ABCI-Q へのログインが完了しているかを確認します。エラーが出た参加者には別ブラウザへの切り替えを案内してください。</span>
 </p>
 
-<ul>
-  <li>パレットから <code>Z</code> ゲートをドラッグして、<code>H</code> と <code>Bloch</code> の間に置いてみましょう。ブロッホ球の矢印が 180° 反対側へ回転します。</li>
-  <li>左下の青い「Qniで開く」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が新しいタブで開きます。</li>
-</ul>
+<div class="handson-box">
+  <div class="handson-title">動作確認: 4 つの基本操作</div>
+  <ol>
+    <li><strong>ゲートを置く:</strong> パレットから <code>Z</code> ゲートをドラッグして、<code>H</code> と <code>Bloch</code> の間に置いてみましょう。ブロッホ球の矢印が 180° 反対側へ回転します。</li>
+    <li><strong>ゲートを消す:</strong> いま置いた <code>Z</code> ゲートをドラッグして回路の枠外へ離すと消えます。</li>
+    <li><strong>元に戻す（Undo）:</strong> 操作をやり直したいときは、左上の Undo ボタン（または <code>Ctrl+Z</code> / <code>Cmd+Z</code>）で 1 手前へ戻れます。</li>
+    <li><strong>フル画面で開く:</strong> 左下の青い「Qniで開く」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が新しいタブで開きます。</li>
+  </ol>
+</div>
 
 <qni-webgpu-circuit max-wire-count="1" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>3 時間の全体マップ</h2>
 
+<p>
+  前半（第 1 部）では NISQ 時代の代表アルゴリズムである QAOA を 4 量子ビットから 32 量子ビットへ拡張し、後半（第 2 部）では FTQC 時代の土台となる量子誤り訂正と 32 量子ビット大規模もつれを体験します。
+</p>
+
 <table>
   <thead>
-    <tr><th>時間</th><th>章</th><th>やることと得られる気づき</th></tr>
+    <tr><th>時間</th><th>章・節</th><th>やることと得られる気づき</th></tr>
   </thead>
   <tbody>
-    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>位相キックバックとベル状態の符号違いを、<code>Bloch</code> と <code>Amps2</code> で即座に見分ける。</td></tr>
-    <tr><td>0:25 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する</a></td><td>Max-Cut の手計算と 4 頂点リング回路で、位相の差が干渉で確率に変わる瞬間を掴む。</td></tr>
-    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットで見つけた最適角度を 32 ビットへ流し込み、ABCI-Q で 50%→75% の変化を確かめる。</td></tr>
+    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球と振幅表示（<code>Amps2</code>）の読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
+    <tr><td>0:25 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する</a></td><td>Max-Cut の手計算と 4 頂点リング回路で、コスト層の位相がミキサー層の干渉で確率へ変わる瞬間を掴む。</td></tr>
+    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットで見つけた最適角度を 32 ビットへ転移し、ABCI-Q で 50% → 75% の跳ね上がりを確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
-    <tr><td>1:45 - 2:10</td><td><a href="ch4-qec.html">第 4 章: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
-    <tr><td>2:10 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが離れた q0 へ集約する現象と、持ち帰り方を確認する。</td></tr>
+    <tr><td>1:45 - 1:55</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
+    <tr><td>1:55 - 2:15</td><td><a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
+    <tr><td>2:15 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが離れた q0 へ集約する仕組みと、研究への持ち帰り方を確認する。</td></tr>
   </tbody>
 </table>
+
+<h2>クイズ</h2>
+
+<orbit-reviewarea color="brown">
+  <orbit-prompt
+    question="Qni WebGPU で手元のブラウザ（ローカル WebGPU）だけでリアルタイム計算できる上限は何量子ビットですか？"
+    answer="16 量子ビット（17〜32 量子ビットは ABCI-Q の Run GPU で計算する）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="32 量子ビットの計算で ABCI-Q が全状態ベクトルをブラウザへ送らない理由は？"
+    answer="状態数が 2³² ≈ 43 億通り（約 32〜64 GB）に達し、ブラウザのメモリや通信帯域に収まらないため"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="17〜32 量子ビットの回路を ABCI-Q で実行したとき、全状態ベクトルの代わりに何が返ってきますか？"
+    answer="測定結果のヒストグラムと、回路上に置いた表示ブロック（部分確率・ブロッホ球・密度行列）の計算結果"
+  ></orbit-prompt>
+  <orbit-prompt
+    cloze="埋め込み回路の左下の「{Qniで開く}」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が開く"
+  ></orbit-prompt>
+</orbit-reviewarea>
+
+<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
         <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-next" href="ch1-debug.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 1 章: 表示ブロックでデバッグする</span></div></a></div></footer>
       </div>
