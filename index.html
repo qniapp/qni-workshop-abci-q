@@ -116,66 +116,66 @@
 <h2>Qni の可視化ツールとリアルタイム性</h2>
 
 <p>
-  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な可視化ブロックと測定ゲート</strong>がすべてリアルタイムに動く点です。
+  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な表示ブロックと測定ゲート</strong>がすべてリアルタイムに動く点です。
   回路のどこに置いても、その地点までの量子状態が即座に見えます。
-  <label for="sn-idx-tutor-viz" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-viz" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは「どの可視化ブロックも測定ゲートもリアルタイムに反応する」点と、「6 種類の道具それぞれがどんな場面で役立つか」を 1 つずつ丁寧に説明してください。冒頭の 10 分で道具箱の中身と使い分けを揃えておくと、第 1 章以降のデバッグ・QAOA・誤り訂正がスムーズに頭に入ります。</span>
+  <label for="sn-idx-tutor-viz" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-viz" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは「どの表示ブロックも測定ゲートもリアルタイムに反応する」点と、「6 種類の道具それぞれがどんな場面で役立つか」を 1 つずつ丁寧に説明してください。冒頭の 10 分で道具箱の中身と使い分けを揃えておくと、第 1 章以降のデバッグ・QAOA・誤り訂正がスムーズに頭に入ります。</span>
 </p>
 
 <table>
   <thead>
-    <tr><th>道具（パレット記号）</th><th>何がリアルタイムに見えるか</th><th>典型的に役立つ場面</th></tr>
+    <tr><th>アイコンと名前</th><th>何がリアルタイムに見えるか</th><th>典型的に役立つ場面</th></tr>
   </thead>
   <tbody>
-    <tr><td><strong>ブロッホ球表示</strong>（<code>Bloch</code>）</td><td>1 量子ビットの向きと純粋度を 3 次元の球と矢印で表示</td><td>回転ゲートで状態がどこを向いたか追うとき</td></tr>
-    <tr><td><strong>確率表示</strong>（<code>Probability</code>）</td><td>各ビット列が出る確率を棒グラフとパーセントで表示</td><td>理想の確率分布を壊さずに確認したいとき</td></tr>
-    <tr><td><strong>振幅表示</strong>（<code>Amps</code>）</td><td>各状態の確率振幅（円の大きさ）と位相（針の角度）を表示</td><td>確率に出ない位相（符号）の違いや干渉を見抜くとき</td></tr>
-    <tr><td><strong>密度行列表示</strong>（<code>Density</code>）</td><td>部分系の状態を複素行列（対角・非対角成分）で表示</td><td>もつれやノイズによる純粋状態／混合状態の違いを見るとき</td></tr>
-    <tr><td><strong>サンプル表示</strong>（<code>Sample</code>）</td><td>状態を壊さずに 1 回のサンプリング結果だけを表示</td><td>途中の測定結果を試しながら後続回路も生かしたいとき</td></tr>
-    <tr><td><strong>測定ゲート</strong>（<code>Measure</code>）</td><td>量子ビットを 0 / 1 へ確定（編集のたびにリアルタイムに反応）</td><td>実際に測定して古典ビットへ落とす動作を確かめるとき</td></tr>
+    <tr><td><bloch-display></bloch-display> <strong>ブロッホ球表示ブロック</strong></td><td>1 量子ビットの向きと純粋度を 3 次元の球と矢印で表示</td><td>回転ゲートで状態がどこを向いたか追うとき</td></tr>
+    <tr><td><probability-display></probability-display> <strong>確率表示ブロック</strong></td><td>各ビット列が出る確率を棒グラフとパーセントで表示</td><td>理想の確率分布を壊さずに確認したいとき</td></tr>
+    <tr><td><amps-display></amps-display> <strong>振幅表示ブロック</strong></td><td>各状態の確率振幅（円の大きさ）と位相（針の角度）を表示</td><td>確率に出ない位相（符号）の違いや干渉を見抜くとき</td></tr>
+    <tr><td><density-display></density-display> <strong>密度行列表示ブロック</strong></td><td>部分系の状態を複素行列（対角・非対角成分）で表示</td><td>もつれやノイズによる純粋状態／混合状態の違いを見るとき</td></tr>
+    <tr><td><sample-display></sample-display> <strong>サンプル表示ブロック</strong></td><td>状態を壊さずに 1 回のサンプリング結果だけを表示</td><td>各ビットのオン・オフをビット列として一目で読みたいとき</td></tr>
+    <tr><td><measurement-gate></measurement-gate> <strong>測定ゲート</strong></td><td>量子ビットを 0 / 1 へ確定（編集のたびにリアルタイムに反応）</td><td>実際に測定して古典ビットへ落とす動作を確かめるとき</td></tr>
   </tbody>
 </table>
 
-<h3>1. ブロッホ球表示（<code>Bloch</code>）: 回転ゲートの向きを直感的に追いたいとき</h3>
+<h3>1. <bloch-display></bloch-display> ブロッホ球表示ブロック: 回転ゲートの向きを直感的に追いたいとき</h3>
 
 <p>
-  1 量子ビットに <code>H</code>・<code>T</code>・<code>Z</code> などの回転ゲートをかけたとき、状態がどの方向へ回ったかを一目で追えます。
-  下の回路で右端の <code>Bloch</code> を <code>H</code> の前や <code>H</code> と <code>T</code> の間へドラッグすると、その地点での矢印の向きがリアルタイムに切り替わります。
+  1 量子ビットに <h-gate></h-gate>・<t-gate></t-gate>・<z-gate></z-gate> などの回転ゲートをかけたとき、状態がどの方向へ回ったかを一目で追えます。
+  下の回路で右端の <bloch-display></bloch-display> ブロッホ球表示ブロックを <h-gate></h-gate> の前や <h-gate></h-gate> と <t-gate></t-gate> の間へドラッグすると、その地点での矢印の向きがリアルタイムに切り替わります。
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;T&quot;,&quot;S&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;T&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>2. 確率表示（<code>Probability</code>）と測定ゲート（<code>Measure</code>）: 確率分布と確定結果を見比べたいとき</h3>
+<h3>2. <probability-display></probability-display> 確率表示ブロックと <measurement-gate></measurement-gate> 測定ゲート: 確率分布と確定結果を見比べたいとき</h3>
 
 <p>
-  <code>Probability</code> は量子状態を壊さずに理論上の確率分布（ここではベル状態の <code>|00⟩</code> 50%・<code>|11⟩</code> 50%）を読み取れるため、第 2〜3 章の QAOA 評価で活躍します。
-  一方、<code>Measure</code> は実際に 0 / 1 へ確定させるゲートで、パレットから <code>X</code> などを置いて回路を動かすと測定結果もリアルタイムに反応します。
+  <probability-display></probability-display> 確率表示ブロックは量子状態を壊さずに理論上の確率分布（ここではベル状態の <code>|00⟩</code> 50%・<code>|11⟩</code> 50%）を読み取れるため、第 2〜3 章の QAOA 評価で活躍します。
+  一方、<measurement-gate></measurement-gate> 測定ゲートは実際に 0 / 1 へ確定させるゲートで、パレットから <x-gate></x-gate> などを置いて回路を動かすと測定結果もリアルタイムに反応します。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Probability&quot;,&quot;Measure&quot;,&quot;X&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Probability2&quot;],[&quot;Measure&quot;,&quot;Measure&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>3. 振幅表示（<code>Amps</code>）: 確率は同じなのに位相（符号）が違う状態を見抜きたいとき</h3>
+<h3>3. <amps-display></amps-display> 振幅表示ブロック: 確率は同じなのに位相（符号）が違う状態を見抜きたいとき</h3>
 
 <p>
-  下の回路で <code>Z</code> ゲートを外したり戻したりしても、右端の <code>Probability2</code> は 50% / 50% のまま変わりません。
-  ところが <code>Amps2</code> を見ると、<code>|11⟩</code> の針が 180° 反転するのが一目でわかります。確率表示だけでは隠れてしまう位相バグや量子干渉を見抜くときに使います（第 1〜2 章で詳しく扱います）。
+  下の回路で <z-gate></z-gate> を外したり戻したりしても、右端の <probability-display></probability-display> 確率表示ブロックは 50% / 50% のまま変わりません。
+  ところが <amps-display></amps-display> 振幅表示ブロックを見ると、<code>|11⟩</code> の針が 180° 反転するのが一目でわかります。確率表示ブロックだけでは隠れてしまう位相バグや量子干渉を見抜くときに使います（第 1〜2 章で詳しく扱います）。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;Z&quot;,&quot;S&quot;,&quot;T&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Z&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;],[1],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>4. 密度行列表示（<code>Density</code>）: もつれによる混合状態と純粋状態を見分けたいとき</h3>
+<h3>4. <density-display></density-display> 密度行列表示ブロック: もつれによる混合状態と純粋状態を見分けたいとき</h3>
 
 <p>
   もつれた 2 量子ビットから <code>q0</code> だけを取り出すと、対角成分（0 と 1 の確率）だけが残る「混合状態」になります。
-  下の回路から CNOT（<code>•</code> と <code>+</code>）を外して独立な重ね合わせ <code>|+⟩</code> に戻すと、非対角成分（コヒーレンス）がくっきり現れて「純粋状態」との違いがリアルタイムに見えます。
+  下の回路から CNOT（<control-gate></control-gate> と <x-gate></x-gate>）を外して独立な重ね合わせ <code>|+⟩</code> に戻すと、非対角成分（コヒーレンス）がくっきり現れて「純粋状態」との違いがリアルタイムに見えます。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Density&quot;,&quot;H&quot;,&quot;•&quot;,&quot;X&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Density&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>5. サンプル表示（<code>Sample</code>）: 各ビットの 0 / 1（オン・オフ）をビット列として一目で読みたいとき</h3>
+<h3>5. <sample-display></sample-display> サンプル表示ブロック: 各ビットの 0 / 1（オン・オフ）をビット列として一目で読みたいとき</h3>
 
 <p>
-  <code>Sample</code> は、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルでビット列を表示します（量子状態を壊さず、測定による収縮も起きません）。
-  下の回路では 3 ビット整数 <code>101</code>（q0=1, q1=0, q2=1 の 5）を <code>+1</code>（インクリメント）して <code>110</code>（6）に変える前後を <code>Sample3</code> で並べています。パレットから <code>X</code> や <code>|0⟩</code>・<code>|1⟩</code> を置いてみると、オン・オフのビット列がリアルタイムに切り替わります。
+  <sample-display></sample-display> サンプル表示ブロックは、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルでビット列を表示します（量子状態を壊さず、測定による収縮も起きません）。
+  下の回路では 3 ビット整数 <code>101</code>（q0=1, q1=0, q2=1 の 5）を <inc-gate></inc-gate>（+1 インクリメント）して <code>110</code>（6）に変える前後を並べています。パレットから <x-gate></x-gate> や <write-gate data-value="0"></write-gate>・<write-gate data-value="1"></write-gate> を置いてみると、オン・オフのビット列がリアルタイムに切り替わります。
 </p>
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;Sample&quot;,&quot;X&quot;,&quot;inc1&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;Sample3&quot;],[&quot;inc3&quot;],[&quot;Sample3&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -191,8 +191,8 @@
 <div class="handson-box">
   <div class="handson-title">動作確認: 4 つの基本操作</div>
   <ol>
-    <li><strong>ゲートや表示ブロックを動かす:</strong> 上の回路の青い枠を一度クリックし、<code>Bloch</code> や <code>Z</code> を別の列へドラッグしてリアルタイム変化を確かめます。</li>
-    <li><strong>パレットから置く:</strong> パレットの好きな可視化ブロックやゲートをワイヤ上へドラッグして置きます。</li>
+    <li><strong>ゲートや表示ブロックを動かす:</strong> 上の回路の青い枠を一度クリックし、<bloch-display></bloch-display> ブロッホ球表示ブロックや <z-gate></z-gate> を別の列へドラッグしてリアルタイム変化を確かめます。</li>
+    <li><strong>パレットから置く:</strong> パレットの好きな表示ブロックやゲートをワイヤ上へドラッグして置きます。</li>
     <li><strong>消す・元に戻す（Undo）:</strong> 置いた部品を枠外へドラッグすると消えます。左上の Undo ボタン（<code>Ctrl+Z</code> / <code>Cmd+Z</code>）で 1 手前へ戻れます。</li>
     <li><strong>フル画面で開く:</strong> 左下の青い「Qniで開く」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が新しいタブで開きます。</li>
   </ol>
@@ -209,7 +209,7 @@
     <tr><th>時間</th><th>章・節</th><th>やることと得られる気づき</th></tr>
   </thead>
   <tbody>
-    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球と振幅表示（<code>Amps2</code>）の読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
+    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球表示ブロックと振幅表示ブロックの読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
     <tr><td>0:25 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章: 4 qubit QAOA を解剖する</a></td><td>Max-Cut の手計算と 4 頂点リング回路で、コスト層の位相がミキサー層の干渉で確率へ変わる瞬間を掴む。</td></tr>
     <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた「うまくいく角度の設定」を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で 50% → 75% の跳ね上がりを確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
@@ -235,8 +235,8 @@
     answer="測定結果のヒストグラムと、回路上に置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の計算結果"
   ></orbit-prompt>
   <orbit-prompt
-    question="量子状態を壊さずに 1 回のサンプリング結果だけを見たいとき、測定ゲート（Measure）の代わりに使える表示ブロックはどれですか？"
-    answer="サンプル表示ブロック（Sample）"
+    question="量子状態を壊さずに各ビットの 0 / 1（オン・オフ）をビット列として表示するブロックはどれですか？"
+    answer="サンプル表示ブロック"
   ></orbit-prompt>
   <orbit-prompt
     cloze="埋め込み回路の左下の「{Qniで開く}」タブを押すと、いま編集した回路そのままの状態でフル画面の Qni WebGPU が開く"

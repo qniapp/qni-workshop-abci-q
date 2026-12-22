@@ -351,3 +351,33 @@ pre.code-block .tok-cls { color: #d0a215; }
 pre.code-block .tok-num { color: #da702c; }
 pre.code-block .tok-str { color: #879a39; }
 pre.code-block .tok-cm  { color: #878580; font-style: italic; }
+
+/* Inline Qni gate & display-block icons (matching qni-tutorial-webgpu/src/components/circuit-display.css) */
+:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) {
+  position: relative;
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+  margin-inline: 0.08em;
+  color: #FFFCF0;
+}
+:is(h-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate) {
+  background: #3AA99F;
+  border-radius: 0.16em;
+}
+x-gate {
+  background: #3AA99F;
+  border-radius: 50%;
+}
+:is(h-gate, x-gate, y-gate, z-gate, s-gate, s-dagger-gate, t-gate, t-dagger-gate, rx-gate, ry-gate, rz-gate, inc-gate, control-gate, anti-control-gate, write-gate, measurement-gate, bloch-display, probability-display, amps-display, density-display, sample-display) > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+control-gate, anti-control-gate { color: #3AA99F; }
+measurement-gate { color: #5E409D; }
+write-gate { color: #6F6E69; }
+write-gate > svg + svg { position: absolute; inset: 0; color: #AF3029; }
+write-gate[data-value='1'] > svg + svg { color: #205EA6; }

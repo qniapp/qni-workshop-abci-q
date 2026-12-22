@@ -89,10 +89,10 @@
 <div class="handson-box">
   <div class="handson-title">やるべきこと（5 量子ビット: データ 3 + 補助 2）</div>
   <ol>
-    <li>下の埋め込み回路をクリックし、左端の <code>Bloch</code>（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <code>Bloch</code>（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
-    <li>補助ビット（下 2 本: s0, s1）に置いた <code>Probability2</code> が <strong><code>|11⟩</code>（100%）</strong> を指していることを確認します。</li>
-    <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<code>Probability2</code> が <code>|10⟩ → |11⟩ → |01⟩</code> と切り替わりながら、右端の q0 の <code>Bloch</code> は一切ぶれずに保たれます。</li>
-    <li>パレットから <code>X</code> ゲートをもう 1 個ドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <code>Bloch</code> が崩れることも確かめてみましょう。</li>
+    <li>下の埋め込み回路をクリックし、左端の <bloch-display></bloch-display> ブロッホ球表示ブロック（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
+    <li>補助ビット（下 2 本: s0, s1）に置いた <probability-display></probability-display> 確率表示ブロック が <strong><code>|11⟩</code>（100%）</strong> を指していることを確認します。</li>
+    <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック が <code>|10⟩ → |11⟩ → |01⟩</code> と切り替わりながら、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック は一切ぶれずに保たれます。</li>
+    <li>パレットから <code>X</code> ゲートをもう 1 個ドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロック が崩れることも確かめてみましょう。</li>
   </ol>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ:</strong> 符号化直後と復号直前に全データビットへ <code>H</code> ゲートを挟み、Z エラー（位相反転）を直せる「位相反転符号」へ書き換えてみましょう。
