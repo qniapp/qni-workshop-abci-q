@@ -71,6 +71,7 @@
 
 <figure class="static-diagram">
   <pre class="code-block"><span class="tok-kw">from</span> qiskit <span class="tok-kw">import</span> <span class="tok-cls">QuantumCircuit</span>
+<span class="tok-kw">import</span> qiskit_aer  <span class="tok-cm"># save_statevector() を有効化（実行・取得コードは省略）</span>
 
 qc = <span class="tok-cls">QuantumCircuit</span>(<span class="tok-num">3</span>)
 qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="tok-num">1</span>]); qc.<span class="tok-fn">x</span>(<span class="tok-num">2</span>); qc.<span class="tok-fn">h</span>(<span class="tok-num">2</span>)
@@ -133,7 +134,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <p>
   下の回路では、<h-gate></h-gate> の直後に \(|00\rangle\) と \(|01\rangle\) が同じ大きさの円（各 50%）で現れます。
-  続けて <t-gate></t-gate> をかけると \(|01\rangle\) の針だけが 45° 回ります。さらにパレットから <s-gate></s-gate> や <z-gate></z-gate> を置いて、<strong>円の大きさ（確率）を変えずに針の角度（位相）だけが変わる様子</strong>を確かめてください。
+  続けて <t-gate></t-gate> をかけると \(|01\rangle\) の針だけが<strong>反時計回りに 45°</strong>回ります（Qni の振幅表示は真上が 0°、反時計回りが正の位相です）。さらにパレットから <s-gate></s-gate> や <z-gate></z-gate> を置いて、<strong>円の面積（確率）を変えずに針の角度（位相）だけが変わる様子</strong>を確かめてください。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;H&quot;,&quot;T&quot;,&quot;S&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Amps2&quot;],[1],[&quot;T&quot;],[&quot;Amps2&quot;],[1]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -151,7 +152,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <p>
   量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。
-  CNOT（<control-gate></control-gate> と <x-gate></x-gate>）は普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが \(|-\rangle = \frac{|0\rangle - |1\rangle}{\sqrt{2}}\) の状態にあると、まったく逆向きに作用します。
+  CNOT（<control-gate></control-gate> と <x-gate></x-gate>）は普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが \(|-\rangle = \frac{|0\rangle - |1\rangle}{\sqrt{2}}\) の状態にあると、<strong>標的ビットを変えず、制御ビットの相対位相を反転させます</strong>。
 </p>
 
 <h3>ステップ 1: \(|-\rangle\) に <x-gate></x-gate> をかけると、形は変わらず符号（-1）だけが出る</h3>
@@ -167,7 +168,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <p>
   次に制御ビット <code>q0</code> を \(|+\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}\)、標的ビット <code>q1</code> を \(|-\rangle\) にして CNOT をかけます。
-  <code>q0</code> が \(|0\rangle\) の枝では何も起きず、\(|1\rangle\) の枝ではステップ 1 のとおり \(X|-\rangle = -|-\rangle\) となって <code>-1</code> が出ます。この <code>-1</code> は 2 ビット全体の係数なので制御ビット側へ付け替えられ、<strong>標的 <code>q1</code> は \(|-\rangle\) のまま動かず、制御 <code>q0</code> だけが \(|+\rangle \to |-\rangle\) へ 180° 反転します</strong>。
+  <code>q0</code> が \(|0\rangle\) の枝では何も起きず、\(|1\rangle\) の枝ではステップ 1 のとおり \(X|-\rangle = -|-\rangle\) となって <code>-1</code> が出ます。この <code>-1</code> は \(|1\rangle|-\rangle\) の項に掛かる係数なので、テンソル積の性質（\(|1\rangle(-|-\rangle) = (-|1\rangle)|-\rangle\)）から制御ビットの \(|1\rangle\) 側へ付け替えられ、<strong>標的 <code>q1</code> は \(|-\rangle\) のまま動かず、制御 <code>q0</code> だけが \(|+\rangle \to |-\rangle\) へ 180° 反転します</strong>。
 </p>
 
 <div class="formula">
@@ -184,7 +185,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <p>
   最後に、最初の Python コードと同じ 3 量子ビット回路で、反転した位相を <h-gate></h-gate> で \(|0\rangle / |1\rangle\) の確率へ変換して読み出しましょう。
-  <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは、q2 先頭の <x-gate></x-gate> をドラッグで外したり戻したりして見せると、末尾の <probability-display></probability-display> 確率表示ブロックが \(|10\rangle\) ↔ \(|00\rangle\) でパタパタ切り替わるのが視覚的に伝わりやすいです。</span>
+  <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは、q2 先頭の <x-gate></x-gate> をドラッグで外したり戻したりして見せると、末尾の <probability-display></probability-display> 確率表示ブロックが \(|01\rangle\) ↔ \(|00\rangle\) でパタパタ切り替わるのが視覚的に伝わりやすいです（Qni では右端が q0 です）。</span>
 </p>
 
 <div class="handson-box">
@@ -192,8 +193,8 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
   <ol>
     <li>下の回路をクリックして操作可能にします。CNOT（<control-gate></control-gate> と <x-gate></x-gate>）の直前にある 3 つの <bloch-display></bloch-display> ブロッホ球表示ブロックを見て、q0・q1 が \(|+\rangle\)（手前向き）、q2 が \(|-\rangle\)（奥向き）を指していることを確認します。</li>
     <li>CNOT の直後にある 3 つの <bloch-display></bloch-display> ブロッホ球表示ブロックを比べます。標的側の q2 は奥向きのまま変わっていないのに、<strong>制御側の q0 だけが 180° 反転して \(|-\rangle\) に変わる</strong>ことを確認します。</li>
-    <li>最後の <h-gate></h-gate> は \(|+\rangle \to |0\rangle\)、\(|-\rangle \to |1\rangle\) に変換するため、末尾の <probability-display></probability-display> 確率表示ブロックは \(|10\rangle\)（q0=1, q1=0）を 100% で示します。</li>
-    <li>q2 の先頭にある <x-gate></x-gate> をドラッグして枠外へ捨ててみましょう。q2 が \(|+\rangle\) に変わるとキックバックが消え、末尾の <probability-display></probability-display> 確率表示ブロックが \(|10\rangle\) から \(|00\rangle\)（100%）へ切り替わります。</li>
+    <li>最後の <h-gate></h-gate> は \(|+\rangle \to |0\rangle\)、\(|-\rangle \to |1\rangle\) に変換するため、末尾の <probability-display></probability-display> 確率表示ブロックは \(|01\rangle\)（Qni は右端が q0 なので q1=0, q0=1）を 100% で示します。</li>
+    <li>q2 の先頭にある <x-gate></x-gate> をドラッグして枠外へ捨ててみましょう。q2 が \(|+\rangle\) に変わるとキックバックが消え、末尾の <probability-display></probability-display> 確率表示ブロックが \(|01\rangle\) から \(|00\rangle\)（100%）へ切り替わります。</li>
   </ol>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ:</strong> q2 の <h-gate></h-gate> を外してもつれ状態を作り、<bloch-display></bloch-display> ブロッホ球表示ブロックに <control-gate></control-gate>（制御ドット）を付けて「条件付きブロッホ球」がどう変化するか観察してみましょう。
@@ -216,7 +217,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
   <ol>
     <li>下の回路で、<z-gate></z-gate> の前後にある 2 つの <amps-display></amps-display> 振幅表示ブロックを比べます。\(|11\rangle\) の円の大きさ（確率 50%）は同じですが、<strong>針の向き（位相）が真上から真下へ 180° 反転している</strong>ことを見てください。</li>
     <li>末尾の <probability-display></probability-display> 確率表示ブロックは \(|00\rangle\) と \(|11\rangle\) が 50% ずつです。<z-gate></z-gate> を外したり戻したりしても確率表示ブロックは一切変わりませんが、振幅表示ブロックなら違いが一目で分かります。</li>
-    <li>余裕があれば、パレットから <control-gate></control-gate> と <x-gate></x-gate>（CNOT）と <h-gate></h-gate> を末尾に追加してベル測定を組むと、<z-gate></z-gate> の有無で結果が \(|00\rangle\) 100% と \(|10\rangle\) 100% に真っ二つに分かれることも確かめられます。</li>
+    <li>余裕があれば、パレットから <control-gate></control-gate> と <x-gate></x-gate>（CNOT）→ <h-gate></h-gate>（q0）の順に確率表示ブロックの前へ追加（または確率表示ブロックを後ろへ移動）してベル測定を組むと、<z-gate></z-gate> の有無で結果が \(|00\rangle\) 100% と \(|01\rangle\) 100% に真っ二つに分かれることも確かめられます。</li>
   </ol>
 </div>
 

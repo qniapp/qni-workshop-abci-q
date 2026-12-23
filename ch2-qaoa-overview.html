@@ -57,14 +57,14 @@
       <div class="content-with-margin">
 
 <p>
-  <a href="ch2-maxcut.html">2.1 節</a>で、Max-Cut が組合せ爆発を起こす難問だと分かりました。
+  <a href="ch2-maxcut.html">2.1 節</a>で、Max-Cut が組み合わせ爆発を起こす難問だと分かりました。
   この節では、量子と古典の協力で良い近似解を狙う <strong>QAOA</strong> の全体像と直感を掴みます。
 </p>
 
 <h2>量子と古典がキャッチボールする「変分アルゴリズム」</h2>
 
 <p>
-  <strong>QAOA（Quantum Approximate Optimization Algorithm：量子近似最適化アルゴリズム）</strong>は、現在のノイズがある量子コンピュータ（NISQ）でも動く浅い回路で、組合せ最適化の近似解を探すアルゴリズムです。
+  <strong>QAOA（Quantum Approximate Optimization Algorithm：量子近似最適化アルゴリズム）</strong>は、浅い回路で現在のノイズがある量子コンピュータ（NISQ）でも実行しやすく、組み合わせ最適化の近似解を探すアルゴリズムです。
   最大の特徴は、量子コンピュータ（QPU）だけで完結せず、<strong>古典コンピュータとキャッチボールしながら回路の角度パラメータを調整し、良い答えが出るまで繰り返す</strong>点にあります。
   <label for="sn-ov-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは回路の中身（コスト層やミキサー層）にはまだ触れず、「QPU が回路を実行して測定結果を返し、古典側が採点して次の角度を渡す」という 1 本のキャッチボールの輪っかだけを押さえてください。</span>
 </p>
@@ -197,7 +197,7 @@
 
   <div class="calc-input-row">
     <label for="w1-ans" style="font-size:14px; font-weight:700;">平均カット数 =</label>
-    <input id="w1-ans" type="number" step="0.1" placeholder="例: 2.5" />
+    <input id="w1-ans" type="number" step="0.1" placeholder="数値を入力" />
     <span style="font-size:14px; color:#4f4e4a;">本</span>
     <button type="button" onclick="checkW1()">答え合わせ</button>
   </div>
@@ -215,7 +215,7 @@
 
 <p>
   最初に 4 本すべての量子ビットへ <h-gate></h-gate> ゲートをかけます。すると、4 頂点リングの塗り分け全 16 通り（\(2^4\) 通り）が、すべて<strong>同じ確率（\(1/16 = 6.25\%\)）</strong>・<strong>同じ針の向き（\(0^\circ\)）</strong>で均等に重ね合わされます。
-  下の回路の右端にある <amps-display></amps-display> 振幅表示ブロック を見ると、16 個すべての円が同じ大きさ・同じ真上の針で揃っています。
+  下の回路の右端にある <amps-display></amps-display> 振幅表示ブロックを見ると、16 個すべての円が同じ大きさ・同じ真上の針で揃っています。
 </p>
 
 <qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;Amps4&quot;,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -251,18 +251,18 @@
     <text x="304" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">コスト層 (γ = 3π/4)</text>
     <text x="456" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#100f0f">Step 2（コスト層直後）</text>
 
-    <!-- Row 1: 0101 (4 cuts, optimal) -->
+    <!-- Row 1: 0101 (4 cuts, optimal, phase -90° = right in Qni CCW convention) -->
     <text x="16" y="64" font-size="12.5" font-weight="700" fill="#205ea6">最適解</text>
     <text x="16" y="81" font-size="11.5" fill="#6f6e69" font-family="monospace">|0101⟩ (4本)</text>
     <circle cx="168" cy="68" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
     <circle cx="168" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
     <line x1="168" y1="68" x2="168" y2="46" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
     <line x1="224" y1="68" x2="384" y2="68" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-s2)"/>
-    <text x="304" y="60" text-anchor="middle" font-size="11.5" fill="#205ea6">左へ 90° 回る</text>
+    <text x="304" y="60" text-anchor="middle" font-size="11.5" fill="#205ea6">右へ 90° 回る（時計回り）</text>
     <circle cx="430" cy="68" r="22" fill="#fffcf0" stroke="#205ea6" stroke-width="1.8"/>
     <circle cx="430" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
-    <line x1="430" y1="68" x2="408" y2="68" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
-    <text x="466" y="72" font-size="12.5" font-weight="700" fill="#205ea6">針が左向き (-90°)</text>
+    <line x1="430" y1="68" x2="452" y2="68" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="466" y="72" font-size="12.5" font-weight="700" fill="#205ea6">針が右向き (-90°)</text>
 
     <!-- Row 2: 0011 (2 cuts, mid) -->
     <text x="16" y="128" font-size="12.5" font-weight="700" fill="#4f4e4a">中間解</text>
@@ -277,18 +277,18 @@
     <line x1="430" y1="132" x2="430" y2="110" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
     <text x="466" y="136" font-size="12.5" font-weight="700" fill="#4f4e4a">針は真上 (0°)</text>
 
-    <!-- Row 3: 0000 (0 cuts, worst) -->
+    <!-- Row 3: 0000 (0 cuts, worst, phase +90° = left in Qni CCW convention) -->
     <text x="16" y="192" font-size="12.5" font-weight="700" fill="#af3029">最悪解</text>
     <text x="16" y="209" font-size="11.5" fill="#6f6e69" font-family="monospace">|0000⟩ (0本)</text>
     <circle cx="168" cy="196" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
     <circle cx="168" cy="196" r="5.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
     <line x1="168" y1="196" x2="168" y2="174" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
     <line x1="224" y1="196" x2="384" y2="196" stroke="#af3029" stroke-width="1.8" marker-end="url(#arr-s2-r)"/>
-    <text x="304" y="188" text-anchor="middle" font-size="11.5" fill="#af3029">右へ 90° 回る</text>
+    <text x="304" y="188" text-anchor="middle" font-size="11.5" fill="#af3029">左へ 90° 回る（反時計回り）</text>
     <circle cx="430" cy="196" r="22" fill="#fffcf0" stroke="#af3029" stroke-width="1.8"/>
     <circle cx="430" cy="196" r="5.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
-    <line x1="430" y1="196" x2="452" y2="196" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
-    <text x="466" y="200" font-size="12.5" font-weight="700" fill="#af3029">針が右向き (+90°)</text>
+    <line x1="430" y1="196" x2="408" y2="196" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="466" y="200" font-size="12.5" font-weight="700" fill="#af3029">針が左向き (+90°)</text>
   </svg>
   <figcaption>図 2-7: コスト層では真ん中の確率円（6.25%）の大きさは一切変わらず、カット数に応じて針の向き（位相）だけが 3 方向へ分かれる。</figcaption>
 </figure>
@@ -329,8 +329,8 @@
 </p>
 
 <p>
-  ここで大切なのが、<rx-gate></rx-gate> ゲートは隣の候補の波を混ぜるときに<strong>針を左へ \(90^\circ\) 回転させてから流し込む</strong>という性質です<label for="sn-ov-rx" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-rx" class="margin-note__toggle margin-note__input" /><span class="margin-note">Rx(β) = cos(β/2) I − i sin(β/2) X の第 2 項に −i（左へ 90° の回転）が掛かるため、隣のビット列から流れ込む波は元の針から 90° 左へ回った向きで足し合わされます。</span>。
-  隣の候補（中間解）の針は Step 2 直後で<strong>真上（\(0^\circ\)）</strong>を向いているため、\(90^\circ\) 左へ回って届いた波はすべて<strong>左向き（\(-90^\circ\)）</strong>になります。
+  ここで大切なのが、<rx-gate></rx-gate> ゲートは隣の候補の波を混ぜるときに<strong>針を右へ \(90^\circ\)（時計回り）回転させてから流し込む</strong>という性質です<label for="sn-ov-rx" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-rx" class="margin-note__toggle margin-note__input" /><span class="margin-note">Qni の振幅表示は反時計回りが正の位相です。Rx(β) = cos(β/2) I − i sin(β/2) X の第 2 項に −i（時計回りに 90°、つまり −90° の回転）が掛かるため、隣のビット列から流れ込む波は元の針から右へ 90° 回った向きで足し合わされます。なお全 4 ビットに Rx をかけるため、主な寄与である 1 ビット違いの隣に加え、2〜4 ビット同時反転の寄与もわずかに加わります。</span>。
+  隣の候補（中間解）の針は Step 2 直後で<strong>真上（\(0^\circ\)）</strong>を向いているため、時計回りに \(90^\circ\) 回って届いた波はすべて<strong>右向き（\(-90^\circ\)）</strong>になります。
   波は<strong>同じ向きどうしなら強め合い、正反対の向きどうしなら打ち消し合う</strong>ため、次のように明暗がはっきり分かれます。
 </p>
 
@@ -352,82 +352,82 @@
     </defs>
     <rect width="600" height="264" fill="url(#dot-s3)"/>
 
-    <!-- Top shared mechanism strip: neighbor wave turns -90 deg when delivered by Rx -->
-    <text x="300" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4f4e4a">隣の中間解（1 頂点違い）から届く波は、Rx により左へ 90° 回って届く</text>
+    <!-- Top shared mechanism strip: neighbor wave turns -90 deg (clockwise = right in Qni) -->
+    <text x="300" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4f4e4a">隣の中間解（1 頂点違い）から届く波は、Rx により右へ 90° 回って届く</text>
     <!-- Neighbor (up) -->
     <circle cx="196" cy="56" r="18" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.5"/>
     <circle cx="196" cy="56" r="4.5" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.1"/>
     <line x1="196" y1="56" x2="196" y2="38" stroke="#100f0f" stroke-width="1.9" stroke-linecap="round"/>
     <text x="168" y="60" text-anchor="end" font-size="11.5" fill="#4f4e4a">隣の候補（真上 0°）</text>
-    <!-- Arrow: -90 deg -->
+    <!-- Arrow: -90 deg clockwise -->
     <line x1="222" y1="56" x2="366" y2="56" stroke="#6f6e69" stroke-width="1.7" marker-end="url(#arr-s3-g)"/>
-    <text x="294" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4f4e4a">Rx で左へ 90° 回転</text>
-    <!-- Delivered wave (left) -->
+    <text x="294" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4f4e4a">Rx で右へ 90° 回転</text>
+    <!-- Delivered wave (right = -90°) -->
     <circle cx="394" cy="56" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.7"/>
     <circle cx="394" cy="56" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
-    <line x1="394" y1="56" x2="376" y2="56" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="422" y="60" text-anchor="start" font-size="11.5" font-weight="700" fill="#24837b">届く波は左向き (-90°)</text>
+    <line x1="394" y1="56" x2="412" y2="56" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="422" y="60" text-anchor="start" font-size="11.5" font-weight="700" fill="#24837b">届く波は右向き (-90°)</text>
 
     <!-- Horizontal divider -->
     <line x1="16" y1="88" x2="584" y2="88" stroke="#dad8ce" stroke-width="1.2"/>
     <!-- Vertical divider -->
     <line x1="300" y1="96" x2="300" y2="252" stroke="#dad8ce" stroke-width="1.4" stroke-dasharray="4,4"/>
 
-    <!-- LEFT PANEL: Optimal |0101> (Left + Left = Constructive) -->
+    <!-- LEFT PANEL: Optimal |0101> (Right + Right = Constructive) -->
     <text x="150" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#205ea6">最適解 |0101⟩：同じ向きで強め合う</text>
 
-    <!-- Own wave (left) -->
+    <!-- Own wave (right = -90°) -->
     <circle cx="52" cy="154" r="18" fill="#fffcf0" stroke="#205ea6" stroke-width="1.6"/>
     <circle cx="52" cy="154" r="4.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.1"/>
-    <line x1="52" y1="154" x2="34" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="52" y="185" text-anchor="middle" font-size="11" fill="#205ea6">元は左向き</text>
+    <line x1="52" y1="154" x2="70" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="52" y="185" text-anchor="middle" font-size="11" fill="#205ea6">元は右向き</text>
 
     <text x="86" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="#4f4e4a">+</text>
 
-    <!-- Incoming wave (left) -->
+    <!-- Incoming wave (right = -90°) -->
     <circle cx="120" cy="154" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.6"/>
     <circle cx="120" cy="154" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
-    <line x1="120" y1="154" x2="102" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="120" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波も左</text>
+    <line x1="120" y1="154" x2="138" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="120" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波も右</text>
 
     <!-- Result arrow -->
     <line x1="146" y1="154" x2="188" y2="154" stroke="#205ea6" stroke-width="2" marker-end="url(#arr-s3-b)"/>
 
-    <!-- Result amplified circle (26.6% -> r=14.4 in R=28) -->
+    <!-- Result amplified circle (26.6%, exact phase -104.04° -> x2=257.2, y2=160.8) -->
     <circle cx="230" cy="154" r="28" fill="#fffcf0" stroke="#205ea6" stroke-width="2"/>
     <circle cx="230" cy="154" r="14.4" fill="#7db4e8" stroke="#205ea6" stroke-width="1.5"/>
-    <line x1="230" y1="154" x2="202" y2="154" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="150" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">← と ← が重なり 6.25% → 26.6%</text>
+    <line x1="230" y1="154" x2="257.2" y2="160.8" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="150" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">→ と → が重なり 6.25% → 26.6%</text>
     <text x="150" y="238" text-anchor="middle" font-size="11.5" fill="#4f4e4a">真ん中の確率円が大きく膨らむ</text>
 
-    <!-- RIGHT PANEL: Worst |0000> (Right + Left = Destructive) -->
+    <!-- RIGHT PANEL: Worst |0000> (Left + Right = Destructive) -->
     <text x="450" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#af3029">最悪解 |0000⟩：逆向きで打ち消し合う</text>
 
-    <!-- Own wave (right) -->
+    <!-- Own wave (left = +90°) -->
     <circle cx="352" cy="154" r="18" fill="#fffcf0" stroke="#af3029" stroke-width="1.6"/>
     <circle cx="352" cy="154" r="4.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.1"/>
-    <line x1="352" y1="154" x2="370" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="352" y="185" text-anchor="middle" font-size="11" fill="#af3029">元は右向き</text>
+    <line x1="352" y1="154" x2="334" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="352" y="185" text-anchor="middle" font-size="11" fill="#af3029">元は左向き</text>
 
     <text x="386" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="#4f4e4a">+</text>
 
-    <!-- Incoming wave (left) -->
+    <!-- Incoming wave (right = -90°) -->
     <circle cx="420" cy="154" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.6"/>
     <circle cx="420" cy="154" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
-    <line x1="420" y1="154" x2="402" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="420" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波は左</text>
+    <line x1="420" y1="154" x2="438" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="420" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波は右</text>
 
     <!-- Result arrow -->
     <line x1="446" y1="154" x2="488" y2="154" stroke="#af3029" stroke-width="2" marker-end="url(#arr-s3-r)"/>
 
-    <!-- Result shrunk circle (1.6% -> r=3.5 in R=28) -->
+    <!-- Result shrunk circle (1.6%, exact phase 180° = down -> x2=530, y2=182) -->
     <circle cx="530" cy="154" r="28" fill="#fffcf0" stroke="#af3029" stroke-width="2"/>
     <circle cx="530" cy="154" r="3.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
-    <line x1="530" y1="154" x2="558" y2="154" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="450" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">→ と ← が打ち消し 6.25% → 1.6%</text>
+    <line x1="530" y1="154" x2="530" y2="182" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="450" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">← と → が打ち消し 6.25% → 1.6%</text>
     <text x="450" y="238" text-anchor="middle" font-size="11.5" fill="#4f4e4a">真ん中の確率円が小さく縮む</text>
   </svg>
-  <figcaption>図 2-8: 隣の中間解（真上）から届く波は Rx により左向きへ変わる。元の針と同じ左向きの最適解は強め合い、逆の右向きの最悪解は打ち消し合う。</figcaption>
+  <figcaption>図 2-8: 隣の中間解（真上）から届く波は Rx により右向き（-90°）へ変わる。元の針と同じ右向きの最適解は強め合い、逆の左向きの最悪解は打ち消し合う（厳密には 2 ビット以上同時反転の寄与も加わり、最終位相は最適解が約 -104°、最悪解が 180° 真下になる）。</figcaption>
 </figure>
 
 <p>
@@ -465,22 +465,22 @@
 <h3>どんな角度が「良い角度」なのか？</h3>
 
 <p>
-  グローバー探索のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>左へ \(90^\circ\) 回してから</strong>混ぜ合わせます。
-  そのため、<strong>隣り合う候補どうしの針がちょうど \(90^\circ\) ずれる角度 \(\gamma\)</strong> を選ぶと強め合いと打ち消し合いが最も強く働きます。
-  反対に、\(\gamma = \pi/2\) のように最適解と最悪解の針が同じ向きへ折り返して重なってしまう角度では、両者の区別がつかず確率が動きません。
+  グローバー探索のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます。
+  そのため、<strong>最適解の針が隣の中間解より時計回りにちょうど \(90^\circ\) 先（右向き）へ回る角度 \(\gamma\)</strong> を選ぶと強め合いと打ち消し合いが最も強く働きます。
+  反対に、\(\gamma = \pi/2\) のように最適解と最悪解の針が同じ真下（\(180^\circ\)）へ折り返して重なってしまう角度では、両者が同じだけ増減するため、期待カット数はどの \(\beta\) でもランダムと同じ 2.00 / 4.00 本から動きません（\(\beta = \pi/2\) のときは全 16 状態が 6.25% のままです）。
 </p>
 
 <p>
-  一般の複雑なグラフでは、1 つの頂点につながる辺が多いほど位相が大きく回るため、位相が折り返さないよう \(\gamma\) を小さめに選びます。
-  実際の問題では閉じた数式で事前に当てられないことも多いため、図 2-6 の変分ループで古典コンピュータが期待カット数の高い角度を探します<label for="sn-ov-opt" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-opt" class="margin-note__toggle margin-note__input" /><span class="margin-note">今回のリンググラフでは、辺 1 本が切れる確率は頂点数によらず \(P = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) と厳密に書け、\((3\pi/4, \pi/4)\) で最大 75%、\((\pi/4, \pi/4)\) では逆に最小カットが増幅され 25% になります。一般の次数 \(d\) のグラフでも \(\gamma \propto 1/\sqrt{d}\) が目安になり、局所的なつながり方が似ていれば頂点数が増えても最適角度がほぼ変わらない性質が第 3 章の「パラメータ転移」につながります。</span>。
+  一般の複雑なグラフでは、1 つの頂点につながる辺が多いほど位相が大きく回るため、位相が折り返さないよう \(\gamma\) の大きさ（このリングでは周期 \(\pi\) のため \(3\pi/4\) は \(-\pi/4\) と同じ）を小さめに選びます。
+  実際の問題では閉じた数式で事前に当てられないことも多いため、図 2-6 の変分ループで古典コンピュータが期待カット数の高い角度を探します<label for="sn-ov-opt" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-opt" class="margin-note__toggle margin-note__input" /><span class="margin-note">4 頂点以上（三角形を含まない）のリンググラフの \(p=1\) QAOA では、辺 1 本が切れる確率は頂点数によらず \(P = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) と厳密に書け、\((3\pi/4, \pi/4)\) で最大 75%、\((\pi/4, \pi/4)\) では逆に最小カットが増幅され 25% になります。三角形を含まない次数 \(d\) の正則グラフでも \(\gamma \propto 1/\sqrt{d}\) が目安になり、局所的なつながり方が似ていれば頂点数が増えても最適角度がほぼ変わらない性質が第 3 章の「パラメータ転移」につながります。</span>。
 </p>
 
 <h2>深さ \(p\) を増やすとどうなる？</h2>
 
 <p>
   今の観察では、コスト層とミキサー層のペアを 1 回だけ適用しました。この繰り返し回数を QAOA の<strong>深さ \(p\)</strong>と呼びます（今は \(p=1\) です）。
-  ペアを \(p=2, 3, \dots\) と重ねて角度 \((\gamma_1, \beta_1, \gamma_2, \beta_2, \dots)\) を調整すれば、理論上はいくらでも最適解の確率を 100% へ近づけられます。
-  <label for="sn-ov-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">深さ p を大きくしていくと、QAOA は断熱量子計算の時間発展を細かく刻んだもの（トロッター展開）へ近づくことが知られています。</span>
+  ペアを \(p=2, 3, \dots\) と重ねて各層の角度 \((\gamma_1, \beta_1, \gamma_2, \beta_2, \dots)\) を適切に調整すれば、理想計算では \(p \to \infty\) の極限で最適解の確率を 100% へ近づけられます。
+  <label for="sn-ov-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">深さ p を大きくして角度を適切に選ぶと、QAOA は断熱量子計算の時間発展を細かく刻んだもの（トロッター分解）を再現でき、理想計算では最適解へ収束することが知られています。</span>
 </p>
 
 <p>
@@ -542,12 +542,15 @@ function renderAmpGrid(gridId, re, im) {
     expCut += prob * CUTS[i];
     if (isOpt) optProb += prob;
     const maxR = 17, rad = Math.min(maxR, Math.max(1.8, amp * maxR));
-    const nx = Math.sin(phase) * maxR, ny = -Math.cos(phase) * maxR;
+    const nx = -Math.sin(phase) * maxR, ny = -Math.cos(phase) * maxR;
     const fillCol = isOpt ? "#7db4e8" : (isWorst ? "#f0a3a0" : "#c7c5bc");
     const strokeCol = isOpt ? "#205ea6" : (isWorst ? "#af3029" : "#6f6e69");
     const cell = document.createElement('div');
     cell.className = 'amp-cell' + (isOpt ? ' optimal' : (isWorst ? ' worst' : ''));
-    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="${maxR}" fill="#fffcf0" stroke="${strokeCol}" stroke-width="1.3"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
+    const innerAndNeedle = prob < 1e-9
+      ? ""
+      : `<circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round"/>`;
+    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="${maxR}" fill="#fffcf0" stroke="${strokeCol}" stroke-width="1.3"/>${innerAndNeedle}</svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
     grid.appendChild(cell);
   }
   return { expCut, optProb };
@@ -556,7 +559,7 @@ function renderAmpGrid(gridId, re, im) {
 function setStep2Preset(p) {
   document.querySelectorAll('[data-s2-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.s2Preset === p));
   document.getElementById('s2-desc').textContent = p === "opt"
-    ? "最適角度 (γ=3π/4)：どの状態も確率円は 6.25% のままです。青（最適解）は左、灰（中間解）は真上、赤（最悪解）は右へ針だけが分かれました。"
+    ? "最適角度 (γ=3π/4)：どの状態も確率円は 6.25% のままです。青（最適解）は右 (-90°)、灰（中間解）は真上 (0°)、赤（最悪解）は左 (+90°) へ針だけが分かれました。"
     : "ダメな角度 (γ=π/2)：青（最適解）も赤（最悪解）も同じ真下 (180°) を向いてしまい、良い答えと悪い答えの区別がつかなくなっています。";
   const { gamma, rx } = PRESETS[p];
   const { re, im } = simulate(gamma, rx, 2);

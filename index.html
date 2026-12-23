@@ -57,7 +57,7 @@
       <div class="content-with-margin">
 
 <p>
-  ブラウザで動く量子回路シミュレータ <strong>Qni WebGPU</strong> と産総研 <strong>ABCI-Q</strong> を使い、3 時間で <strong>NISQ（QAOA）</strong> と <strong>FTQC（誤り訂正と大規模もつれ）</strong> を体験します。
+  ブラウザで動く量子回路シミュレータ <strong>Qni WebGPU</strong> と産総研 <strong>ABCI-Q</strong> を使い、3 時間で <strong>NISQ（QAOA）</strong> と <strong>FTQC の基礎となる量子誤り訂正・大規模もつれ</strong> を体験します。
   コードは一切書かず、回路を直接触って状態の変化を目で追いながら進めます。
 </p>
 
@@ -79,7 +79,7 @@
 <p>
   Qni WebGPU には、回路の規模に応じて使い分ける <strong>Local（ローカル WebGPU）</strong> と <strong>GPU（ABCI-Q）</strong> の 2 つの計算モードがあります。
   画面右上の <code>Local / GPU</code> トグルで切り替えられ、<code>GPU</code> モードを選ぶとツールバー中央に実行ボタン（<code>▷</code>）が現れます。
-  <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">32 量子ビットの状態ベクトルは 2<sup>32</sup> = 4,294,967,296 個の複素数（単精度でも約 32 GB、倍精度で約 64 GB）になるため、手元のブラウザには収まりません。</span>
+  <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">32 量子ビットの状態ベクトル本体だけでも 2<sup>32</sup> = 4,294,967,296 個の複素数（単精度で 32 GiB ≒ 約 34.4 GB、倍精度で 64 GiB ≒ 約 68.7 GB）になるため、手元のブラウザには収まりません。</span>
 </p>
 
 <figure class="media-figure">
@@ -91,7 +91,7 @@
 
 <p>
   1〜16 量子ビットの回路は、手元のブラウザの <strong>ローカル WebGPU</strong> で瞬時に計算します。
-  ゲートや表示ブロックをドラッグして動かした瞬間、状態ベクトル・振幅・確率・ブロッホ球が毎フレーム<strong>リアルタイムに更新</strong>するため、アルゴリズムの中身を解剖する実験に最適です。
+  ゲートや表示ブロックをドラッグして動かした瞬間、Qni が状態ベクトル・振幅・確率・ブロッホ球を毎フレーム<strong>リアルタイムに更新</strong>するため、アルゴリズムの中身を解剖する実験に最適です。
 </p>
 
 <figure class="media-figure">
@@ -103,12 +103,12 @@
 
 <p>
   17〜32 量子ビット（最大 2<sup>32</sup> ≈ 43 億通り）の回路は、<strong>ABCI-Q の GPU ノード</strong>で計算します。
-  GPU モードでは編集中の表示ブロックは未計算のまま（薄い紫の枠）になり、回路を組み終えてツールバーの<strong>実行ボタン（<code>▷</code>）を押した後</strong>に、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の結果がまとめて反映します。
+  GPU モードでは編集中の表示ブロックは未計算のまま（薄い紫の枠）になり、回路を組み終えてツールバーの<strong>実行ボタン（<code>▷</code>）を押した後</strong>に、ヒストグラムと置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の結果をまとめて表示します。
 </p>
 
 <figure class="media-figure">
   <img src="assets/images/gpu-mode-run.gif" alt="GPU モードでゲートを配置しても編集中は表示ブロックが未計算のままとなり、ツールバーの実行ボタン（▷）を押した後に計算結果が一斉に反映される様子。" />
-  <figcaption>図 0-3: GPU モード（ABCI-Q）では編集中は自動更新せず、実行ボタン（<code>▷</code>）を押した後に計算結果が表示ブロックへ反映する。</figcaption>
+  <figcaption>図 0-3: GPU モード（ABCI-Q）では編集中は自動更新せず、実行ボタン（<code>▷</code>）を押した後に計算結果を表示ブロックへ反映する。</figcaption>
 </figure>
 
 <table>
@@ -132,7 +132,7 @@
 <h2>Qni の可視化ツールとリアルタイム性</h2>
 
 <p>
-  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な表示ブロックと測定ゲート</strong>がすべてリアルタイムに動く点です。
+  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な表示ブロックと測定ゲート</strong>です（Local モードではすべてリアルタイムに動きます）。
   回路のどこに置いても、その地点までの量子状態が即座に見えます。
   <label for="sn-idx-tutor-viz" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-viz" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは「どの表示ブロックも測定ゲートもリアルタイムに反応する」点と、「6 種類の道具それぞれがどんな場面で役立つか」を 1 つずつ丁寧に説明してください。冒頭の 10 分で道具箱の中身と使い分けを揃えておくと、第 1 章以降のデバッグ・QAOA・誤り訂正がスムーズに頭に入ります。</span>
 </p>
@@ -146,7 +146,7 @@
     <tr><td><probability-display></probability-display> <strong>確率表示ブロック</strong></td><td>各ビット列が出る確率を棒グラフとパーセントで表示</td><td>理想の確率分布を壊さずに確認したいとき</td></tr>
     <tr><td><amps-display></amps-display> <strong>振幅表示ブロック</strong></td><td>各状態の確率振幅（円の大きさ）と位相（針の角度）を表示</td><td>確率に出ない位相（符号）の違いや干渉を見抜くとき</td></tr>
     <tr><td><density-display></density-display> <strong>密度行列表示ブロック</strong></td><td>部分系の状態を複素行列（対角・非対角成分）で表示</td><td>もつれやノイズによる純粋状態／混合状態の違いを見るとき</td></tr>
-    <tr><td><sample-display></sample-display> <strong>サンプル表示ブロック</strong></td><td>状態を壊さずに 1 回のサンプリング結果だけを表示</td><td>各ビットのオン・オフをビット列として一目で読みたいとき</td></tr>
+    <tr><td><sample-display></sample-display> <strong>サンプル表示ブロック</strong></td><td>シミュレータが測定確率から 1 つのビット列をサンプリング表示（内部状態は収縮しない）</td><td>各ビットのオン・オフをビット列として一目で読みたいとき</td></tr>
     <tr><td><measurement-gate></measurement-gate> <strong>測定ゲート</strong></td><td>量子ビットを 0 / 1 へ確定（編集のたびにリアルタイムに反応）</td><td>実際に測定して古典ビットへ落とす動作を確かめるとき</td></tr>
   </tbody>
 </table>
@@ -181,7 +181,7 @@
 <h3>4. <density-display></density-display> 密度行列表示ブロック: もつれによる混合状態と純粋状態を見分けたいとき</h3>
 
 <p>
-  もつれた 2 量子ビットから <code>q0</code> だけを取り出すと、対角成分（0 と 1 の確率）だけが残る「混合状態」になります。
+  このベル状態から <code>q0</code> だけを取り出すと、部分密度行列は対角成分（0 と 1 が 0.5 ずつ）だけが残る「完全混合状態（\(I/2\)）」になります。
   下の回路から CNOT（<control-gate></control-gate> と <x-gate></x-gate>）を外して独立な重ね合わせ \(|+\rangle\) に戻すと、非対角成分（コヒーレンス）がくっきり現れて「純粋状態」との違いがリアルタイムに見えます。
 </p>
 
@@ -190,8 +190,8 @@
 <h3>5. <sample-display></sample-display> サンプル表示ブロック: 各ビットの 0 / 1（オン・オフ）をビット列として一目で読みたいとき</h3>
 
 <p>
-  <sample-display></sample-display> サンプル表示ブロックは、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルでビット列を表示します（量子状態を壊さず、測定による収縮も起きません）。
-  下の回路では 3 ビット整数 <code>101</code>（q0=1, q1=0, q2=1 の 5）を <inc-gate></inc-gate>（+1 インクリメント）して <code>110</code>（6）に変える前後を並べています。パレットから <x-gate></x-gate> や <write-gate data-value="0"></write-gate>・<write-gate data-value="1"></write-gate> を置いてみると、オン・オフのビット列がリアルタイムに切り替わります。
+  <sample-display></sample-display> サンプル表示ブロックは、シミュレータが測定確率から 1 つのビット列をサンプリングし、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルで表示します（内部の量子状態は収縮せず、そのまま後続へ進みます）。
+  下の回路では 3 ビット整数 <code>101</code>（上のワイヤ <code>q0</code> が 1 の位なので <code>q2 q1 q0 = 101</code>＝5）を <inc-gate></inc-gate>（+1 インクリメント）して <code>110</code>（6、上から <code>0, 1, 1</code>）に変える前後を並べています。パレットから <x-gate></x-gate> や <write-gate data-value="0"></write-gate>・<write-gate data-value="1"></write-gate> を置いてみると、オン・オフのビット列がリアルタイムに切り替わります。
 </p>
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;Sample&quot;,&quot;X&quot;,&quot;inc1&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;Sample3&quot;],[&quot;inc3&quot;],[&quot;Sample3&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -226,14 +226,14 @@
   </thead>
   <tbody>
     <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球表示ブロックと振幅表示ブロックの読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
-    <tr><td>0:25 - 0:35</td><td><a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？</a></td><td>グラフの 2 色塗り分け、NP 完全問題の難しさ、期待カット数の暗算テクニックを図と手計算で押さえる。</td></tr>
+    <tr><td>0:25 - 0:35</td><td><a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？</a></td><td>グラフの 2 色塗り分け、NP 困難問題の難しさ、カット数の数式表現を図とインタラクティブ操作で押さえる。</td></tr>
     <tr><td>0:35 - 0:45</td><td><a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）</a></td><td>変分ループの全体像と、コスト層の位相マークがミキサー層の干渉で確率へ変わる瞬間を観察する。</td></tr>
     <tr><td>0:45 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす</a></td><td>1 辺の CNOT−Rz−CNOT から 4 頂点リング全体の回路までを Qni WebGPU で動かし、最適角度とダメな角度を比べる。</td></tr>
-    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた「うまくいく角度の設定」を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で 50% → 75% の跳ね上がりを確かめる。</td></tr>
+    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた「うまくいく角度の設定」を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で辺 1 本のカット確率が 50% → 75% へ跳ね上がる様子を確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
     <tr><td>1:45 - 1:55</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
     <tr><td>1:55 - 2:15</td><td><a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
-    <tr><td>2:15 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが離れた q0 へ集約する仕組みと、研究への持ち帰り方を確認する。</td></tr>
+    <tr><td>2:15 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが逆回路の適用後に離れた q0 へ集約する仕組みと、研究への持ち帰り方を確認する。</td></tr>
   </tbody>
 </table>
 
@@ -253,7 +253,7 @@
     answer="測定結果のヒストグラムと、回路上に置いた表示ブロック（部分確率・ブロッホ球・密度行列など）の計算結果"
   ></orbit-prompt>
   <orbit-prompt
-    question="量子状態を壊さずに各ビットの 0 / 1（オン・オフ）をビット列として表示するブロックはどれですか？"
+    question="シミュレータの内部状態を収縮させずに、各ビットの 0 / 1（オン・オフ）をサンプリングしてビット列として表示するブロックはどれですか？"
     answer="サンプル表示ブロック"
   ></orbit-prompt>
   <orbit-prompt

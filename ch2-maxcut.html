@@ -286,7 +286,7 @@
   </tbody>
 </table>
 
-<h2>なぜ難しいのか: NP 完全問題と組み合わせ爆発</h2>
+<h2>なぜ難しいのか: NP 困難問題と組み合わせ爆発</h2>
 
 <p>
   4 頂点リングなら全部で \(2^4 = 16\) 通りしかないので、人間でも一瞬で最適解を見つけられます。
@@ -300,15 +300,15 @@
   <tbody>
     <tr><td>4 頂点（本章）</td><td>16 通り</td><td>紙に全部書き出せる</td></tr>
     <tr><td>16 頂点</td><td>65,536 通り</td><td>手元の PC でも一瞬で全通り試せる</td></tr>
-    <tr><td>32 頂点（第 3 章）</td><td>約 43 億通り</td><td>全通りをメモリに並べるだけで数十 GB 規模になる</td></tr>
+    <tr><td>32 頂点（第 3 章）</td><td>約 43 億通り</td><td>全候補を 4 バイトずつ並べるだけでも約 17 GB 規模になる</td></tr>
     <tr><td>100 頂点（実用規模）</td><td>約 \(1.27 \times 10^{30}\) 通り</td><td>世界中のスパコンを集めても全探索は不可能</td></tr>
   </tbody>
 </table>
 
 <p>
-  辺が複雑に入り組んだグラフの Max-Cut は、計算量理論で <strong>NP 完全問題</strong> に分類されます。
-  これは「どんなグラフに対しても高速（多項式時間）に必ず厳密な最適解を見つけるアルゴリズムは知られていない」クラスの難問です。
-  <label for="sn-mc-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">今回のように輪っか状に並んだ単純なグラフ（青とオレンジを交互に塗るだけで全辺が切れる形）は特別に簡単ですが、辺が複雑に入り組んだグラフでは途端に難しくなります。本ワークショップでは、まず答えがすぐ分かる輪っか状のグラフを「結果が合っているか検算しやすい実験台」として使います。</span>
+  一般のグラフに対する Max-Cut（最適化問題）は、計算量理論で <strong>NP 困難（NP-hard）</strong> に分類されます（カット数 \(k\) 以上が存在するか問う判定問題版は <strong>NP 完全</strong>）。
+  そのため、どんなグラフに対しても高速（多項式時間）に必ず厳密な最適解を見つけるアルゴリズムは知られていません。
+  <label for="sn-mc-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">今回のような偶数頂点の輪っか状グラフ（青とオレンジを交互に塗るだけで全辺が切れる形）は特別に簡単ですが、辺が複雑に入り組んだ一般のグラフでは途端に難しくなります。本ワークショップでは、まず答えがすぐ分かる 4 頂点の輪っか状グラフを「結果が合っているか検算しやすい実験台」として使います。</span>
   そのため実用では、完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA は、まさにその近似解を狙う量子アルゴリズムです。
 </p>
 
@@ -322,7 +322,7 @@
 <h3>ステップ 1: 色を 0 と 1 のビットに置き換える</h3>
 
 <p>
-  コンピュータや量子ビットで塗り分けを表すために、ここで初めて 2 つの色に数字を割り当てます。<strong>青を <code>0</code>、オレンジを <code>1</code></strong> と決めると、4 つの頂点の塗り分けは 4 桁のビット列 <code>z</code> として 1 行で書けます。
+  コンピュータや量子ビットで塗り分けを表すために、ここで初めて 2 つの色に数字を割り当てます。<strong>青を <code>0</code>、オレンジを <code>1</code></strong> と決めると、4 つの頂点の塗り分けは 4 桁のビット列 <code>z</code> として 1 行で書けます<label for="sn-mc-endian" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-endian" class="margin-note__toggle margin-note__input" /><span class="margin-note">本章の図では左から q0, q1, q2, q3 の順で書いています。なお Qni WebGPU のケット表示は右端が q0（|q3 q2 q1 q0⟩）ですが、4 頂点リングは左右対称なためカット数や確率の数値はまったく同じになります。</span>。
 </p>
 
 <figure class="static-diagram">
@@ -530,8 +530,8 @@
     answer="与えられたグラフの頂点を 2 色（青とオレンジ）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
   ></orbit-prompt>
   <orbit-prompt
-    question="辺が複雑に入り組んだグラフの Max-Cut 問題が全探索で難しいのはなぜですか？"
-    answer="塗り分けの総数が頂点数 n に対して 2^n 通りと指数関数的に増え、NP 完全問題に分類されるため"
+    question="一般のグラフの Max-Cut 問題が全探索で難しいのはなぜですか？"
+    answer="塗り分けの総数が頂点数 n に対して 2^n 通りと指数関数的に増え、しかも一般のグラフでは全探索より本質的に速い厳密解法が知られていない（NP 困難）ため"
   ></orbit-prompt>
   <orbit-prompt
     question="辺 (u, v) の両端を +1（青=0）と -1（オレンジ=1）に置き換えて掛け算したとき、辺が切れる場合と切れない場合の積はそれぞれいくつですか？"
