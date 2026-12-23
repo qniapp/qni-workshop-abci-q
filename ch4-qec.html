@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html" class="current">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html" class="current">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -46,85 +46,130 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:55 - 2:15 / 20分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:00 - 2:25 / 25分）</span>
     </header>
     <main>
       <div class="page-title-block">
         <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
         <h1>第 4 章 4.2: 非破壊シンドローム測定と訂正</h1>
-        <p class="lede">データを復号せず補助ビット 2 本へパリティだけを写し取り、どのビットが壊れても自動で元のブロッホ球へ戻す回路を動かします。</p>
+        <p class="lede">データを復号せず補助ビット 2 本へパリティだけを写し取り、高々 1 ビットの反転エラーを自動で元の状態へ戻す回路を動かします。</p>
       </div>
       <div class="content-with-margin">
-        
+
 <p>
-  <a href="ch4-bitflip.html">前の節（4.1）</a>では、3 量子ビット符号の仕組みと「復号してしまうと裸のビットが無防備になる」弱点を確かめました。
+  <a href="ch4-bitflip.html">前の節（4.1）</a>では 3 量子ビット符号の仕組みと、復号してしまうと裸のビットが無防備になる弱点を確かめました。
   ここではデータを復号せずに補助ビット 2 本（<code>s0, s1</code>）でパリティだけを測り続ける<strong>非破壊シンドローム測定と自動訂正</strong>を体験します。
 </p>
 
-<h2>なぜデータを直接測らず、パリティだけ測るのか</h2>
+<h2>パリティ測定で重ね合わせが壊れない理由</h2>
 
 <p>
   未知の状態 \(\alpha|0\rangle + \beta|1\rangle\) を 2 つの CNOT で \(\alpha|000\rangle + \beta|111\rangle\) へ符号化したあと、データビット <code>d0, d1, d2</code> を直接測定すると重ね合わせが壊れてしまいます。
-  そこで補助ビット <code>s0, s1</code> を追加し、4 本の CNOT で「隣り合うデータビットが一致しているか（パリティ）」だけを写し取ります。
-  <label for="sn-c4-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">s0 = d0 ⊕ d1、s1 = d1 ⊕ d2 は、それぞれ 2 つのデータビットが「同じなら 0、違うなら 1」になります。全体の \(\alpha|000\rangle + \beta|111\rangle\) の重ね合わせには一切触れずに、エラーの位置情報だけを取り出せます。</span>
+  そこで補助ビット <code>s0, s1</code> を追加し、CNOT を使って「隣り合うデータビットが一致しているか（パリティ）」だけを写し取ります。
+  <label for="sn-c4-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">s0 = d0 ⊕ d1、s1 = d1 ⊕ d2 はそれぞれ 2 つのデータビットが「同じなら 0、違うなら 1」になります。元の状態 α|000⟩ + β|111⟩ の重ね合わせには触れずに、エラーの位置情報だけを取り出せます。</span>
 </p>
 
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 206" width="600" role="img" aria-label="d1 反転時に α|010⟩ と β|101⟩ の両枝でパリティ (s0, s1) が (1, 1) で一致し、データと分離する仕組み">
+    <defs>
+      <pattern id="dot-syn" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
+      </pattern>
+      <marker id="arr-syn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#205ea6"/>
+      </marker>
+    </defs>
+    <rect width="600" height="206" fill="url(#dot-syn)"/>
+
+    <text x="300" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#100f0f">例: d1 が反転したとき（α|010⟩ + β|101⟩）のパリティ計算</text>
+
+    <!-- Branch 1: |010> -->
+    <text x="24" y="68" font-size="12" font-weight="700" fill="#205ea6">枝 1:</text>
+    <rect x="64" y="48" width="114" height="32" rx="6" fill="#fffcf0" stroke="#205ea6" stroke-width="1.5"/>
+    <text x="121" y="69" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="700" fill="#100f0f">α |0 1 0⟩</text>
+    <line x1="184" y1="64" x2="236" y2="64" stroke="#205ea6" stroke-width="1.7" marker-end="url(#arr-syn)"/>
+    <text x="246" y="60" font-size="11.5" fill="#4f4e4a">s0 = 0 ⊕ 1 = <tspan font-weight="700" fill="#24837b">1</tspan></text>
+    <text x="246" y="77" font-size="11.5" fill="#4f4e4a">s1 = 1 ⊕ 0 = <tspan font-weight="700" fill="#24837b">1</tspan></text>
+    <line x1="354" y1="64" x2="404" y2="64" stroke="#205ea6" stroke-width="1.7" marker-end="url(#arr-syn)"/>
+    <rect x="412" y="48" width="166" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.5"/>
+    <text x="495" y="69" text-anchor="middle" font-size="12.5" font-weight="700" fill="#24837b">(s0, s1) = (1, 1)</text>
+
+    <!-- Branch 2: |101> -->
+    <text x="24" y="128" font-size="12" font-weight="700" fill="#bc5215">枝 2:</text>
+    <rect x="64" y="108" width="114" height="32" rx="6" fill="#fffcf0" stroke="#bc5215" stroke-width="1.5"/>
+    <text x="121" y="129" text-anchor="middle" font-family="monospace" font-size="13.5" font-weight="700" fill="#100f0f">β |1 0 1⟩</text>
+    <line x1="184" y1="124" x2="236" y2="124" stroke="#205ea6" stroke-width="1.7" marker-end="url(#arr-syn)"/>
+    <text x="246" y="120" font-size="11.5" fill="#4f4e4a">s0 = 1 ⊕ 0 = <tspan font-weight="700" fill="#24837b">1</tspan></text>
+    <text x="246" y="137" font-size="11.5" fill="#4f4e4a">s1 = 0 ⊕ 1 = <tspan font-weight="700" fill="#24837b">1</tspan></text>
+    <line x1="354" y1="124" x2="404" y2="124" stroke="#205ea6" stroke-width="1.7" marker-end="url(#arr-syn)"/>
+    <rect x="412" y="108" width="166" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.5"/>
+    <text x="495" y="129" text-anchor="middle" font-size="12.5" font-weight="700" fill="#24837b">(s0, s1) = (1, 1)</text>
+
+    <!-- Summary strip -->
+    <line x1="20" y1="158" x2="580" y2="158" stroke="#dad8ce" stroke-width="1.2"/>
+    <text x="300" y="182" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">両枝で値が同じなので |11⟩ ⊗ (α|010⟩ + β|101⟩) に分離し、α と β を壊さない</text>
+  </svg>
+  <figcaption>図 4-3: <code>d1</code> 反転時のパリティ計算。<code>|010⟩</code> の枝でも <code>|101⟩</code> の枝でも <code>(s0, s1) = (1, 1)</code> で完全に一致するため、補助ビットはデータと分離してエラー位置だけを教える。</figcaption>
+</figure>
+
 <p>
-  なぜパリティを測っても重ね合わせが壊れないのか、\(|000\rangle\) の枝と \(|111\rangle\) の枝を並べて確認しましょう。
-  エラーがないとき、\(|000\rangle\) でも \(|111\rangle\) でも隣り合うビットは同じ値なので、<code>(s0, s1)</code> はどちらも <code>(0, 0)</code> になります。
-  <code>d1</code> だけが反転して \(\alpha|010\rangle + \beta|101\rangle\) になったときも、<code>010</code> と <code>101</code> のどちらの枝でも <code>(s0, s1) = (1, 1)</code> で完全に一致するため、<code>s0, s1</code> はデータと分離（直積）して<strong>エラーの場所だけを教えます</strong>。
-  <label for="sn-c4-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「\(|000\rangle\) と \(|111\rangle\) の両方で (s0, s1) が同じ値になるから、もつれずにエラー位置だけを取り出せる」という仕組みは、表面符号のスタビライザ測定と本質的に同じです。スライドでもこの 2 枝の対比を強調すると理解が一気に深まります。</span>
+  エラーがないときも同様で、\(|000\rangle\) でも \(|111\rangle\) でも隣り合うビットは同じ値のため、<code>(s0, s1)</code> はどちらも <code>(0, 0)</code> になります。
+  高々 1 ビットの反転エラーであれば 2 つの枝で <code>(s0, s1)</code> が必ず一致するため、補助ビットはデータと直積に分離し、<strong>重ね合わせを壊さずにエラーの場所を一意に特定できます</strong>。
+  <label for="sn-c4-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「\(|000\rangle\) と \(|111\rangle\) の両方で (s0, s1) が同じ値になるから、もつれずにエラー位置だけを取り出せる」という仕組みは、表面符号のスタビライザ測定と構造は同じです。図 4-3 の 2 枝対比を強調すると理解が深まります。</span>
 </p>
 
 <div class="work-box">
   <div class="work-title">手計算ワーク 3: シンドローム対応表を完成させる</div>
-  <p style="margin:6px 0;"><code>d1</code> にだけ X エラー（ビット反転）が起きたとき、<code>s0 = d0 ⊕ d1</code> と <code>s1 = d1 ⊕ d2</code> はそれぞれいくつになりますか？</p>
+  <p style="margin:6px 0;"><code>d1</code> にだけ <x-gate></x-gate> エラー（ビット反転）が起きたとき、<code>s0 = d0 ⊕ d1</code> と <code>s1 = d1 ⊕ d2</code> はそれぞれいくつになりますか？</p>
   <table style="width:100%; margin:10px 0;">
-    <thead><tr><th>エラー箇所</th><th>s0 (d0⊕d1)</th><th>s1 (d1⊕d2)</th><th>自動訂正の操作</th></tr></thead>
+    <thead><tr><th>エラー箇所</th><th>s0 (d0⊕d1)</th><th>s1 (d1⊕d2)</th><th>Qni 表示 \(|s_1 s_0\rangle\)</th><th>自動訂正の操作</th></tr></thead>
     <tbody>
-      <tr><td>エラーなし</td><td>0</td><td>0</td><td>何もしない</td></tr>
-      <tr><td>d0 が反転</td><td>1</td><td>0</td><td>d0 に X をかける</td></tr>
-      <tr><td><strong>d1 が反転</strong></td><td><strong>?</strong></td><td><strong>?</strong></td><td>d1 に X をかける</td></tr>
-      <tr><td>d2 が反転</td><td>0</td><td>1</td><td>d2 に X をかける</td></tr>
+      <tr><td>エラーなし</td><td>0</td><td>0</td><td>\(|00\rangle\)</td><td>何もしない</td></tr>
+      <tr><td><code>d0</code> が反転</td><td>1</td><td>0</td><td>\(|01\rangle\)</td><td><code>d0</code> に <x-gate></x-gate> をかける</td></tr>
+      <tr><td><strong><code>d1</code> が反転</strong></td><td><strong>?</strong></td><td><strong>?</strong></td><td><strong>?</strong></td><td><code>d1</code> に <x-gate></x-gate> をかける</td></tr>
+      <tr><td><code>d2</code> が反転</td><td>0</td><td>1</td><td>\(|10\rangle\)</td><td><code>d2</code> に <x-gate></x-gate> をかける</td></tr>
     </tbody>
   </table>
   <div class="calc-input-row">
-    <label for="w3-ans" style="font-size:14px; font-weight:700;">d1 反転時の (s0, s1) =</label>
-    <input id="w3-ans" type="text" placeholder="例: 11" />
+    <label for="w3-ans" style="font-size:14px; font-weight:700;"><code>d1</code> 反転時の (s0, s1) =</label>
+    <input id="w3-ans" type="text" placeholder="2桁の0/1を入力" />
     <button type="button" onclick="checkW3()">答え合わせ</button>
   </div>
   <div id="w3-fb" class="calc-feedback"></div>
 </div>
 
-<h2>ハンズオン 4-1: エラーをドラッグしても自動で直る 5 量子ビット回路</h2>
+<h2>ハンズオン 4-2: 5 量子ビットの非破壊自動訂正回路</h2>
 
 <div class="tutorial-note future">
-  <p><strong>現在の機能と今後のアップデート予定:</strong> 現在の Qni WebGPU の古典条件付きゲートは単一変数（<code>X&lt;a</code>）のみ対応しています。2 変数の組み合わせ（<code>X&lt;s0&amp;!s1</code> 等）は 2027 年 3 月までに追加予定のため、下の回路では同じ自動訂正を量子制御ドット（<code>•</code> と <code>◦</code>）で組んでいます。</p>
+  <p><strong>現在の機能と今後のアップデート予定:</strong> 現在の Qni WebGPU の古典条件付きゲートは単一変数（<code>X&lt;a</code>）のみ対応しています。2 変数の組み合わせ（<code>X&lt;s0&amp;!s1</code> 等）は今後追加予定のため、下の回路では 1 ラウンド分の自動訂正を量子制御ドット（<control-gate></control-gate> と白丸 <code>◦</code>）で組んでいます（連続して複数ラウンド訂正する場合は、各ラウンド後に補助ビットを測定して \(|0\rangle\) へ初期化します）。</p>
 </div>
 
 <div class="handson-box">
   <div class="handson-title">やるべきこと（5 量子ビット: データ 3 + 補助 2）</div>
   <ol>
-    <li>下の埋め込み回路をクリックし、左端の <bloch-display></bloch-display> ブロッホ球表示ブロック（<code>Rx(π/3)</code> 直後の元の状態）と、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック（復号後の状態）を比べます。途中の q1 に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
-    <li>補助ビット（下 2 本: s0, s1）に置いた <probability-display></probability-display> 確率表示ブロック が <strong>\(|11\rangle\)（100%）</strong> を指していることを確認します。</li>
-    <li>途中の q1 にある <code>X</code> ゲートをドラッグして、q0 や q2 へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック が \(|10\rangle \to |11\rangle \to |01\rangle\) と切り替わりながら、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック は一切ぶれずに保たれます。</li>
-    <li>パレットから <code>X</code> ゲートをもう 1 個ドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロック が崩れることも確かめてみましょう。</li>
+    <li>下の埋め込み回路の左端にある <bloch-display></bloch-display> ブロッホ球表示ブロック（<rx-gate></rx-gate>(\(\pi/3\)) 直後の元の状態）と、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロック（自動訂正後に確認のため復号した状態）を比べます。途中の <code>q1</code>（<code>d1</code>）に <x-gate></x-gate> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
+    <li>補助ビット（下 2 本: <code>q3=s0</code>, <code>q4=s1</code>）に置いた <probability-display></probability-display> 確率表示ブロックが <strong>\(|11\rangle\)（100%）</strong> を示していることを確認します。</li>
+    <li>途中の <code>q1</code> にある <x-gate></x-gate> ゲートをドラッグして <code>q0</code>（<code>d0</code>）、<code>q2</code>（<code>d2</code>）へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック（リトルエンディアン \(|s_1 s_0\rangle\)）が <strong>\(|11\rangle \to |01\rangle \to |10\rangle\)</strong> と切り替わりながら、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックはぶれずに保たれます。</li>
+    <li>パレットから <x-gate></x-gate> ゲートをもう 1 個別のデータワイヤへドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロックが反転することも確かめてみましょう。</li>
   </ol>
   <div class="pro-challenge">
-    <strong>プロ向けチャレンジ:</strong> 符号化直後と復号直前に全データビットへ <code>H</code> ゲートを挟み、Z エラー（位相反転）を直せる「位相反転符号」へ書き換えてみましょう。
+    <strong>プロ向けチャレンジ:</strong> 符号化直後と<strong>パリティ抽出の直前（エラー区間の前後）</strong>にデータビット 3 本すべてへ <h-gate></h-gate> ゲートを挟み、中央の <x-gate></x-gate> を <z-gate></z-gate> へ差し替えて、Z エラー（位相反転）を直せる「<a href="https://qniapp.github.io/qni-tutorial-webgpu/phase_flip_code/" target="_blank" rel="noopener">位相反転符号</a>」へ書き換えてみましょう。
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="5" palette="[&quot;X&quot;,&quot;H&quot;,&quot;•&quot;,&quot;◦&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;Rx(π/3)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[1,&quot;X&quot;,1,1,1],[&quot;•&quot;,1,1,&quot;X&quot;,1],[1,&quot;•&quot;,1,&quot;X&quot;,&quot;X&quot;],[1,1,&quot;•&quot;,1,&quot;X&quot;],[1,1,1,&quot;Probability2&quot;,1],[&quot;X&quot;,1,1,&quot;•&quot;,&quot;◦&quot;],[1,&quot;X&quot;,1,&quot;•&quot;,&quot;•&quot;],[1,1,&quot;X&quot;,&quot;◦&quot;,&quot;•&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;Bloch&quot;,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="5" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;•&quot;,&quot;◦&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,1,1],[&quot;}&quot;],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;{エラー&quot;],[1,&quot;X&quot;,1,1,1],[&quot;}&quot;],[&quot;{パリティ&quot;],[&quot;•&quot;,1,1,&quot;X&quot;,1],[1,&quot;•&quot;,1,&quot;X&quot;,&quot;X&quot;],[1,1,&quot;•&quot;,1,&quot;X&quot;],[&quot;}&quot;],[1,1,1,&quot;Probability2&quot;,1],[&quot;{訂正&quot;],[&quot;X&quot;,1,1,&quot;•&quot;,&quot;◦&quot;],[1,&quot;X&quot;,1,&quot;•&quot;,&quot;•&quot;],[1,1,&quot;X&quot;,&quot;◦&quot;,&quot;•&quot;],[&quot;}&quot;],[&quot;{復号&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>ハンズオン 4-2: 測定変数と古典条件付きゲート（<code>Measure&gt;a</code>, <code>X&lt;b</code>）を動かす</h2>
+<p style="font-size:13px; color:#6f6e69; margin-top:-8px;">※ 5 量子ビット回路は横に広いため、右側の「訂正」「復号」と末尾のブロッホ球表示ブロックを見るときは回路内を左右にスクロールするか、左下の「Qni で開く」で全画面表示してください。</p>
+
+<h2>ハンズオン 4-3: 測定変数と古典条件付きゲート</h2>
 
 <p>
-  Qni WebGPU は、測定結果を古典変数へ保存し（<code>Measure&gt;a</code>）、その結果に応じて後続のゲートを実行する（<code>X&lt;b</code>, <code>Z&lt;a</code>）古典フィードバックにも対応しています。下のテレポーテーション回路で、単一フラグの条件付き訂正がどう動くか確認しましょう。
+  Qni WebGPU は測定結果を古典変数へ保存し（<code>Measure&gt;a</code>）、その結果に応じて後続のゲートを実行する（<code>X&lt;b</code>, <code>Z&lt;a</code>）古典フィードバックにも対応しています。
+  下の<a href="https://qniapp.github.io/qni-tutorial-webgpu/teleportation_circuit/" target="_blank" rel="noopener">量子テレポーテーション</a>回路で、単一フラグの条件付き訂正がどう動くか確認しましょう（測定結果が変わっても、右端の <code>q2</code> のブロッホ球は常に元の角度へ一致します）。
 </p>
 
-<qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[1,&quot;H&quot;,1],[1,&quot;•&quot;,&quot;X&quot;],[&quot;•&quot;,&quot;X&quot;,1],[&quot;H&quot;,1,1],[&quot;Measure&gt;a&quot;,&quot;Measure&gt;b&quot;,1],[1,1,&quot;X&lt;b&quot;],[1,1,&quot;Z&lt;a&quot;],[1,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
-<p><a class="qni-open-btn sub" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">最新の Qni WebGPU で古典条件付き版 (Measure&gt;a, X&lt;b, Z&lt;a) を開く ↗</a></p>
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備・ベル対&quot;],[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,&quot;H&quot;,1],[1,&quot;•&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;{ベル測定&quot;],[&quot;•&quot;,&quot;X&quot;,1],[&quot;H&quot;,1,1],[&quot;Measure>a&quot;,&quot;Measure>b&quot;,1],[&quot;}&quot;],[&quot;{訂正&quot;],[1,1,&quot;X<b&quot;],[1,1,&quot;Z<a&quot;],[&quot;}&quot;],[1,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+<p><a class="qni-open-btn sub" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7B%E6%BA%96%E5%82%99%22%5D%2C%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E5%AF%BE%22%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9A%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22%7B%E8%A8%82%E6%AD%A3%22%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B%22%7D%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">フル画面の Qni WebGPU でこの回路を開く ↗</a></p>
 
 <h2>クイズ</h2>
 
@@ -142,7 +187,7 @@
     answer="シンドロームが (0, 1) になり、回路が「d2 が反転した」と誤認して d2 を反転するため誤訂正（論理エラー）が起きる。"
   ></orbit-prompt>
   <orbit-prompt
-    cloze="ビット反転符号の前後を 3 本すべての {H ゲート} で挟むと、HZH = X により位相反転（Z）エラーもまったく同じ仕組みで訂正できる"
+    cloze="ビット反転符号でエラーが起きうる区間の前後（符号化の後・パリティ抽出の前）を 3 本すべての {H ゲート} で挟むと、HZH = X により位相反転（Z）エラーもまったく同じ仕組みで訂正できる"
   ></orbit-prompt>
 </orbit-reviewarea>
 
@@ -160,7 +205,7 @@ function checkW3() {
   const fb = document.getElementById('w3-fb');
   if (raw === '11') {
     fb.style.color = '#24837b';
-    fb.textContent = '正解です。d1 は s0 と s1 の両方に含まれるため、(s0, s1) = (1, 1) が光ります。';
+    fb.textContent = '正解です。d1 は s0 と s1 の両方に含まれるため、(s0, s1) = (1, 1) になります。';
   } else {
     fb.style.color = '#af3029';
     fb.textContent = 'ヒント: d1 は d0⊕d1 にも d1⊕d2 にも含まれているので、両方のパリティが反転します。';

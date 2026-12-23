@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -137,7 +137,7 @@
 <ol>
   <li><strong>1 回目の CNOT:</strong> 制御ビット <code>q0</code> を使って、2 ビットの排他的論理和（XOR：同じ色なら <code>0</code>、違う色なら <code>1</code>）で下のビット <code>q1</code> を上書きします（\(q_1 \leftarrow q_0 \oplus q_1\)）。</li>
   <li><strong><rz-gate></rz-gate>(\(\gamma\)):</strong> <code>q1</code> が <code>0</code>（同じ色）なら \(-\gamma/2\)、<code>1</code>（違う色）なら \(+\gamma/2\) の位相を付けます。</li>
-  <li><strong>2 回目の CNOT:</strong> <code>q1</code> を元の値へ戻します（<strong>アンコンピュート</strong>）。これでビット列は変えずに位相だけを残せます。</li>
+  <li><strong>2 回目の CNOT:</strong> <code>q1</code> を元の値へ戻します（<strong><a href="https://qniapp.github.io/qni-tutorial-webgpu/uncompute/" target="_blank" rel="noopener">アンコンピュート</a></strong>）。これでビット列は変えずに位相だけを残せます。</li>
 </ol>
 
 <table>

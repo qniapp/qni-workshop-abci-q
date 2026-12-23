@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -465,7 +465,7 @@
 <h3>良い角度の条件</h3>
 
 <p>
-  グローバー探索のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます。
+  <a href="https://qniapp.github.io/qni-tutorial-webgpu/grover_iteration/" target="_blank" rel="noopener">グローバー探索</a>のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます（<a href="https://qniapp.github.io/qni-tutorial-webgpu/quantum_interference/" target="_blank" rel="noopener">量子干渉</a>）。
   そのため、<strong>最適解の針が隣の中間解より時計回りにちょうど \(90^\circ\) 先（右向き）へ回る角度 \(\gamma\)</strong> を選ぶと強め合いと打ち消し合いが最も強く働きます。
   反対に、\(\gamma = \pi/2\) のように最適解と最悪解の針が同じ真下（\(180^\circ\)）へ折り返して重なってしまう角度では、両者が同じだけ増減するため、期待カット数はどの \(\beta\) でもランダムと同じ 2.00 / 4.00 本から動きません（\(\beta = \pi/2\) のときは全 16 状態が 6.25% のままです）。
 </p>

@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html" class="current">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html" class="current">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -46,92 +46,191 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:45 - 1:55 / 10分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:45 - 2:00 / 15分）</span>
     </header>
     <main>
       <div class="page-title-block">
         <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
         <h1>第 4 章 4.1: ビット反転誤り訂正の基礎</h1>
-        <p class="lede">クローン禁止定理を破らずに 1 量子ビットを 3 本へ符号化し、次の節の「非破壊シンドローム測定」へつなぎます。</p>
+        <p class="lede">クローン禁止定理を破らずに 1 量子ビットを 3 本へ符号化し、次の節の非破壊シンドローム測定へつなぎます。</p>
       </div>
       <div class="content-with-margin">
 
 <p>
   ここから後半の第 2 部（FTQC: 誤り耐性量子計算）に入ります。
-  まずは次の節の「非破壊シンドローム測定」を理解する土台として、<strong>3 量子ビットのビット反転符号</strong>の仕組みをステップバイステップで確かめます。
+  まずは次の節の非破壊シンドローム測定を理解する基礎として、<strong>3 量子ビットの<a href="https://qniapp.github.io/qni-tutorial-webgpu/bit_flip_code/" target="_blank" rel="noopener">ビット反転符号</a></strong>の仕組みを順を追って確かめます。
 </p>
 
-<h2>なぜ古典のように単純コピーできないのか</h2>
+<h2>クローン禁止定理と量子もつれによる符号化</h2>
 
 <p>
-  古典コンピュータでビット反転ノイズ（<code>0 ↔ 1</code>）を防ぐ一番簡単な方法は、同じビットを 3 つにコピーして多数決を取ることです（<code>0 → 000</code>, <code>1 → 111</code>）。
-  しかし量子コンピュータには<strong>クローン禁止定理</strong>があるため、未知の重ね合わせ状態 \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\) をそのまま 3 つ複製して \(|\psi\rangle|\psi\rangle|\psi\rangle\) にすることは物理法則として不可能です。
-  <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。ここで「コピー（\(|\psi\rangle|\psi\rangle|\psi\rangle\)）ではなく、もつれ（\(\alpha|000\rangle + \beta|111\rangle\)）で符号化する」という違いをはっきり言語化すると、初心者のモヤモヤが一気に解消します。</span>
+  古典コンピュータでビット反転ノイズ（<code>0 ↔ 1</code>）を防ぐ最も単純な方法は、同じビットを 3 つにコピーして多数決を取ることです（<code>0 → 000</code>, <code>1 → 111</code>）。
+  しかし量子計算には<strong><a href="https://qniapp.github.io/qni-tutorial-webgpu/no_cloning_theorem/" target="_blank" rel="noopener">クローン禁止定理</a></strong>があるため、未知の重ね合わせ状態 \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\) をそのまま 3 つ複製して \(|\psi\rangle|\psi\rangle|\psi\rangle\) にすることは物理法則としてできません。
+  <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。「独立したコピー（\(|\psi\rangle|\psi\rangle|\psi\rangle\)）ではなく、もつれ（\(\alpha|000\rangle + \beta|111\rangle\)）で符号化する」という違いを図 4-1 で対比させると、初心者の疑問がすっきり解消します。</span>
 </p>
 
-<h2>コピーではなく「もつれ」で符号化する</h2>
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 212" width="600" role="img" aria-label="古典コピー（クローン禁止定理で不可）と量子もつれ符号化（CNOT 2 回で可能）の対比">
+    <defs>
+      <pattern id="dot-c41" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
+      </pattern>
+      <marker id="arr-c41-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#af3029"/>
+      </marker>
+      <marker id="arr-c41-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#205ea6"/>
+      </marker>
+    </defs>
+    <rect width="600" height="212" fill="url(#dot-c41)"/>
+    <line x1="300" y1="16" x2="300" y2="196" stroke="#dad8ce" stroke-width="1.3" stroke-dasharray="4,4"/>
+
+    <!-- Left: Cloning (Forbidden) -->
+    <text x="150" y="30" text-anchor="middle" font-size="13.5" font-weight="700" fill="#af3029">独立したコピー（不可）</text>
+    <circle cx="52" cy="100" r="22" fill="#fffcf0" stroke="#af3029" stroke-width="1.8"/>
+    <text x="52" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#100f0f">|ψ⟩</text>
+    <line x1="80" y1="100" x2="146" y2="100" stroke="#af3029" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-c41-r)"/>
+    <text x="113" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#af3029">✕ 禁止</text>
+    <circle cx="176" cy="64" r="16" fill="#fffcf0" stroke="#c8c6bc" stroke-width="1.5"/>
+    <text x="176" y="69" text-anchor="middle" font-size="11.5" fill="#6f6e69">|ψ⟩</text>
+    <circle cx="176" cy="100" r="16" fill="#fffcf0" stroke="#c8c6bc" stroke-width="1.5"/>
+    <text x="176" y="105" text-anchor="middle" font-size="11.5" fill="#6f6e69">|ψ⟩</text>
+    <circle cx="176" cy="136" r="16" fill="#fffcf0" stroke="#c8c6bc" stroke-width="1.5"/>
+    <text x="176" y="141" text-anchor="middle" font-size="11.5" fill="#6f6e69">|ψ⟩</text>
+    <text x="236" y="104" text-anchor="middle" font-size="12" font-family="monospace" fill="#6f6e69">|ψ⟩|ψ⟩|ψ⟩</text>
+    <text x="150" y="176" text-anchor="middle" font-size="11.5" fill="#af3029">クローン禁止定理に違反</text>
+    <text x="150" y="192" text-anchor="middle" font-size="11" fill="#6f6e69">未知の状態を複製する操作は存在しない</text>
+
+    <!-- Right: Entanglement encoding (Allowed) -->
+    <text x="450" y="30" text-anchor="middle" font-size="13.5" font-weight="700" fill="#205ea6">もつれによる符号化（可能）</text>
+    <circle cx="348" cy="64" r="16" fill="#fffcf0" stroke="#205ea6" stroke-width="1.8"/>
+    <text x="348" y="69" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">|ψ⟩</text>
+    <circle cx="348" cy="100" r="14" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.4"/>
+    <text x="348" y="104" text-anchor="middle" font-size="11" fill="#4f4e4a">|0⟩</text>
+    <circle cx="348" cy="136" r="14" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.4"/>
+    <text x="348" y="140" text-anchor="middle" font-size="11" fill="#4f4e4a">|0⟩</text>
+    <line x1="372" y1="100" x2="432" y2="100" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-c41-b)"/>
+    <text x="402" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#205ea6">CNOT × 2</text>
+    <!-- Entangled state -->
+    <line x1="464" y1="64" x2="464" y2="136" stroke="#24837b" stroke-width="2.6"/>
+    <circle cx="464" cy="64" r="14" fill="#e6f4f1" stroke="#24837b" stroke-width="1.7"/>
+    <text x="464" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#24837b">q0</text>
+    <circle cx="464" cy="100" r="14" fill="#e6f4f1" stroke="#24837b" stroke-width="1.7"/>
+    <text x="464" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#24837b">q1</text>
+    <circle cx="464" cy="136" r="14" fill="#e6f4f1" stroke="#24837b" stroke-width="1.7"/>
+    <text x="464" y="140" text-anchor="middle" font-size="10.5" font-weight="700" fill="#24837b">q2</text>
+    <text x="536" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#205ea6">α|000⟩ + β|111⟩</text>
+    <text x="450" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">基底 |0⟩, |1⟩ に沿って 3 本をもつれさせる</text>
+    <text x="450" y="192" text-anchor="middle" font-size="11" fill="#6f6e69">振幅 α, β を壊さず冗長化できる</text>
+  </svg>
+  <figcaption>図 4-1: 未知の状態を 3 つに複製することはクローン禁止定理で禁じられているが、CNOT 2 回で基底に沿って<a href="https://qniapp.github.io/qni-tutorial-webgpu/entanglement/" target="_blank" rel="noopener">もつれ</a>させれば冗長化できる。</figcaption>
+</figure>
 
 <p>
-  そこで 3 量子ビット符号では、未知の状態 \(\alpha|0\rangle + \beta|1\rangle\) を q0 に置き、\(|0\rangle\) に初期化した q1・q2 へ CNOT ゲートを 2 回かけます。
+  3 量子ビット符号では未知の状態 \(\alpha|0\rangle + \beta|1\rangle\) を <code>q0</code> に置き、\(|0\rangle\) に初期化した <code>q1</code>・<code>q2</code> へ CNOT（<control-gate></control-gate> と <x-gate></x-gate>）を 2 回かけます。
   すると複製ではなく、基底 \(|0\rangle\) と \(|1\rangle\) に沿ってもつれた 3 量子ビット状態が生まれます。
 </p>
 
 <div class="formula">
-  $$(\alpha|0\rangle + \beta|1\rangle)|00\rangle \xrightarrow{\mathrm{CNOT}(q_0\to q_1),\;\mathrm{CNOT}(q_0\to q_2)} \alpha|000\rangle + \beta|111\rangle$$
+  $$|00\rangle(\alpha|0\rangle + \beta|1\rangle) \xrightarrow{\mathrm{CNOT}(q_0\to q_1),\;\mathrm{CNOT}(q_0\to q_2)} \alpha|000\rangle + \beta|111\rangle$$
 </div>
 
 <p>
   この符号化はクローン禁止定理に違反しません。
-  しかも 3 本のうち<strong>どれか 1 本だけ</strong>にビット反転エラー（<code>X</code>）が起きても、あとから同じ 2 つの CNOT で復号すると、エラーが起きた場所の情報だけが q1・q2 に集まります。
+  しかも 3 本のうち<strong>どれか 1 本だけ</strong>にビット反転エラー（<x-gate></x-gate>）が起きても、あとから同じ 2 つの CNOT で復号すると、エラーが起きた場所の情報だけが <code>q1</code>・<code>q2</code> に集まります。
+  <label for="sn-c4a-endian" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4a-endian" class="margin-note__toggle margin-note__input" /><span class="margin-note">Qni WebGPU の表示に合わせ、ケット表記は右端を q0 とするリトルエンディアン（|q2 q1 q0⟩）で書いています。</span>
 </p>
 
 <table>
   <thead>
-    <tr><th>エラー箇所</th><th>エラー直後の状態</th><th>復号 CNOT 後の状態</th><th>トフォリ（q1,q2 → q0）後</th></tr>
+    <tr><th>エラー箇所</th><th>エラー直後 \(|q_2 q_1 q_0\rangle\)</th><th>復号 CNOT 後 \(|q_2 q_1\rangle \otimes |q_0\rangle\)</th><th>トフォリ（<code>q1, q2 → q0</code>）後</th></tr>
   </thead>
   <tbody>
-    <tr><td>エラーなし</td><td>\(\alpha|000\rangle + \beta|111\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|00\rangle\)</td><td>q0 はそのまま \(\alpha|0\rangle + \beta|1\rangle\)</td></tr>
-    <tr><td>q0 が反転</td><td>\(\alpha|100\rangle + \beta|011\rangle\)</td><td>\((\alpha|1\rangle + \beta|0\rangle)|11\rangle\)</td><td>q1=1, q2=1 なので q0 を反転 → 復元</td></tr>
-    <tr><td>q1 が反転</td><td>\(\alpha|010\rangle + \beta|101\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|10\rangle\)</td><td>q0 はすでに元の状態のまま</td></tr>
-    <tr><td>q2 が反転</td><td>\(\alpha|001\rangle + \beta|110\rangle\)</td><td>\((\alpha|0\rangle + \beta|1\rangle)|01\rangle\)</td><td>q0 はすでに元の状態のまま</td></tr>
+    <tr><td>エラーなし</td><td>\(\alpha|000\rangle + \beta|111\rangle\)</td><td>\(|00\rangle(\alpha|0\rangle + \beta|1\rangle)\)</td><td><code>q0</code> は元の \(\alpha|0\rangle + \beta|1\rangle\) のまま</td></tr>
+    <tr><td><code>q0</code> が反転</td><td>\(\alpha|001\rangle + \beta|110\rangle\)</td><td>\(|11\rangle(\alpha|1\rangle + \beta|0\rangle)\)</td><td><code>q1=1, q2=1</code> なので <code>q0</code> を反転して復元</td></tr>
+    <tr><td><code>q1</code> が反転</td><td>\(\alpha|010\rangle + \beta|101\rangle\)</td><td>\(|01\rangle(\alpha|0\rangle + \beta|1\rangle)\)</td><td><code>q0</code> はすでに元の状態のまま</td></tr>
+    <tr><td><code>q2</code> が反転</td><td>\(\alpha|100\rangle + \beta|011\rangle\)</td><td>\(|10\rangle(\alpha|0\rangle + \beta|1\rangle)\)</td><td><code>q0</code> はすでに元の状態のまま</td></tr>
   </tbody>
 </table>
 
 <p>
-  注目してほしいのは、<strong>どのケースでも q0 の重ね合わせ（<code>α</code> と <code>β</code>）を一度も直接測定せずに修復できている</strong>点です。
-  1 ビットあたりの誤り率が <code>p = 10%</code> のとき、3 量子ビット符号が失敗するのは 2 ビット以上同時に反転した場合（<code>3p² - 2p³ = 2.8%</code>）だけになり、誤り率を約 3.6 分の 1 まで下げられます。
-  <label for="sn-c4a-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4a-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">3p² - 2p³ &lt; p が成り立つのは p &lt; 0.5（50% 未満）のときです。物理誤り率 p が十分に小さいほど、符号化による改善幅は急激に大きくなります（例: p = 1% → 0.03%）。</span>
+  <strong>どのケースでも <code>q0</code> の重ね合わせ（\(\alpha\) と \(\beta\)）を一度も直接測定せずに修復できます</strong>。
+  各ビットに独立・同一確率 \(p = 10\%\) でビット反転が起き、符号化・訂正ゲートが理想的な場合、3 量子ビット符号が失敗するのは 2 ビット以上同時に反転したとき（\(3p^2 - 2p^3 = 2.8\%\)）だけになり、論理誤り率を約 3.6 分の 1 まで下げられます。
+  <label for="sn-c4a-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c4a-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">\(3p^2 - 2p^3 < p\) が成り立つのは \(0 < p < 0.5\)（0% より大きく 50% 未満）のときです。物理誤り率 \(p\) が十分に小さいほど符号化による改善幅は大きくなります（例: \(p = 1\% \to 0.03\%\)）。</span>
 </p>
 
-<h2>ハンズオン 4.1: 3 量子ビット符号で X エラーを直す</h2>
+<h2>ハンズオン 4-1: 3 量子ビット符号で X エラーを直す</h2>
 
 <p>
-  下の回路では、左端で q0 にテスト状態 <code>Rx(π/3)</code> を作り、CNOT 2 回で符号化したあと、中央で q0 にビット反転エラー（<code>X</code>）を入れています。
-  右側の復号 CNOT 2 回とトフォリゲートで、q0 のブロッホ球が元の角度へ戻ることを確かめましょう。
+  下の回路では左端の<strong>準備</strong>ブロックで <code>q0</code> にテスト状態 <rx-gate></rx-gate>(\(\pi/3\)) を作り、<strong>符号化</strong>ブロックの同時 CNOT（<code>CNOT(q0→q1)</code> と <code>CNOT(q0→q2)</code> と等価）で 3 本をもつれさせたあと、中央で <code>q0</code> にビット反転エラー（<x-gate></x-gate>）を入れています。
+  右側の<strong>復号・訂正</strong>ブロックを通過したあと、<code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックが元の角度へ戻ることを確かめましょう。
 </p>
 
 <div class="handson-box">
   <div class="handson-title">やるべきこと（3 量子ビット符号・復号型）</div>
   <ol>
-    <li>下の回路をクリックし、左端の <bloch-display></bloch-display> ブロッホ球表示ブロック（エラー前の <code>Rx(π/3)</code>）と、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック を比べます。途中に <code>X</code> エラーが入っているのに、<strong>元の角度へ完全に一致している</strong>ことを確認します。</li>
-    <li>中央の <code>X</code> ゲートをドラッグして q1 や q2 へ移しても、右端の q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック が一切変わらないことを確かめます。</li>
-    <li>パレットから <code>X</code> をもう 1 個追加して「2 ビット同時エラー」を作ると、多数決が裏目に出て q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック が反転してしまうことも確認しましょう。</li>
+    <li>下の回路の左端にある <bloch-display></bloch-display> ブロッホ球表示ブロック（エラー前の <rx-gate></rx-gate>(\(\pi/3\))）と、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックを比べます。途中に <x-gate></x-gate> エラーが入っているのに、<strong>元の角度へ完全に一致している</strong>ことを確認します。</li>
+    <li>中央の <x-gate></x-gate> ゲートをドラッグして <code>q1</code> や <code>q2</code> へ移しても、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックが一切変わらないことを確かめます。</li>
+    <li>パレットから <x-gate></x-gate> をもう 1 個別のワイヤ（<code>q1</code> や <code>q2</code>）へ追加して「2 ビット同時エラー」を作ると、多数決が裏目に出て <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックが反転してしまうことも確認しましょう。</li>
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="3" palette="[&quot;X&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,&quot;•&quot;,&quot;•&quot;],[&quot;Bloch&quot;,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="3" palette="[&quot;X&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[&quot;}&quot;],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;{エラー&quot;],[&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;{復号・訂正&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,&quot;•&quot;,&quot;•&quot;],[&quot;}&quot;],[&quot;Bloch&quot;,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>なぜ「復号する方式」だけでは FTQC に不十分なのか</h2>
+<h2>復号する方式の限界と FTQC に必要な仕組み</h2>
 
 <p>
-  上の 3 量子ビット回路はシンプルで分かりやすい反面、長時間の量子計算（FTQC）を続けるには致命的な弱点があります。
+  上の 3 量子ビット回路は仕組みが分かりやすい反面、長時間の量子計算（FTQC）を続けるには大きな弱点があります。
   訂正のたびに<strong>一度復号して「裸の 1 量子ビット」へ戻してしまう</strong>ため、復号している瞬間に起きたノイズに対して無防備になるからです。
-  <label for="sn-c4a-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>この「復号して裸に戻すと無防備になる」という 1 点が、次の節（4.2 非破壊シンドローム測定）へ進む最大の動機です。スライドでは 1 枚丸ごと使って対比させると構成が締まります。</span>
+  <label for="sn-c4a-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「復号して裸に戻すと無防備になる」という 1 点が、次の節（4.2 非破壊シンドローム測定）へ進む動機になります。図 4-2 を使って復号型と非破壊型を対比させると流れが締まります。</span>
 </p>
 
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 184" width="600" role="img" aria-label="復号型訂正（裸の 1 量子ビットに戻る弱点）と非破壊シンドローム測定（符号化したまま修復）の比較">
+    <defs>
+      <pattern id="dot-c42" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
+      </pattern>
+      <marker id="arr-42-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#af3029"/>
+      </marker>
+      <marker id="arr-42-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#205ea6"/>
+      </marker>
+    </defs>
+    <rect width="600" height="184" fill="url(#dot-c42)"/>
+
+    <!-- Row 1: Decode-and-correct (weakness) -->
+    <text x="16" y="34" font-size="12.5" font-weight="700" fill="#af3029">復号する方式（4.1 節）</text>
+    <rect x="16" y="46" width="128" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.4"/>
+    <text x="80" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#24837b">3 本で保護中</text>
+    <line x1="148" y1="62" x2="188" y2="62" stroke="#af3029" stroke-width="1.8" marker-end="url(#arr-42-r)"/>
+    <rect x="194" y="46" width="184" height="32" rx="6" fill="#fff1f2" stroke="#af3029" stroke-width="1.8"/>
+    <text x="286" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#af3029">復号して裸の 1 本へ（無防備）</text>
+    <line x1="382" y1="62" x2="422" y2="62" stroke="#af3029" stroke-width="1.8" marker-end="url(#arr-42-r)"/>
+    <rect x="428" y="46" width="156" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.4"/>
+    <text x="506" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#24837b">もう一度符号化し直す</text>
+
+    <!-- Divider -->
+    <line x1="16" y1="96" x2="584" y2="96" stroke="#dad8ce" stroke-width="1.2" stroke-dasharray="4,4"/>
+
+    <!-- Row 2: Non-destructive syndrome (4.2) -->
+    <text x="16" y="122" font-size="12.5" font-weight="700" fill="#205ea6">非破壊シンドローム測定（4.2 節）</text>
+    <rect x="16" y="134" width="146" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.6"/>
+    <text x="89" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#24837b">3 本で保護したまま</text>
+    <line x1="166" y1="150" x2="202" y2="150" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-42-b)"/>
+    <rect x="208" y="134" width="212" height="32" rx="6" fill="#eff6ff" stroke="#205ea6" stroke-width="1.8"/>
+    <text x="314" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">補助 2 本でエラー位置だけ検出</text>
+    <line x1="424" y1="150" x2="460" y2="150" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-42-b)"/>
+    <rect x="466" y="134" width="118" height="32" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.6"/>
+    <text x="525" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#24837b">保護のまま修復</text>
+  </svg>
+  <figcaption>図 4-2: 復号型で繰り返し訂正しようとすると、毎回裸の 1 量子ビットへ戻る無防備な区間（および再符号化前の補助ビット初期化）が生じる。FTQC では符号化を解かずに補助ビットでエラー位置だけを検出する。</figcaption>
+</figure>
+
 <p>
-  そこで実際の誤り耐性量子計算では、<strong>データを \(\alpha|000\rangle + \beta|111\rangle\) に符号化したまま一度も解かずに、別の補助ビットへ「エラーの場所だけ」を写し取って修復する</strong>方法を使います。
-  次の節（<a href="ch4-qec.html">4.2 非破壊シンドローム測定と自動訂正</a>）で、その 5 量子ビット回路を実際に動かします。
+  そこで実際の誤り耐性量子計算では、<strong>データを \(\alpha|000\rangle + \beta|111\rangle\) に符号化したまま一度も解かずに、別の補助ビットへエラーの場所だけを写し取って修復する</strong>方法を使います。
+  次の節（<a href="ch4-qec.html">4.2 非破壊シンドローム測定と訂正</a>）で、その 5 量子ビット回路を実際に動かします。
 </p>
 
 <h2>クイズ</h2>
@@ -146,7 +245,7 @@
     answer="独立した 3 つのコピー |ψ⟩|ψ⟩|ψ⟩ を作るのではなく、基底 |0⟩, |1⟩ に沿ってもつれさせているだけだから"
   ></orbit-prompt>
   <orbit-prompt
-    question="1 ビットあたりの誤り率が 10%（p = 0.1）のとき、3 量子ビット符号の論理誤り率 3p² - 2p³ はおよそ何%になりますか？"
+    question="各ビットに独立・同一確率 10%（p = 0.1）で X エラーが起きる理想回路のとき、3 量子ビット符号の論理誤り率 3p² - 2p³ はおよそ何%になりますか？"
     answer="2.8%（元の約 3.6 分の 1 に下がる）"
   ></orbit-prompt>
   <orbit-prompt

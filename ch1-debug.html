@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -151,7 +151,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 <h2>実験 1-1: 位相キックバックを 3 ステップで追う</h2>
 
 <p>
-  量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。
+  量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong><a href="https://qniapp.github.io/qni-tutorial-webgpu/phase_kickback/" target="_blank" rel="noopener">位相キックバック（Phase Kickback）</a></strong> です。
   CNOT（<control-gate></control-gate> と <x-gate></x-gate>）は普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが \(|-\rangle = \frac{|0\rangle - |1\rangle}{\sqrt{2}}\) の状態にあると、<strong>標的ビットを変えず、制御ビットの相対位相を反転させます</strong>。
 </p>
 
@@ -217,7 +217,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
   <ol>
     <li>下の回路で、<z-gate></z-gate> の前後にある 2 つの <amps-display></amps-display> 振幅表示ブロックを比べます。\(|11\rangle\) の円の大きさ（確率 50%）は同じですが、<strong>針の向き（位相）が真上から真下へ 180° 反転している</strong>ことを見てください。</li>
     <li>末尾の <probability-display></probability-display> 確率表示ブロックは \(|00\rangle\) と \(|11\rangle\) が 50% ずつです。<z-gate></z-gate> を外したり戻したりしても確率表示ブロックは一切変わりませんが、振幅表示ブロックなら違いが一目で分かります。</li>
-    <li>余裕があれば、パレットから <control-gate></control-gate> と <x-gate></x-gate>（CNOT）→ <h-gate></h-gate>（q0）の順に確率表示ブロックの前へ追加（または確率表示ブロックを後ろへ移動）してベル測定を組むと、<z-gate></z-gate> の有無で結果が \(|00\rangle\) 100% と \(|01\rangle\) 100% に真っ二つに分かれることも確かめられます。</li>
+    <li>余裕があれば、パレットから <control-gate></control-gate> と <x-gate></x-gate>（CNOT）→ <h-gate></h-gate>（q0）の順に確率表示ブロックの前へ追加（または確率表示ブロックを後ろへ移動）して<a href="https://qniapp.github.io/qni-tutorial-webgpu/discriminating_bell_states/" target="_blank" rel="noopener">ベル測定</a>を組むと、<z-gate></z-gate> の有無で結果が \(|00\rangle\) 100% と \(|01\rangle\) 100% に真っ二つに分かれることも確かめられます。</li>
   </ol>
 </div>
 

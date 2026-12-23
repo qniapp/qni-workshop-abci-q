@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -46,101 +46,137 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:15 - 3:00 / 45分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:25 - 3:00 / 35分）</span>
     </header>
     <main>
       <div class="page-title-block">
         <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
         <h1>第 5 章: 大規模もつれとノイズ伝播</h1>
-        <p class="lede">対数深さの並列 CNOT で作った 8〜32 量子ビット GHZ 状態で、1 ビットの位相エラーが離れた q0 へ集約する現象を観察します。</p>
+        <p class="lede">8〜32 量子ビットの GHZ 状態を作り、1 ビットの位相エラーが逆回路の適用後に離れた q0 へ集約する現象を観察します。</p>
       </div>
       <div class="content-with-margin">
-        
-<p>
-  <a href="ch4-qec.html">第 4 章</a>で学んだ誤り訂正を実用規模（表面符号など）へ広げると、1 論理量子ビットだけで 17〜49 量子ビット以上が必要になります。
-  この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてがもつれた GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
-</p>
-
-<h2>なぜ大規模 FTQC の検証に ABCI-Q が要るのか</h2>
 
 <p>
-  実際の誤り耐性量子計算（表面符号など）では、1 つの論理量子ビットを守るだけでも、符号距離 3 で <strong>17 量子ビット（データ 9 + 補助 8）</strong>、符号距離 5 で 49 量子ビットが必要です。
-  ローカル WebGPU の上限（16 量子ビット）をすぐ超えるため、ABCI-Q のような大規模 GPU シミュレータが不可欠になります。
+  <a href="ch4-qec.html">第 4 章</a>で学んだ誤り訂正を実用規模（回転表面符号など）へ広げると、1 論理量子ビットを守るだけでも 17〜49 量子ビット以上が必要になります。
+  この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてが<a href="https://qniapp.github.io/qni-tutorial-webgpu/entanglement/" target="_blank" rel="noopener">もつれ</a>た GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
 </p>
 
-<h2>対数深さ（5 段の並列 CNOT）で 32 量子ビットをもつれさせる</h2>
+<h2>大規模 FTQC 検証と ABCI-Q の役割</h2>
 
 <p>
-  32 量子ビットの GHZ 状態を作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。しかしツリー状に並列化すれば、<code>1 → 2 → 4 → 8 → 16 → 32</code> と <strong>わずか 5 段</strong> で 32 本すべてをもつれさせられます。
-  <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、画面の横幅がすっきり収まるだけでなく、実機ではデコヒーレンス（時間経過によるノイズ）の影響も大幅に減らせます。</span>
+  実際の誤り耐性量子計算でよく使われる回転表面符号では、1 つの論理量子ビットを守るだけでも符号距離 3 で <strong>17 量子ビット（データ 9 + 補助 8）</strong>、符号距離 5 で <strong>49 量子ビット（データ 25 + 補助 24）</strong> が必要です。
+  Local モードの上限（16 量子ビット）をすぐ超えるため、ABCI-Q のような大規模 GPU シミュレータが重要になります。
 </p>
 
-<div class="static-diagram">
-  <svg viewBox="0 0 560 140" width="560" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace, monospace">
-    <g stroke="#a8a29e" stroke-width="1.2">
-      <line x1="20" y1="26" x2="540" y2="26"/><line x1="20" y1="58" x2="540" y2="58"/>
-      <line x1="20" y1="90" x2="540" y2="90"/><line x1="20" y1="122" x2="540" y2="122"/>
+<h2>対数深さによる GHZ 生成と位相エラーの集約</h2>
+
+<p>
+  32 量子ビットの GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) を実機で作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。
+  しかしツリー状に並列化すれば、<code>1 → 2 → 4 → 8 → 16 → 32</code> と <strong>CNOT 5 段（\(\log_2 32\)、先頭の <h-gate></h-gate> を含めると 6 段）</strong> で 32 本すべてをもつれさせられます。
+  <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、実機では<a href="https://qniapp.github.io/qni-tutorial-webgpu/decoherence/" target="_blank" rel="noopener">デコヒーレンス</a>（時間経過によるノイズ）の影響を大幅に減らせます。なお Qni WebGPU の回路では 1 列の同時 CNOT（q0 を制御・残りを標的）で同じ GHZ 状態を簡潔に表現できます。</span>
+</p>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 198" width="600" role="img" aria-label="GHZ 状態の生成・局所位相エラー・もつれ解除による q0 への位相集約の流れ">
+    <defs>
+      <pattern id="dot-c5" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
+      </pattern>
+      <marker id="arr-c5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#6f6e69"/>
+      </marker>
+    </defs>
+    <rect width="600" height="198" fill="url(#dot-c5)"/>
+
+    <!-- Top strip: log2(N) tree scaling -->
+    <text x="300" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#4f4e4a">実機ではツリー状の並列 CNOT で 1 → 2 → 4 → 8 → 16 → 32（5 段）でもつれさせる</text>
+    <line x1="16" y1="36" x2="584" y2="36" stroke="#dad8ce" stroke-width="1.2"/>
+
+    <!-- 4-wire schematic -->
+    <g stroke="#b7b5ac" stroke-width="1.3">
+      <line x1="36" y1="68" x2="572" y2="68"/>
+      <line x1="36" y1="100" x2="572" y2="100"/>
+      <line x1="36" y1="132" x2="572" y2="132"/>
+      <line x1="36" y1="164" x2="572" y2="164"/>
     </g>
-    <rect x="30" y="14" width="24" rx="4" fill="#eff6ff" stroke="#205ea6"/><text x="42" y="30" font-size="11" font-weight="700" fill="#205ea6" text-anchor="middle">H</text>
-    <rect x="68" y="14" width="84" rx="6" fill="#eff6ff" stroke="#b8cde8"/>
-    <text x="110" y="68" font-size="10.5" font-weight="700" fill="#205ea6" text-anchor="middle">並列 CNOT</text>
-    <text x="110" y="84" font-size="9.5" fill="#205ea6" text-anchor="middle">5段で32bit</text>
-    <rect x="170" y="78" width="60" rx="4" fill="#fff1f2" stroke="#af3029" stroke-width="1.5"/>
-    <text x="200" y="94" font-size="10" font-weight="700" fill="#af3029" text-anchor="middle">Rz(π/2)</text>
-    <rect x="248" y="14" width="56" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
-    <text x="276" y="68" font-size="10" font-weight="700" fill="#6f6e69" text-anchor="middle">Bloch</text>
-    <text x="276" y="83" font-size="9" fill="#6f6e69" text-anchor="middle">中心へ</text>
-    <rect x="322" y="14" width="84" rx="6" fill="#f0fdfa" stroke="#24837b"/>
-    <text x="364" y="68" font-size="10.5" font-weight="700" fill="#24837b" text-anchor="middle">逆 CNOT</text>
-    <text x="364" y="84" font-size="9.5" fill="#24837b" text-anchor="middle">もつれ解除</text>
-    <rect x="424" y="14" width="102" rx="4" fill="#fff7ed" stroke="#bc5215" stroke-width="1.5"/>
-    <text x="475" y="30" font-size="10" font-weight="700" fill="#bc5215" text-anchor="middle">q0 の Bloch!</text>
-    <text x="475" y="56" font-size="9.5" fill="#bc5215" text-anchor="middle">q15の位相が</text>
-    <text x="475" y="70" font-size="9.5" fill="#bc5215" text-anchor="middle">q0へ丸ごと集約</text>
-  </svg>
-</div>
+    <text x="28" y="72" text-anchor="end" font-size="10.5" fill="#4f4e4a">q0</text>
+    <text x="28" y="104" text-anchor="end" font-size="10.5" fill="#4f4e4a">q1</text>
+    <text x="22" y="120" text-anchor="middle" font-size="11" fill="#878580">⋮</text>
+    <text x="28" y="136" text-anchor="end" font-size="10.5" fill="#af3029" font-weight="700">q15</text>
+    <text x="22" y="152" text-anchor="middle" font-size="11" fill="#878580">⋮</text>
+    <text x="28" y="168" text-anchor="end" font-size="10.5" fill="#4f4e4a">q31</text>
 
-<h2>なぜ 1 本の位相エラーが離れた q0 に集まるのか</h2>
+    <!-- H + GHZ -->
+    <rect x="48" y="54" width="28" height="28" rx="5" fill="#e6f4f1" stroke="#24837b" stroke-width="1.5"/>
+    <text x="62" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">H</text>
+    <rect x="88" y="54" width="84" height="124" rx="6" fill="#eff6ff" stroke="#205ea6" stroke-width="1.5"/>
+    <text x="130" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">GHZ 生成</text>
+    <text x="130" y="128" text-anchor="middle" font-size="10" fill="#205ea6">全 32 本もつれ</text>
+
+    <!-- Local Rz error on q15 -->
+    <rect x="190" y="118" width="68" height="28" rx="5" fill="#fff1f2" stroke="#af3029" stroke-width="1.7"/>
+    <text x="224" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#af3029">Rz(π/2)</text>
+
+    <!-- Bloch during entanglement -->
+    <rect x="274" y="54" width="62" height="124" rx="6" fill="#f2f0e5" stroke="#878580" stroke-width="1.3"/>
+    <text x="305" y="108" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4f4e4a">もつれ中</text>
+    <text x="305" y="125" text-anchor="middle" font-size="9.5" fill="#6f6e69">ブロッホ球は</text>
+    <text x="305" y="139" text-anchor="middle" font-size="9.5" fill="#6f6e69">中心の点</text>
+
+    <!-- Disentangle -->
+    <rect x="352" y="54" width="84" height="124" rx="6" fill="#e6f4f1" stroke="#24837b" stroke-width="1.5"/>
+    <text x="394" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#24837b">同じ CNOT</text>
+    <text x="394" y="128" text-anchor="middle" font-size="10" fill="#24837b">もつれ解除</text>
+
+    <!-- Concentration at q0 -->
+    <rect x="454" y="50" width="118" height="44" rx="6" fill="#fff7ed" stroke="#bc5215" stroke-width="1.8"/>
+    <text x="513" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#bc5215">q0 へ位相集約</text>
+    <text x="513" y="84" text-anchor="middle" font-size="10" fill="#bc5215">q15 の π/2 が現れる</text>
+    <rect x="454" y="118" width="118" height="28" rx="5" fill="#fffcf0" stroke="#dad8ce" stroke-width="1.2"/>
+    <text x="513" y="136" text-anchor="middle" font-size="10.5" fill="#4f4e4a">q15 自身は |0⟩ へ戻る</text>
+  </svg>
+  <figcaption>図 5-1: GHZ 状態の 1 本（<code>q15</code>）へ入れた局所位相エラーが、同じ CNOT による<a href="https://qniapp.github.io/qni-tutorial-webgpu/disentangle/" target="_blank" rel="noopener">もつれ解除</a>のあと離れた <code>q0</code> へ集約する流れ。</figcaption>
+</figure>
 
 <p>
-  GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) は、「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
-  この状態のどのワイヤ（たとえば q3 や q15）に位相回転 <code>Rz(θ)</code> をかけても、\(|00\cdots 0\rangle\) には <code>-θ/2</code>、\(|11\cdots 1\rangle\) には <code>+θ/2</code> が掛かり、全体として相対位相 <code>e<sup>iθ</sup></code> が \(|11\cdots 1\rangle\) の枝だけに乗ります。
+  GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) は「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
+  この状態のどのワイヤ（たとえば <code>q3</code> や <code>q15</code>）に位相回転 <rz-gate></rz-gate>(\(\theta\)) をかけても、\(|00\cdots 0\rangle\) には位相 \(-\theta/2\)（係数 \(e^{-i\theta/2}\)）、\(|11\cdots 1\rangle\) には位相 \(+\theta/2\)（係数 \(e^{+i\theta/2}\)）が掛かり、全体として相対位相 \(e^{i\theta}\) が \(|11\cdots 1\rangle\) の枝だけに乗ります。
 </p>
 
 <div class="formula">
-  $$\frac{|00\cdots 0\rangle + e^{i\theta}|11\cdots 1\rangle}{\sqrt{2}} \xrightarrow{\text{逆 CNOT（もつれを解く）}} \left(\frac{|0\rangle + e^{i\theta}|1\rangle}{\sqrt{2}}\right)|0\cdots 0\rangle$$
+  $$\frac{|00\cdots 0\rangle + e^{i\theta}|11\cdots 1\rangle}{\sqrt{2}} \xrightarrow{\text{同じ CNOT を再適用（もつれを解く）}} |0\cdots 0\rangle\left(\frac{|0\rangle + e^{i\theta}|1\rangle}{\sqrt{2}}\right)$$
 </div>
 
 <p>
-  最後に逆向きの CNOT でもつれを解くと、q1〜q31 はすべて \(|0\rangle\) に戻り、<strong>どのワイヤで起きた位相エラーもすべて q0 のブロッホ球へ集約します</strong>。
-  <label for="sn-c5-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c5-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「触っていない q0 の針だけが回る」のは参加者が一番驚く瞬間です。上の 1 行の式を見せて「\(|11\cdots 1\rangle\) の枝に付いた位相は全ビット共通だから、もつれを解くと先頭の q0 に集まる」と解説すると、直感と数式がピタッと一致します。</span>
+  最後にもう一度同じ CNOT をかけてもつれを解くと、<code>q1</code>〜<code>q31</code> はすべて \(|0\rangle\) に戻り、<strong>どのワイヤで起きた位相エラーもすべて <code>q0</code> のブロッホ球へ集約します</strong>。
+  <label for="sn-c5-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c5-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「触っていない q0 の針だけが回る」のは参加者が最も驚く場面です。上の式を見せて「\(|11\cdots 1\rangle\) の枝に付いた位相は全ビット共通なので、もつれを解くと回路最上段（制御側）の q0 に集まる」と解説すると、直感と数式が一致します。</span>
 </p>
 
-<h2>ハンズオン 5-1: まず 8 量子ビット GHZ で局所エラーの集約を見る</h2>
+<h2>ハンズオン 5-1: 8 量子ビット GHZ で局所エラーの集約を見る</h2>
 
 <div class="handson-box">
-  <div class="handson-title">やるべきこと（8 量子ビット・ローカル WebGPU）</div>
+  <div class="handson-title">やるべきこと（8 量子ビット・Local モード）</div>
   <ol>
-    <li>下の埋め込み回路で、中央（もつれ中）にある q0 と q3 の <bloch-display></bloch-display> ブロッホ球表示ブロック を見ます。どちらも矢印の長さが 0（球の中心に潰れた完全混合状態）になっています。</li>
-    <li>右側の逆 CNOT でもつれをほどいた直後の <bloch-display></bloch-display> ブロッホ球表示ブロック を見ます。位相エラー <code>Rz(π/2)</code> を入れた q3 自身は元の \(|0\rangle\)（真上）に戻っているのに、<strong>まったく触っていない q0 のブロッホ球が 90° 回転している</strong> ことを確認します。</li>
-    <li>q3 の <code>Rz(π/2)</code> を削除すると、q0 の末尾の <probability-display></probability-display> 確率表示ブロック が 50%/50% から \(|00\rangle\)（100%）へ戻ることも確かめます。</li>
+    <li>下の埋め込み回路で、中央（もつれ中）にある <code>q0</code> と <code>q3</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックを見ます。どちらも矢印の長さが 0（球の中心に縮んだ完全混合状態）になっています。</li>
+    <li>右側の<strong>もつれ解除</strong>ブロック直後の <bloch-display></bloch-display> ブロッホ球表示ブロックを見ます。位相エラー <rz-gate></rz-gate>(\(\pi/2\)) を入れた <code>q3</code> 自身は元の \(|0\rangle\)（真上）に戻っているのに、<strong>触っていない <code>q0</code> のブロッホ球がエラーなしの \(|+\rangle\) から Z 軸まわりに 90° 回転している</strong>ことを確認します。</li>
+    <li><code>q3</code> の <rz-gate></rz-gate>(\(\pi/2\)) を枠外へドラッグして削除すると、末尾の <probability-display></probability-display> 確率表示ブロックが 50% / 50%（\(|00\rangle\) と \(|01\rangle\)）から \(|00\rangle\)（100%）へ戻ることも確かめます。</li>
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="8" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[1,1,1,&quot;Rz(π/2)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;Probability2&quot;,1,1,1,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="8" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{GHZ生成&quot;],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;{エラー&quot;],[1,1,1,&quot;Rz(π/2)&quot;,1,1,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;{もつれ解除&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;Probability2&quot;,1,1,1,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 5-2: ABCI-Q で 32 量子ビット GHZ を動かす</h2>
 
 <div class="handson-box">
-  <div class="handson-title">やるべきこと（32 量子ビット・ABCI-Q <code>Run GPU</code>）</div>
+  <div class="handson-title">やるべきこと（32 量子ビット・ABCI-Q GPU モード）</div>
   <ol>
-    <li>下のボタンから 32 量子ビット GHZ 回路を開き、ABCI-Q 上で <code>Run GPU</code> を押します。</li>
-    <li>32 本の真ん中にある q15 に入れた <code>Rz(π/2)</code> が、逆 CNOT 後に離れた q0 の <bloch-display></bloch-display> ブロッホ球表示ブロック と <probability-display></probability-display> 確率表示ブロック（50% / 50%）へ丸ごと集約することを確認します。</li>
-    <li>q15 の角度を <code>Rz(π)</code> に変えて再実行すると、q0 の出力が \(|00\rangle\) から \(|10\rangle\) へ 100% 反転します。</li>
+    <li>下のボタンから 32 量子ビット GHZ 回路を開き、右上が <code>GPU</code> モードになっていることを確認してツールバーの実行ボタン（<code>▷</code>）を押します。</li>
+    <li>32 本の中央にある <code>q15</code> に入れた <rz-gate></rz-gate>(\(\pi/2\)) が、もつれ解除の後に離れた <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックと <probability-display></probability-display> 確率表示ブロック（\(|00\rangle\) 50% / \(|01\rangle\) 50%）へ丸ごと集約することを確認します。</li>
+    <li><code>q15</code> の角度を <rz-gate></rz-gate>(\(\pi\)) に変えて再実行すると、末尾の <probability-display></probability-display> 確率表示ブロック（リトルエンディアン \(|q_1 q_0\rangle\)）が 50% / 50%（エラーなし時は \(|00\rangle\)）から <strong>\(|01\rangle\)（<code>q0=1, q1=0</code>）へ 100% 反転</strong>します。</li>
   </ol>
-  <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q Run GPU 用）を開く ↗</a>
+  <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7BGHZ%E7%94%9F%E6%88%90%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E4%BD%8D%E7%9B%B8%E3%82%A8%E3%83%A9%E3%83%BC%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E3%82%82%E3%81%A4%E3%82%8C%E8%A7%A3%E9%99%A4%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E8%AA%AD%E3%81%BF%E5%87%BA%E3%81%97%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q GPU モード）を開く ↗</a>
   <div class="pro-challenge">
-    <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: q15 と q20）に <code>Rz(π/4)</code> を 1 つずつ置いて <code>Run GPU</code> を実行すると、q0 に集約する位相が足し合わさって <code>π/2</code> になります。全 32 本に微小な磁場 θ がかかると q0 では 32θ に増幅するため、GHZ 状態を超高感度センサへ応用する研究が進んでいます。
+    <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: <code>q15</code> と <code>q20</code>）に <rz-gate></rz-gate>(\(\pi/4\)) を 1 つずつ置いて実行すると、<code>q0</code> に集約する位相が足し合わさって \(\pi/2\) になります。全 32 本に微小な磁場による位相 \(\theta\) がかかると <code>q0</code> では \(32\theta\) に増幅するため、GHZ 状態を高感度センサへ応用する研究が進んでいます（ただし独立な位相ノイズによるデコヒーレンスも \(N\) 倍速く進むため、その対策とセットで研究されています）。
   </div>
 </div>
 
@@ -148,16 +184,16 @@
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
-    question="GHZ 状態のもつれ中に 1 ビットだけ Bloch 球を見ると、なぜ矢印が球の中心に潰れるのですか？"
-    answer="最大もつれ状態から 1 ビットだけを取り出した部分状態は、0 と 1 が 50% ずつ混ざった完全混合状態になるから。"
+    question="GHZ 状態のもつれ中に 1 ビットだけブロッホ球表示ブロックを見ると、なぜ矢印が球の中心に縮むのですか？"
+    answer="最大もつれ状態から 1 ビットだけを取り出した部分状態は、0 と 1 が 50% ずつ混ざった完全混合状態（I/2）になるから。"
   ></orbit-prompt>
   <orbit-prompt
-    question="32 量子ビットの GHZ 状態をツリー状の並列 CNOT で作ると、最小何段で完了しますか？"
-    answer="5 段（1 → 2 → 4 → 8 → 16 → 32、つまり log₂ 32 = 5 段）"
+    question="32 量子ビットの GHZ 状態をツリー状の並列 CNOT で作ると、CNOT は最小何段で完了しますか？"
+    answer="5 段（1 → 2 → 4 → 8 → 16 → 32、つまり log₂ 32 = 5 段。先頭の H を含めると 6 段）"
   ></orbit-prompt>
   <orbit-prompt
-    question="32 量子ビット GHZ 状態の q15 だけに Rz(π/2) をかけて逆 CNOT でもつれを解くと、位相 π/2 はどのビットに現れますか？"
-    answer="まったく触っていない q0 に丸ごと集約し、q15 自身は元の |0⟩ へ戻る。"
+    question="32 量子ビット GHZ 状態の q15 だけに Rz(π/2) をかけて同じ CNOT でもつれを解くと、位相 π/2 はどのビットに現れますか？"
+    answer="触っていない q0 に丸ごと集約し、q15 自身は元の |0⟩ へ戻る。"
   ></orbit-prompt>
   <orbit-prompt
     cloze="32 量子ビット GHZ 状態の全ビットに微小な位相 θ がかかると、q0 に集約する位相は {32θ} に増幅するため、量子センシングへの応用が進んでいる"
@@ -166,17 +202,17 @@
 
 <script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-<h2>おわりに: 自分の研究と学習へ持ち帰る</h2>
+<h2>おわりに: 研究と学習への持ち帰り</h2>
 
 <p>
-  3 時間で、4 量子ビットの QAOA から 32 量子ビットのパラメータ転移、5 量子ビットの非破壊シンドローム自動訂正、32 量子ビット GHZ のノイズ伝播までをコードなしで一通り動かしました。
+  3 時間で 4 量子ビットの QAOA から 32 量子ビットのパラメータ転移、5 量子ビットの非破壊シンドローム自動訂正、32 量子ビット GHZ のノイズ伝播までをコードなしで一通り動かしました。
 </p>
 
 <ul>
-  <li><strong>普段のアイデア検証・勉強（1〜16 量子ビット）:</strong> 自宅や職場のブラウザで <a href="https://qniapp.github.io/qni-webgpu/" target="_blank" rel="noopener">Qni WebGPU</a> を開くだけで、インストール不要ですぐ動きます。</li>
-  <li><strong>大規模検証（17〜32 量子ビット）:</strong> ABCI-Q 上の Qni WebGPU で <code>Run GPU</code> を使えば、43 億次元の回路から部分確率やブロッホ球を直接観測できます。</li>
-  <li><strong>回路の共有:</strong> 編集した回路はそのままブラウザの URL ハッシュに記録されます。URL をコピーして Slack やゼミ資料・論文の補足に貼るだけで、相手も同じ回路を 1 クリックで開けます。</li>
-  <li><strong>基礎をさらに学びたい方へ:</strong> <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、エンタングルメント、量子フーリエ変換、グローバー探索までを同じスタイルで解説しています。</li>
+  <li><strong>普段のアイデア検証・学習（1〜16 量子ビット）:</strong> 自宅や職場のブラウザで <a href="https://qniapp.github.io/qni-webgpu/" target="_blank" rel="noopener">Qni WebGPU</a> を開くだけで、インストール不要ですぐ動きます。</li>
+  <li><strong>大規模検証（17〜32 量子ビット）:</strong> ABCI-Q 上の Qni WebGPU で GPU モードを使えば、約 43 億個の基底状態（振幅）を持つ回路から部分確率やブロッホ球を直接観測できます。</li>
+  <li><strong>回路の共有:</strong> 編集した回路はそのままブラウザの URL ハッシュに記録されます。URL をコピーしてチャットやゼミ資料・論文の補足に貼るだけで、相手も同じ回路を 1 クリックで開けます。</li>
+  <li><strong>基礎をさらに学ぶ:</strong> <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、もつれ、量子フーリエ変換、グローバー探索、ショアのアルゴリズム、量子誤り訂正までを同じスタイルで解説しています。</li>
 </ul>
 
         <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 4 章 4.2: 非破壊シンドローム測定と訂正</span></div></a></div></footer>

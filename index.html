@@ -36,9 +36,9 @@
 <a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">1:55 - 2:15 (20分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:15 - 3:00 (45分)</span></a>
+<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
+<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
+<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
 </nav>
   </aside>
   <div class="page-column">
@@ -65,7 +65,7 @@
 
 <p>
   このワークショップではコードによる量子回路プログラミングよりも、ビジュアルに位相や確率の変化を確かめることに集中します。
-  量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a> で詳しく扱っていますが、本教材だけでも最初から最後まで自己完結して理解できるよう、各章で必要な性質を順を追って確認します。
+  <a href="https://qniapp.github.io/qni-tutorial-webgpu/qubit/" target="_blank" rel="noopener">量子ビット</a>・<a href="https://qniapp.github.io/qni-tutorial-webgpu/superposition/" target="_blank" rel="noopener">重ね合わせ</a>・<a href="https://qniapp.github.io/qni-tutorial-webgpu/h_gate/" target="_blank" rel="noopener">H ゲート</a>・<a href="https://qniapp.github.io/qni-tutorial-webgpu/cnot_gate/" target="_blank" rel="noopener">CNOT ゲート</a>の基礎は <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a> で詳しく扱っていますが、本教材だけでも最初から最後まで自己完結して理解できるよう、各章で必要な性質を順を追って確認します。
   <label for="sn-idx-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>会場には量子研究者（プロ）と他分野の研究者（初心者）が混在します。冒頭 3 分で「基本ルートは全員、プロ向けチャレンジは余裕がある人向け」と明言し、全員が自分のペースで触れる空気を作ってください。</span>
 </p>
 
@@ -231,9 +231,9 @@
     <tr><td>0:55 - 1:10</td><td><a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす</a></td><td>2 頂点グラフと 1 辺の CNOT−Rz−CNOT から 4 頂点リング全体の回路までを Qni WebGPU で動かし、最適角度と別の角度を比べる。</td></tr>
     <tr><td>1:10 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた最適角度を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で辺 1 本のカット確率が 50% → 75% へ上がる様子を確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
-    <tr><td>1:45 - 1:55</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
-    <tr><td>1:55 - 2:15</td><td><a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
-    <tr><td>2:15 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーが逆回路の適用後に離れた q0 へ集約する仕組みと、研究への持ち帰り方を確認する。</td></tr>
+    <tr><td>1:45 - 2:00</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
+    <tr><td>2:00 - 2:25</td><td><a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>
+    <tr><td>2:25 - 3:00</td><td><a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播</a></td><td>8〜32 量子ビット GHZ 状態で 1 本の位相エラーがもつれ解除の後に離れた q0 へ集約する仕組みと、研究への持ち帰り方を確認する。</td></tr>
   </tbody>
 </table>
 
