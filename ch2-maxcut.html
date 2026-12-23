@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>第 2 章 2.1: Max-Cut 問題とは？ | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223a" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223a"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261223b" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261223b"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -58,15 +58,15 @@
 
 <p>
   ここから第 1 部（NISQ）に入り、組合せ最適化の代表問題 <strong>Max-Cut（最大カット）</strong> を学びます。
-  まず量子回路は置いておき、問題のルールと「なぜ計算が難しいのか」を図で掴みます。
+  まず量子回路や数式は置いておき、色分けパズルとして問題のルールと難しさを図で掴みます。
 </p>
 
 <h2>グラフを 2 色に塗り分け、切れる辺を最大にする</h2>
 
 <p>
   点（<strong>頂点</strong>）と線（<strong>辺</strong>）でできたネットワークを<strong>グラフ</strong>と呼びます。
-  Max-Cut 問題のルールはとても単純です。グラフのすべての頂点を「0（青）」と「1（オレンジ）」の 2 グループに分け、<strong>異なる色どうしを結ぶ辺の本数（カット数）</strong>をできるだけ大きくする塗り分けを探します。
-  <label for="sn-mc-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは量子力学の用語をまだ出さず、「2 色に塗り分けて違う色をつなぐ辺を数えるパズル」として直感を揃えるのがコツです。</span>
+  Max-Cut 問題のルールはとても単純です。グラフのすべての頂点を「<strong>青</strong>」と「<strong>オレンジ</strong>」の 2 グループに塗り分け、<strong>異なる色どうしを結ぶ辺の本数（カット数）</strong>をできるだけ大きくする塗り分けを探します。
+  <label for="sn-mc-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは量子力学の用語も 0 / 1 のビット表記もまだ出さず、「青とオレンジの 2 色に塗り分けて、違う色をつなぐ辺を数えるパズル」として直感を揃えるのがコツです。</span>
 </p>
 
 <p>
@@ -75,51 +75,51 @@
 
 <figure class="static-diagram">
   <svg viewBox="0 0 600 185" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
-    <!-- Panel 1: 0000 (Cut 0) -->
+    <!-- Panel 1: All Blue (Cut 0) -->
     <rect x="6" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="98" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#af3029">最悪解: 0000（カット 0 本）</text>
+    <text x="98" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#af3029">最悪解（カット 0 本）</text>
     <line x1="60" y1="62" x2="136" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
     <line x1="136" y1="62" x2="136" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
     <line x1="136" y1="134" x2="60" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
     <line x1="60" y1="134" x2="60" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
-    <circle cx="60" cy="62" r="15" fill="#205ea6"/><text x="60" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="136" cy="62" r="15" fill="#205ea6"/><text x="136" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="136" cy="134" r="15" fill="#205ea6"/><text x="136" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="60" cy="134" r="15" fill="#205ea6"/><text x="60" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
+    <circle cx="60" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="136" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="136" cy="134" r="14" fill="#205ea6"/>
+    <circle cx="60" cy="134" r="14" fill="#205ea6"/>
     <text x="98" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">すべての辺が同じ色どうし</text>
 
-    <!-- Panel 2: 0011 (Cut 2) -->
+    <!-- Panel 2: Half & Half (Cut 2) -->
     <rect x="208" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">中間解: 0011（カット 2 本）</text>
+    <text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">中間解（カット 2 本）</text>
     <line x1="262" y1="62" x2="338" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
     <line x1="338" y1="62" x2="338" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <line x1="338" y1="134" x2="262" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
     <line x1="262" y1="134" x2="262" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <circle cx="262" cy="62" r="15" fill="#205ea6"/><text x="262" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="338" cy="62" r="15" fill="#205ea6"/><text x="338" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="338" cy="134" r="15" fill="#bc5215"/><text x="338" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
-    <circle cx="262" cy="134" r="15" fill="#bc5215"/><text x="262" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <circle cx="262" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="338" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="338" cy="134" r="14" fill="#bc5215"/>
+    <circle cx="262" cy="134" r="14" fill="#bc5215"/>
     <text x="300" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">左右の 2 辺だけが切れる</text>
 
-    <!-- Panel 3: 0101 (Cut 4) -->
+    <!-- Panel 3: Alternating (Cut 4) -->
     <rect x="410" y="8" width="184" height="168" rx="10" fill="#eff6ff" stroke="#205ea6" stroke-width="1.5"/>
-    <text x="502" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">最適解: 0101（カット 4 本）</text>
+    <text x="502" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">最適解（カット 4 本）</text>
     <line x1="464" y1="62" x2="540" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <line x1="540" y1="62" x2="540" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <line x1="540" y1="134" x2="464" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <line x1="464" y1="134" x2="464" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <circle cx="464" cy="62" r="15" fill="#205ea6"/><text x="464" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="540" cy="62" r="15" fill="#bc5215"/><text x="540" y="66" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
-    <circle cx="540" cy="134" r="15" fill="#205ea6"/><text x="540" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">0</text>
-    <circle cx="464" cy="134" r="15" fill="#bc5215"/><text x="464" y="138" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+    <circle cx="464" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="540" cy="62" r="14" fill="#bc5215"/>
+    <circle cx="540" cy="134" r="14" fill="#205ea6"/>
+    <circle cx="464" cy="134" r="14" fill="#bc5215"/>
     <text x="502" y="166" text-anchor="middle" font-size="11" fill="#205ea6">4 辺すべてが切れる！</text>
   </svg>
-  <figcaption>図 2-1: 4 頂点リング（C4）の塗り分け例。破線（緑）が異なる色どうしを結ぶ「カットされた辺」を表す。</figcaption>
+  <figcaption>図 2-1: 4 頂点リング（C4）を青とオレンジに塗り分けた例。緑の破線が、異なる色どうしを結ぶ「カットされた辺」を表す。</figcaption>
 </figure>
 
 <p>
-  下のインタラクティブ図で、4 つの頂点（<code>q0</code>〜<code>q3</code>）をクリックして色を反転させてみてください。
-  異なる色どうしをつなぐ辺だけが緑の破線になり、右側のビット列とカット数が即座に変わります。
+  下のインタラクティブ図で、4 つの頂点をクリックして青とオレンジを切り替えてみてください。
+  異なる色どうしをつなぐ辺だけが緑の破線になり、右側のカット数が即座に変わります。
 </p>
 
 <div class="maxcut-lab">
@@ -129,34 +129,32 @@
       <line id="mc-e1" x1="162" y1="44" x2="162" y2="140" stroke="#b7b5ac" stroke-width="3"/>
       <line id="mc-e2" x1="162" y1="140" x2="58" y2="140" stroke="#b7b5ac" stroke-width="3"/>
       <line id="mc-e3" x1="58" y1="140" x2="58" y2="44" stroke="#b7b5ac" stroke-width="3"/>
-      <g class="maxcut-node" onclick="toggleNode(0)" role="button" tabindex="0" aria-label="頂点 q0 の色を切り替え">
+      <g class="maxcut-node" onclick="toggleNode(0)" role="button" tabindex="0" aria-label="左上の頂点の色を切り替え">
         <circle id="mc-n0" cx="58" cy="44" r="20" fill="#205ea6" stroke="#100f0f" stroke-width="1.5"/>
-        <text id="mc-t0" x="58" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q0=0</text>
+        <text id="mc-t0" x="58" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">青</text>
       </g>
-      <g class="maxcut-node" onclick="toggleNode(1)" role="button" tabindex="0" aria-label="頂点 q1 の色を切り替え">
+      <g class="maxcut-node" onclick="toggleNode(1)" role="button" tabindex="0" aria-label="右上の頂点の色を切り替え">
         <circle id="mc-n1" cx="162" cy="44" r="20" fill="#205ea6" stroke="#100f0f" stroke-width="1.5"/>
-        <text id="mc-t1" x="162" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q1=0</text>
+        <text id="mc-t1" x="162" y="49" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">青</text>
       </g>
-      <g class="maxcut-node" onclick="toggleNode(2)" role="button" tabindex="0" aria-label="頂点 q2 の色を切り替え">
+      <g class="maxcut-node" onclick="toggleNode(2)" role="button" tabindex="0" aria-label="右下の頂点の色を切り替え">
         <circle id="mc-n2" cx="162" cy="140" r="20" fill="#bc5215" stroke="#100f0f" stroke-width="1.5"/>
-        <text id="mc-t2" x="162" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q2=1</text>
+        <text id="mc-t2" x="162" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">橙</text>
       </g>
-      <g class="maxcut-node" onclick="toggleNode(3)" role="button" tabindex="0" aria-label="頂点 q3 の色を切り替え">
+      <g class="maxcut-node" onclick="toggleNode(3)" role="button" tabindex="0" aria-label="左下の頂点の色を切り替え">
         <circle id="mc-n3" cx="58" cy="140" r="20" fill="#bc5215" stroke="#100f0f" stroke-width="1.5"/>
-        <text id="mc-t3" x="58" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">q3=1</text>
+        <text id="mc-t3" x="58" y="145" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">橙</text>
       </g>
-      <text x="110" y="176" text-anchor="middle" font-size="11" fill="#6f6e69">各頂点をクリックして 0 / 1 を切替</text>
+      <text x="110" y="176" text-anchor="middle" font-size="11" fill="#6f6e69">各頂点をクリックして青 / オレンジを切替</text>
     </svg>
     <div class="maxcut-stat">
-      <div style="font-size:12px; color:var(--muted); font-weight:700;">現在の塗り分け（ビット列）</div>
-      <div id="mc-bits" style="font-family:var(--mono); font-size:18px; font-weight:700; margin:2px 0 8px;">|0011⟩</div>
-      <div style="font-size:12px; color:var(--muted); font-weight:700;">カット数 C(z)</div>
+      <div style="font-size:12px; color:var(--muted); font-weight:700;">現在のカット数</div>
       <div id="mc-score" class="big-score">2 / 4 本</div>
       <div id="mc-judge" style="font-size:13px; color:#575653;">中間解です。隣り合う頂点が違う色になるように変えてみましょう。</div>
-      <div style="margin-top:10px;">
-        <button type="button" class="preset-btn" onclick="setBits([0,0,0,0])">0000</button>
-        <button type="button" class="preset-btn" onclick="setBits([0,0,1,1])">0011</button>
-        <button type="button" class="preset-btn" onclick="setBits([0,1,0,1])">0101（最適）</button>
+      <div style="margin-top:12px;">
+        <button type="button" class="preset-btn" onclick="setBits([0,0,0,0])">全部同じ色</button>
+        <button type="button" class="preset-btn" onclick="setBits([0,0,1,1])">半分ずつ</button>
+        <button type="button" class="preset-btn" onclick="setBits([0,1,0,1])">交互に塗る（最適）</button>
       </div>
     </div>
   </div>
@@ -168,12 +166,85 @@
 
 <table>
   <thead>
-    <tr><th>塗り分けの例（4 ビット列）</th><th>状態数</th><th>カット数（最大 4）</th><th>位置づけ</th></tr>
+    <tr><th>塗り分けの例</th><th>パターン数</th><th>カット数（最大 4）</th><th>位置づけ</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>0101</code>, <code>1010</code></td><td>2 通り</td><td><strong>4 本</strong></td><td>最適解（すべての辺が切れる）</td></tr>
-    <tr><td><code>0001</code>, <code>0011</code>, <code>0110</code> など</td><td>12 通り</td><td>2 本</td><td>中間解</td></tr>
-    <tr><td><code>0000</code>, <code>1111</code></td><td>2 通り</td><td>0 本</td><td>最悪解（1 本も切れない）</td></tr>
+    <tr>
+      <td>
+        <span class="mini-graph-row">
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="青・橙・青・橙の交互塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <circle cx="11" cy="11" r="6" fill="#205ea6"/><circle cx="37" cy="11" r="6" fill="#bc5215"/>
+            <circle cx="37" cy="37" r="6" fill="#205ea6"/><circle cx="11" cy="37" r="6" fill="#bc5215"/>
+          </svg>
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="橙・青・橙・青の交互塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <circle cx="11" cy="11" r="6" fill="#bc5215"/><circle cx="37" cy="11" r="6" fill="#205ea6"/>
+            <circle cx="37" cy="37" r="6" fill="#bc5215"/><circle cx="11" cy="37" r="6" fill="#205ea6"/>
+          </svg>
+        </span>
+      </td>
+      <td>2 通り</td>
+      <td><strong>4 本</strong></td>
+      <td>最適解（すべての辺が切れる）</td>
+    </tr>
+    <tr>
+      <td>
+        <span class="mini-graph-row">
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="上2つが青、下2つが橙の塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <circle cx="11" cy="11" r="6" fill="#205ea6"/><circle cx="37" cy="11" r="6" fill="#205ea6"/>
+            <circle cx="37" cy="37" r="6" fill="#bc5215"/><circle cx="11" cy="37" r="6" fill="#bc5215"/>
+          </svg>
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="1つだけ橙、残り3つが青の塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#24837b" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <circle cx="11" cy="11" r="6" fill="#205ea6"/><circle cx="37" cy="11" r="6" fill="#205ea6"/>
+            <circle cx="37" cy="37" r="6" fill="#205ea6"/><circle cx="11" cy="37" r="6" fill="#bc5215"/>
+          </svg>
+          <span class="mini-graph-etc">など</span>
+        </span>
+      </td>
+      <td>12 通り</td>
+      <td>2 本</td>
+      <td>中間解</td>
+    </tr>
+    <tr>
+      <td>
+        <span class="mini-graph-row">
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="すべて青の塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <circle cx="11" cy="11" r="6" fill="#205ea6"/><circle cx="37" cy="11" r="6" fill="#205ea6"/>
+            <circle cx="37" cy="37" r="6" fill="#205ea6"/><circle cx="11" cy="37" r="6" fill="#205ea6"/>
+          </svg>
+          <svg viewBox="0 0 48 48" width="44" height="44" aria-label="すべて橙の塗り分け">
+            <line x1="11" y1="11" x2="37" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="11" x2="37" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="37" y1="37" x2="11" y2="37" stroke="#b7b5ac" stroke-width="2"/>
+            <line x1="11" y1="37" x2="11" y2="11" stroke="#b7b5ac" stroke-width="2"/>
+            <circle cx="11" cy="11" r="6" fill="#bc5215"/><circle cx="37" cy="11" r="6" fill="#bc5215"/>
+            <circle cx="37" cy="37" r="6" fill="#bc5215"/><circle cx="11" cy="37" r="6" fill="#bc5215"/>
+          </svg>
+        </span>
+      </td>
+      <td>2 通り</td>
+      <td>0 本</td>
+      <td>最悪解（1 本も切れない）</td>
+    </tr>
   </tbody>
 </table>
 
@@ -181,7 +252,7 @@
 
 <p>
   4 頂点リングなら全部で \(2^4 = 16\) 通りしかないので、人間でも一瞬で最適解を見つけられます。
-  しかし、辺が複雑に入り組んだ一般のグラフで頂点数 \(n\) が増えると、塗り分けの総数は \(2^n\) 通りと指数関数的に爆発します。
+  しかし、辺が複雑に入り組んだ一般のグラフで頂点数 \(n\) が増えると、各頂点に「青かオレンジか」の 2 通りを選べるため、塗り分けの総数は \(2^n\) 通りと指数関数的に爆発します。
 </p>
 
 <table>
@@ -206,17 +277,199 @@
 <h2>数学的な表し方と、期待カット数の暗算テクニック</h2>
 
 <p>
-  このあと量子回路へ翻訳しやすいように、カット数を式で書いておきます。
-  各頂点 \(i\) の色を \(z_i \in \{0, 1\}\) とすると、\((-1)^{z_i}\) は <code>0</code> のとき \(+1\)、<code>1</code> のとき \(-1\) になります。
-  すると辺 \((u, v)\) の両端が同じ色なら \((-1)^{z_u}(-1)^{z_v} = +1\)、違う色なら \(-1\) になるので、グラフ全体のカット数 \(C(z)\) は次のように書けます。
+  ここからは、このパズルを量子コンピュータへ渡せるように<strong>数字と数式</strong>へ翻訳していきます。
+  いきなり複雑な式を覚える必要はありません。3 つの小さなステップに分けて、図と照らし合わせながら確認しましょう。
+</p>
+
+<h3>ステップ 1: 色を 0 と 1 のビットに置き換える</h3>
+
+<p>
+  コンピュータや量子ビットで塗り分けを表すために、ここで初めて 2 つの色に数字を割り当てます。<strong>青を <code>0</code>、オレンジを <code>1</code></strong> と決めると、4 つの頂点の塗り分けは 4 桁のビット列 <code>z</code> として 1 行で書けます。
+</p>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 155" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <!-- Left: Color graph -->
+    <rect x="6" y="8" width="210" height="138" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="111" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">青とオレンジの塗り分け</text>
+    <line x1="74" y1="54" x2="148" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="148" y1="54" x2="148" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="148" y1="116" x2="74" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="74" y1="116" x2="74" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <circle cx="74" cy="54" r="13" fill="#205ea6"/>
+    <circle cx="148" cy="54" r="13" fill="#bc5215"/>
+    <circle cx="148" cy="116" r="13" fill="#205ea6"/>
+    <circle cx="74" cy="116" r="13" fill="#bc5215"/>
+    <text x="51" y="58" text-anchor="end" font-size="11" fill="#6f6e69">q0</text>
+    <text x="171" y="58" text-anchor="start" font-size="11" fill="#6f6e69">q1</text>
+    <text x="171" y="120" text-anchor="start" font-size="11" fill="#6f6e69">q2</text>
+    <text x="51" y="120" text-anchor="end" font-size="11" fill="#6f6e69">q3</text>
+
+    <!-- Middle arrow & legend -->
+    <line x1="230" y1="78" x2="294" y2="78" stroke="#575653" stroke-width="2.2"/>
+    <polygon points="294,72 306,78 294,84" fill="#575653"/>
+    <circle cx="246" cy="52" r="7" fill="#205ea6"/>
+    <text x="258" y="56" font-size="11.5" font-weight="700" fill="#205ea6">= 0</text>
+    <circle cx="246" cy="104" r="7" fill="#bc5215"/>
+    <text x="258" y="108" font-size="11.5" font-weight="700" fill="#bc5215">= 1</text>
+
+    <!-- Right: Bit-labeled graph + bitstring -->
+    <rect x="318" y="8" width="276" height="138" rx="10" fill="#eff6ff" stroke="#205ea6" stroke-width="1.4"/>
+    <text x="456" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#205ea6">数字（ビット列）で表したもの</text>
+    <line x1="364" y1="54" x2="432" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="432" y1="54" x2="432" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="432" y1="116" x2="364" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="364" y1="116" x2="364" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <circle cx="364" cy="54" r="13" fill="#205ea6"/><text x="364" y="58" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="432" cy="54" r="13" fill="#bc5215"/><text x="432" y="58" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="432" cy="116" r="13" fill="#205ea6"/><text x="432" y="120" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="364" cy="116" r="13" fill="#bc5215"/><text x="364" y="120" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+
+    <text x="520" y="72" text-anchor="middle" font-size="11" fill="#575653">ビット列 z</text>
+    <rect x="470" y="80" width="100" height="32" rx="6" fill="#fffcf0" stroke="#205ea6" stroke-width="1.2"/>
+    <text x="520" y="102" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#100f0f">0101</text>
+  </svg>
+  <figcaption>図 2-2: 青を 0、オレンジを 1 に割り当てると、グラフの塗り分けを 4 桁のビット列 <code>0101</code> として表せる。</figcaption>
+</figure>
+
+<h3>ステップ 2: まず「辺 1 本」が切れるかどうかを式にする</h3>
+
+<p>
+  グラフ全体を一度に考える前に、<strong>1 本の辺（頂点 \(u\) と頂点 \(v\) をつなぐ線）だけ</strong>を切り出してみましょう。
+  やりたいことは「両端が違う色なら <strong>1 点</strong>、同じ色なら <strong>0 点</strong>」を返す式を作ることです。次の 3 段階で作れます。
+</p>
+
+<ol>
+  <li><strong>各頂点の <code>0</code> / <code>1</code> を \(+1\) / \(-1\) へ直す:</strong> \((-1)^{z}\) を計算すると、青（<code>0</code>）は \((-1)^0 = +1\)、オレンジ（<code>1</code>）は \((-1)^1 = -1\) になります。</li>
+  <li><strong>両端の符号を掛け算する:</strong> 同じ色どうしなら \((+1)\times(+1) = +1\) と \((-1)\times(-1) = +1\) で<strong>必ず \(+1\)</strong>。違う色どうしなら \((+1)\times(-1) = -1\) で<strong>必ず \(-1\)</strong> になります。</li>
+  <li><strong>「0 点 / 1 点」へ変換する:</strong> \(\frac{1 - (\text{掛け算の結果})}{2}\) に入れると、同じ色（\(+1\)）のときは \(\frac{1 - 1}{2} = 0\) 点、違う色（\(-1\)）のときは \(\frac{1 - (-1)}{2} = \frac{2}{2} = 1\) 点になります。</li>
+</ol>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 228" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <!-- Card 1: 0 - 0 -->
+    <rect x="4" y="6" width="142" height="214" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="75" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">青 − 青（0, 0）</text>
+    <line x1="42" y1="58" x2="108" y2="58" stroke="#b7b5ac" stroke-width="3"/>
+    <circle cx="42" cy="58" r="14" fill="#205ea6"/><text x="42" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="108" cy="58" r="14" fill="#205ea6"/><text x="108" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <text x="42" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
+    <text x="75" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
+    <text x="108" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
+    <line x1="20" y1="100" x2="130" y2="100" stroke="#e6e4d9"/>
+    <text x="75" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
+    <text x="75" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
+    <rect x="13" y="162" width="124" height="30" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
+    <text x="75" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">0 点（切れない）</text>
+
+    <!-- Card 2: 1 - 1 -->
+    <rect x="154" y="6" width="142" height="214" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="225" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">橙 − 橙（1, 1）</text>
+    <line x1="192" y1="58" x2="258" y2="58" stroke="#b7b5ac" stroke-width="3"/>
+    <circle cx="192" cy="58" r="14" fill="#bc5215"/><text x="192" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="258" cy="58" r="14" fill="#bc5215"/><text x="258" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <text x="192" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
+    <text x="225" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
+    <text x="258" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
+    <line x1="170" y1="100" x2="280" y2="100" stroke="#e6e4d9"/>
+    <text x="225" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
+    <text x="225" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
+    <rect x="163" y="162" width="124" height="30" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
+    <text x="225" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">0 点（切れない）</text>
+
+    <!-- Card 3: 0 - 1 -->
+    <rect x="304" y="6" width="142" height="214" rx="10" fill="#eff6ff" stroke="#24837b" stroke-width="1.4"/>
+    <text x="375" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">青 − 橙（0, 1）</text>
+    <line x1="342" y1="58" x2="408" y2="58" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="342" cy="58" r="14" fill="#205ea6"/><text x="342" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="408" cy="58" r="14" fill="#bc5215"/><text x="408" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <text x="342" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
+    <text x="375" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
+    <text x="408" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
+    <line x1="320" y1="100" x2="430" y2="100" stroke="#c8e4e0"/>
+    <text x="375" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
+    <text x="375" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
+    <rect x="313" y="162" width="124" height="30" rx="6" fill="#24837b"/>
+    <text x="375" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">1 点（切れる！）</text>
+
+    <!-- Card 4: 1 - 0 -->
+    <rect x="454" y="6" width="142" height="214" rx="10" fill="#eff6ff" stroke="#24837b" stroke-width="1.4"/>
+    <text x="525" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">橙 − 青（1, 0）</text>
+    <line x1="492" y1="58" x2="558" y2="58" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="492" cy="58" r="14" fill="#bc5215"/><text x="492" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="558" cy="58" r="14" fill="#205ea6"/><text x="558" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <text x="492" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
+    <text x="525" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
+    <text x="558" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
+    <line x1="470" y1="100" x2="580" y2="100" stroke="#c8e4e0"/>
+    <text x="525" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
+    <text x="525" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
+    <rect x="463" y="162" width="124" height="30" rx="6" fill="#24837b"/>
+    <text x="525" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">1 点（切れる！）</text>
+  </svg>
+  <figcaption>図 2-3: 1 本の辺 \((u, v)\) の 4 パターン。両端が同じ色なら積が \(+1\) で 0 点、違う色なら積が \(-1\) で 1 点になる。</figcaption>
+</figure>
+
+<h3>ステップ 3: すべての辺の点数を \(\sum\) で足し合わせる</h3>
+
+<p>
+  1 本の辺の点数が \(\frac{1 - (-1)^{z_u}(-1)^{z_v}}{2}\) と書けたので、あとはグラフにある<strong>すべての辺 \((u, v) \in E\) の点数を足し合わせる</strong>だけです。数学では「全部足す」を記号 \(\sum\)（シグマ）で表します。
 </p>
 
 <p class="formula">$$C(z) = \sum_{(u, v) \in E} \frac{1 - (-1)^{z_u}(-1)^{z_v}}{2}$$</p>
 
 <p>
-  各項は「辺 \((u, v)\) が切れていれば <code>1</code>、切れていなければ <code>0</code>」を足し上げているだけです。
-  もし 4 頂点を完全にランダムに塗り分けると、各辺が切れる確率はちょうど 50% なので、期待カット数は \(0.5 \times 4 = 2.0\) 本になります。QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
+  具体的な 4 頂点グラフ（中間解 <code>0011</code>）で、この \(\sum\) の中身を 1 辺ずつ書き下してみましょう。
 </p>
+
+<figure class="static-diagram">
+  <svg viewBox="0 0 600 180" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <!-- Left: 0011 graph with numbered edges -->
+    <rect x="6" y="8" width="218" height="164" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="115" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">具体例: z = 0011</text>
+    <line x1="72" y1="60" x2="158" y2="60" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="158" y1="60" x2="158" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="158" y1="136" x2="72" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="72" y1="136" x2="72" y2="60" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <!-- Edge badges -->
+    <text x="115" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#6f6e69">① 上辺</text>
+    <text x="170" y="102" text-anchor="start" font-size="11" font-weight="700" fill="#24837b">② 右辺</text>
+    <text x="115" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#6f6e69">③ 下辺</text>
+    <text x="60" y="102" text-anchor="end" font-size="11" font-weight="700" fill="#24837b">④ 左辺</text>
+    <!-- Nodes -->
+    <circle cx="72" cy="60" r="13" fill="#205ea6"/><text x="72" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="158" cy="60" r="13" fill="#205ea6"/><text x="158" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="158" cy="136" r="13" fill="#bc5215"/><text x="158" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="72" cy="136" r="13" fill="#bc5215"/><text x="72" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+
+    <!-- Right: Edge-by-edge sum -->
+    <rect x="238" y="8" width="356" height="164" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
+    <text x="256" y="30" font-size="12" font-weight="700" fill="#575653">Σ（4 本の辺の点数を 1 本ずつ足す）</text>
+
+    <text x="256" y="56" font-size="12" fill="#6f6e69">① 上辺（0 と 0）:  (1 − (+1)(+1)) / 2  =</text>
+    <text x="568" y="56" text-anchor="end" font-size="13" font-weight="700" fill="#6f6e69">0 点</text>
+
+    <text x="256" y="80" font-size="12" fill="#24837b">② 右辺（0 と 1）:  (1 − (+1)(−1)) / 2  =</text>
+    <text x="568" y="80" text-anchor="end" font-size="13" font-weight="700" fill="#24837b">1 点</text>
+
+    <text x="256" y="104" font-size="12" fill="#6f6e69">③ 下辺（1 と 1）:  (1 − (−1)(−1)) / 2  =</text>
+    <text x="568" y="104" text-anchor="end" font-size="13" font-weight="700" fill="#6f6e69">0 点</text>
+
+    <text x="256" y="128" font-size="12" fill="#24837b">④ 左辺（1 と 0）:  (1 − (−1)(+1)) / 2  =</text>
+    <text x="568" y="128" text-anchor="end" font-size="13" font-weight="700" fill="#24837b">1 点</text>
+
+    <line x1="254" y1="139" x2="578" y2="139" stroke="#dad8ce" stroke-width="1.5"/>
+    <text x="256" y="160" font-size="12.5" font-weight="700" fill="#100f0f">合計  C(0011)  =  0 + 1 + 0 + 1  =</text>
+    <text x="568" y="160" text-anchor="end" font-size="14" font-weight="700" fill="#205ea6">2 本</text>
+  </svg>
+  <figcaption>図 2-4: 中間解 <code>0011</code> に対する \(\sum\) の計算。4 本の辺の点数を 1 本ずつ足すと、図で数えたカット数（2 本）とピタリと一致する。</figcaption>
+</figure>
+
+<p>
+  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの期待カット数は \(0.5 \times 4 = 2.0\) 本になります。QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
+</p>
+
+<h3>期待カット数の暗算テクニック</h3>
 
 <p>
   量子コンピュータは測定のたびに確率的に 1 つのビット列を出力します。まずは 4 回の測定結果から平均カット数を手で計算してみましょう。
@@ -235,8 +488,8 @@
 </div>
 
 <p>
-  ところが状態数が増えると、全状態の確率を足し上げるのは大変です。そこで <strong>期待値の線形性（全体の期待カット数 ＝ 各辺が切れる確率の合計）</strong> を使います。
-  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
+  ところが状態数が増えると、全状態の確率を足し上げるのは大変です。そこで先ほどの \(\sum\)（辺ごとの足し算）がそのまま活きます。<strong>全体の期待カット数は、各辺が切れる確率を足し合わせたもの（期待値の線形性）</strong>に厳密に一致します。
+  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て、違う色になる確率 \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
 </p>
 
 <div class="work-box">
@@ -255,11 +508,11 @@
 <orbit-reviewarea color="brown">
   <orbit-prompt
     question="Max-Cut 問題で最大化したい量（カット数）とは何ですか？"
-    answer="頂点を 2 色（0 と 1）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
+    answer="頂点を 2 色（青とオレンジ）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
   ></orbit-prompt>
   <orbit-prompt
-    question="一般グラフの Max-Cut 問題が古典コンピュータで難しいのはなぜですか？"
-    answer="塗り分けの総数が頂点数 n に対して 2^n 通りと指数関数的に増え、NP 完全問題に分類されるため"
+    question="辺 (u, v) の両端を +1（青=0）と -1（オレンジ=1）に置き換えて掛け算したとき、辺が切れる場合と切れない場合の積はそれぞれいくつですか？"
+    answer="辺が切れる（違う色）ときは -1、切れない（同じ色）ときは +1"
   ></orbit-prompt>
   <orbit-prompt
     question="4 頂点リングをランダムに塗り分けたとき、期待カット数は何本になりますか？"
@@ -286,7 +539,7 @@ function renderMaxCut() {
     const circle = document.getElementById('mc-n' + i);
     const label = document.getElementById('mc-t' + i);
     circle.setAttribute('fill', mcBits[i] === 0 ? '#205ea6' : '#bc5215');
-    label.textContent = 'q' + i + '=' + mcBits[i];
+    label.textContent = mcBits[i] === 0 ? '青' : '橙';
   }
   let cut = 0;
   mcEdges.forEach(([u, v], idx) => {
@@ -303,7 +556,6 @@ function renderMaxCut() {
       line.removeAttribute('stroke-dasharray');
     }
   });
-  document.getElementById('mc-bits').textContent = '|' + mcBits.join('') + '⟩';
   const scoreEl = document.getElementById('mc-score');
   scoreEl.textContent = cut + ' / 4 本';
   scoreEl.style.color = cut === 4 ? '#205ea6' : (cut === 0 ? '#af3029' : '#24837b');

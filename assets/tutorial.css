@@ -405,3 +405,20 @@ measurement-gate { color: #5E409D; }
 write-gate { color: #6F6E69; }
 write-gate > svg + svg { position: absolute; inset: 0; color: #AF3029; }
 write-gate[data-value='1'] > svg + svg { color: #205EA6; }
+
+/* Inline mini graphs in Max-Cut classification table */
+.mini-graph-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+.mini-graph-row svg {
+  display: block;
+  flex-shrink: 0;
+}
+.mini-graph-etc {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
