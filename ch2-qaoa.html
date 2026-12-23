@@ -116,12 +116,35 @@
   すると、位相の揃った最適解 \(|0101\rangle, |1010\rangle\) では周りの状態から流れ込んだ振幅が強め合い（<strong>建設的干渉</strong>）、逆向きの位相を持つ最悪解 \(|0000\rangle, |1111\rangle\) では打ち消し合います（<strong>破壊的干渉</strong>）。
 </p>
 
+<h2>回路の読み方: 確率表示ブロックから期待カット数を 3 秒で読む</h2>
+
+<p>
+  いよいよ 4 頂点リング全体の QAOA 回路を動かしますが、その前に<strong>回路の右端から期待カット数を一瞬で読み取るコツ</strong>を押さえておきましょう。
+  2.1 節で見たように、グラフ全体のカット数は「各辺が切れているか（0 か 1）」の足し算 \(\sum\) です。そのため、<strong>全体の期待カット数は、各辺が切れる確率を足し合わせたもの（期待値の線形性）</strong>に厳密に一致します。
+  <label for="sn-c2-tutor-read" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-read" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>手計算ワーク 2 は 1〜2 分が目安です。「16 状態全部を足さなくても、辺 1 本のカット確率を 4 倍すれば期待値が出る」という見方をハンズオン直前に揃えておくと、直後の 4 qubit 回路も第 3 章（32 qubit）も一気に読みやすくなります。</span>
+</p>
+
+<p>
+  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て、違う色になる確率 \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
+</p>
+
+<div class="work-box">
+  <div class="work-title">手計算ワーク 2: 確率表示ブロックから暗算 3 秒で期待値を出す</div>
+  <p style="margin:6px 0;">辺 <code>q0-q1</code> の <probability-display></probability-display> 確率表示ブロック が \(P(00)=12.5\%\)、\(P(01)=37.5\%\)、\(P(10)=37.5\%\)、\(P(11)=12.5\%\) でした。4 辺合計の期待カット数はいくつでしょうか。</p>
+  <div class="calc-input-row">
+    <label for="w2-ans" style="font-size:14px; font-weight:700;">期待カット数 =</label>
+    <input id="w2-ans" type="number" step="0.1" placeholder="例: 3.0" />
+    <button type="button" onclick="checkW2()">答え合わせ</button>
+  </div>
+  <div id="w2-fb" class="calc-feedback"></div>
+</div>
+
 <h2>ハンズオン 2-1: 本物の Qni WebGPU 回路で 4 qubit QAOA を動かす</h2>
 
 <p>
   それでは、<rzz-gate></rzz-gate> ゲートとブロック枠（<strong>初期化</strong>・<strong>コスト層</strong>・<strong>ミキサー層</strong>）を使って、4 頂点リング全体の QAOA 回路を動かしましょう。
   1 辺が 1 列に縮んだおかげで、4 頂点リング全体がスクロールなしで一望できます。
-  右端の 2 つの <probability-display></probability-display> 確率表示ブロック を見れば、<a href="ch2-maxcut.html">2.1 節</a>の手計算ワーク 2 と同じく暗算 3 秒で期待カット数を読み取れます。
+  右端の 2 つの <probability-display></probability-display> 確率表示ブロック を見れば、すぐ上の暗算テクニックどおり 3 秒で期待カット数を読み取れます。
   <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者にはパレットから振幅表示ブロックをコスト層直後へドラッグしてもらい、「2.2 節のインタラクティブラボと同じ現象が本物の量子回路でも起きている」と実感させてください。</span>
 </p>
 
@@ -171,6 +194,9 @@
   <orbit-prompt
     cloze="ミキサー層ではすべての量子ビットに {Rx(β)} ゲートをかけ、1 ビット違いの隣り合う状態を混ぜて干渉を起こす"
   ></orbit-prompt>
+  <orbit-prompt
+    cloze="期待値の線形性を使うと、対称な 4 頂点リングの期待カット数は、隣接する 2 ビットのカット確率 P(01) + P(10) を {4 倍} するだけで厳密に求められる"
+  ></orbit-prompt>
 </orbit-reviewarea>
 
 <script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
@@ -180,5 +206,18 @@
     </main>
   </div>
 </div>
+<script>
+function checkW2() {
+  const v = parseFloat(document.getElementById('w2-ans').value);
+  const fb = document.getElementById('w2-fb');
+  if (Math.abs(v - 3.0) < 0.01) {
+    fb.style.color = '#24837b';
+    fb.textContent = '正解です。0.75 × 4 = 3.0 本になります。';
+  } else {
+    fb.style.color = '#af3029';
+    fb.textContent = 'ヒント: P(01) + P(10) = 0.75 を 4 辺分掛けます。';
+  }
+}
+</script>
 </body>
 </html>

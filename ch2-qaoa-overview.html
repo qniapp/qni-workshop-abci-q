@@ -122,6 +122,23 @@
   このように、角度パラメータ \((\gamma, \beta)\) という 2 つの「つまみ」を古典側で調整しながら、量子回路から良い答えが出る確率を高めていく方式を<strong>変分量子アルゴリズム</strong>と呼びます。
 </p>
 
+<h3>古典側でのスコア評価: 測定結果から平均カット数を求める</h3>
+
+<p>
+  上の図のステップ 4〜5 で古典側が行っているのは、QPU から何度も測定（ショット）して得られたビット列のカット数を平均し、「今の角度 \((\gamma, \beta)\) は何点か？」を採点する作業です。実際に 4 ショット分の平均カット数を手で計算してみましょう。
+</p>
+
+<div class="work-box">
+  <div class="work-title">手計算ワーク 1: 4 ショットの平均カット数を求める</div>
+  <p style="margin:6px 0;">4 頂点リングで、<code>0101</code>（4 本）、<code>0011</code>（2 本）、<code>1010</code>（4 本）、<code>0000</code>（0 本）が 1 回ずつ出ました。平均カット数はいくつでしょうか。</p>
+  <div class="calc-input-row">
+    <label for="w1-ans" style="font-size:14px; font-weight:700;">平均カット数 =</label>
+    <input id="w1-ans" type="number" step="0.1" placeholder="例: 2.5" />
+    <button type="button" onclick="checkW1()">答え合わせ</button>
+  </div>
+  <div id="w1-fb" class="calc-feedback"></div>
+</div>
+
 <h2>3 ステップで起きる「位相マーク → 干渉 → 確率の増幅」</h2>
 
 <p>
@@ -334,6 +351,18 @@ function updateLab() {
   document.getElementById('edge-bars').innerHTML = edgeP.map((p, idx) => `<div style="margin-bottom:5px;"><div style="display:flex; justify-content:space-between;"><span>|${labels[idx]}⟩</span><span>${(p*100).toFixed(1)}%</span></div><div style="background:#e6e4d9; height:7px; border-radius:4px; overflow:hidden;"><div style="width:${(p*100).toFixed(1)}%; background:${colors[idx]}; height:100%;"></div></div></div>`).join("") + `<div style="margin-top:6px; padding-top:6px; border-top:1px solid #dad8ce; font-weight:700; color:#24837b;">カット確率 = ${edgeCutProb.toFixed(1)}%</div>`;
 }
 updateLab();
+
+function checkW1() {
+  const v = parseFloat(document.getElementById('w1-ans').value);
+  const fb = document.getElementById('w1-fb');
+  if (Math.abs(v - 2.5) < 0.01) {
+    fb.style.color = '#24837b';
+    fb.textContent = '正解です。(4 + 2 + 4 + 0) / 4 = 2.5 本です。';
+  } else {
+    fb.style.color = '#af3029';
+    fb.textContent = 'もう一度計算してみてください。(4 + 2 + 4 + 0) ÷ 4 です。';
+  }
+}
 </script>
 </body>
 </html>

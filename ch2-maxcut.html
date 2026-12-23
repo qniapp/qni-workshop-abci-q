@@ -293,7 +293,7 @@
   そのため実用では、完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA は、まさにその近似解を狙う量子アルゴリズムです。
 </p>
 
-<h2>数学的な表し方と、期待カット数の暗算テクニック</h2>
+<h2>カット数を数式で表す</h2>
 
 <p>
   ここからは、このパズルを量子コンピュータへ渡せるように<strong>数字と数式</strong>へ翻訳していきます。
@@ -485,60 +485,27 @@
 </figure>
 
 <p>
-  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの期待カット数は \(0.5 \times 4 = 2.0\) 本になります。QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
+  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの平均カット数は \(0.5 \times 4 = 2.0\) 本になります。次の <a href="ch2-qaoa-overview.html">2.2 節</a> で学ぶ QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
 </p>
-
-<h3>期待カット数の暗算テクニック</h3>
-
-<p>
-  量子コンピュータは測定のたびに確率的に 1 つのビット列を出力します。まずは 4 回の測定結果から平均カット数を手で計算してみましょう。
-  <label for="sn-mc-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>手計算ワーク 1・2 は合わせて 3 分が目安です。ここで「16 状態全部を足さなくても、辺 1 本のカット確率を 4 倍すれば期待値が出る」という見方を全員で揃えておくと、2.3 節や第 3 章（32 量子ビット）の読み取りが一気に楽になります。</span>
-</p>
-
-<div class="work-box">
-  <div class="work-title">手計算ワーク 1: 4 ショットの平均カット数を求める</div>
-  <p style="margin:6px 0;">4 頂点リングで、<code>0101</code>（4 本）、<code>0011</code>（2 本）、<code>1010</code>（4 本）、<code>0000</code>（0 本）が 1 回ずつ出ました。平均カット数はいくつでしょうか。</p>
-  <div class="calc-input-row">
-    <label for="w1-ans" style="font-size:14px; font-weight:700;">平均カット数 =</label>
-    <input id="w1-ans" type="number" step="0.1" placeholder="例: 2.5" />
-    <button type="button" onclick="checkW1()">答え合わせ</button>
-  </div>
-  <div id="w1-fb" class="calc-feedback"></div>
-</div>
-
-<p>
-  ところが状態数が増えると、全状態の確率を足し上げるのは大変です。そこで先ほどの \(\sum\)（辺ごとの足し算）がそのまま活きます。<strong>全体の期待カット数は、各辺が切れる確率を足し合わせたもの（期待値の線形性）</strong>に厳密に一致します。
-  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て、違う色になる確率 \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
-</p>
-
-<div class="work-box">
-  <div class="work-title">手計算ワーク 2: 確率表示ブロックから暗算 3 秒で期待値を出す</div>
-  <p style="margin:6px 0;">辺 <code>q0-q1</code> の <probability-display></probability-display> 確率表示ブロック が \(P(00)=12.5\%\)、\(P(01)=37.5\%\)、\(P(10)=37.5\%\)、\(P(11)=12.5\%\) でした。4 辺合計の期待カット数はいくつでしょうか。</p>
-  <div class="calc-input-row">
-    <label for="w2-ans" style="font-size:14px; font-weight:700;">期待カット数 =</label>
-    <input id="w2-ans" type="number" step="0.1" placeholder="例: 3.0" />
-    <button type="button" onclick="checkW2()">答え合わせ</button>
-  </div>
-  <div id="w2-fb" class="calc-feedback"></div>
-</div>
 
 <h2>クイズ</h2>
 
 <orbit-reviewarea color="brown">
   <orbit-prompt
     question="Max-Cut 問題で最大化したい量（カット数）とは何ですか？"
-    answer="頂点を 2 色（青とオレンジ）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
+    answer="与えられたグラフの頂点を 2 色（青とオレンジ）に塗り分けたとき、異なる色どうしを結ぶ辺の本数"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="辺が複雑に入り組んだグラフの Max-Cut 問題が全探索で難しいのはなぜですか？"
+    answer="塗り分けの総数が頂点数 n に対して 2^n 通りと指数関数的に増え、NP 完全問題に分類されるため"
   ></orbit-prompt>
   <orbit-prompt
     question="辺 (u, v) の両端を +1（青=0）と -1（オレンジ=1）に置き換えて掛け算したとき、辺が切れる場合と切れない場合の積はそれぞれいくつですか？"
     answer="辺が切れる（違う色）ときは -1、切れない（同じ色）ときは +1"
   ></orbit-prompt>
   <orbit-prompt
-    question="4 頂点リングをランダムに塗り分けたとき、期待カット数は何本になりますか？"
+    question="4 頂点リングをランダムに塗り分けたとき、平均カット数は何本になりますか？"
     answer="2.0 本（4 本の各辺がそれぞれ 50% の確率で切れるため 0.5 × 4 = 2.0）"
-  ></orbit-prompt>
-  <orbit-prompt
-    cloze="期待値の線形性を使うと、対称な 4 頂点リングの期待カット数は、隣接する 2 ビットのカット確率 P(01) + P(10) を {4 倍} するだけで厳密に求められる"
   ></orbit-prompt>
 </orbit-reviewarea>
 
@@ -590,29 +557,6 @@ function toggleNode(i) {
   renderMaxCut();
 }
 renderMaxCut();
-
-function checkW1() {
-  const v = parseFloat(document.getElementById('w1-ans').value);
-  const fb = document.getElementById('w1-fb');
-  if (Math.abs(v - 2.5) < 0.01) {
-    fb.style.color = '#24837b';
-    fb.textContent = '正解です。(4 + 2 + 4 + 0) / 4 = 2.5 本です。';
-  } else {
-    fb.style.color = '#af3029';
-    fb.textContent = 'もう一度計算してみてください。(4 + 2 + 4 + 0) ÷ 4 です。';
-  }
-}
-function checkW2() {
-  const v = parseFloat(document.getElementById('w2-ans').value);
-  const fb = document.getElementById('w2-fb');
-  if (Math.abs(v - 3.0) < 0.01) {
-    fb.style.color = '#24837b';
-    fb.textContent = '正解です。0.75 × 4 = 3.0 本になります。';
-  } else {
-    fb.style.color = '#af3029';
-    fb.textContent = 'ヒント: P(01) + P(10) = 0.75 を 4 辺分掛けます。';
-  }
-}
 </script>
 </body>
 </html>
