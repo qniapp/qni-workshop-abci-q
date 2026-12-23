@@ -320,8 +320,8 @@ details p { margin: 10px 0 0; font-size: 15px; color: #3a3936; }
 
 /* Interactive QAOA Lab & Max-Cut Explorer */
 .qaoa-lab, .maxcut-lab {
-  clear: both; width: 100%; max-width: var(--prose-width, 600px); background: #ffffff;
-  border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin: 22px 0;
+  clear: both; width: 100%; max-width: var(--prose-width, 600px); background: transparent;
+  border: none; border-radius: 0; padding: 8px 0; margin: 24px 0;
   box-sizing: border-box;
 }
 .maxcut-grid {

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>第 2 章 2.1: Max-Cut 問題とは？ | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223c" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223c"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261223d" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261223d"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -71,23 +71,28 @@
 </p>
 
 <figure class="static-diagram">
-  <svg viewBox="0 0 600 120" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
-    <rect x="6" y="6" width="588" height="108" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="116" y="27" text-anchor="middle" font-size="12" font-weight="700" fill="#100f0f">お題（入力）: 未着色のグラフ</text>
-    <line x1="80" y1="46" x2="152" y2="46" stroke="#878580" stroke-width="2.5"/>
-    <line x1="152" y1="46" x2="152" y2="96" stroke="#878580" stroke-width="2.5"/>
-    <line x1="152" y1="96" x2="80" y2="96" stroke="#878580" stroke-width="2.5"/>
-    <line x1="80" y1="96" x2="80" y2="46" stroke="#878580" stroke-width="2.5"/>
-    <circle cx="80" cy="46" r="11" fill="#fffcf0" stroke="#575653" stroke-width="2.2"/>
-    <circle cx="152" cy="46" r="11" fill="#fffcf0" stroke="#575653" stroke-width="2.2"/>
-    <circle cx="152" cy="96" r="11" fill="#fffcf0" stroke="#575653" stroke-width="2.2"/>
-    <circle cx="80" cy="96" r="11" fill="#fffcf0" stroke="#575653" stroke-width="2.2"/>
+  <svg viewBox="0 0 600 156" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <pattern id="mc-dots-1" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="156" fill="url(#mc-dots-1)"/>
+    <text x="108" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#100f0f">お題: 未着色のグラフ</text>
+    <line x1="66" y1="54" x2="150" y2="54" stroke="#878580" stroke-width="2.8"/>
+    <line x1="150" y1="54" x2="150" y2="122" stroke="#878580" stroke-width="2.8"/>
+    <line x1="150" y1="122" x2="66" y2="122" stroke="#878580" stroke-width="2.8"/>
+    <line x1="66" y1="122" x2="66" y2="54" stroke="#878580" stroke-width="2.8"/>
+    <circle cx="66" cy="54" r="13" fill="#fffcf0" stroke="#575653" stroke-width="2.4"/>
+    <circle cx="150" cy="54" r="13" fill="#fffcf0" stroke="#575653" stroke-width="2.4"/>
+    <circle cx="150" cy="122" r="13" fill="#fffcf0" stroke="#575653" stroke-width="2.4"/>
+    <circle cx="66" cy="122" r="13" fill="#fffcf0" stroke="#575653" stroke-width="2.4"/>
 
-    <line x1="226" y1="20" x2="226" y2="100" stroke="#e6e4d9" stroke-width="1.5"/>
-    <text x="246" y="34" font-size="12" font-weight="700" fill="#100f0f">ルール</text>
-    <text x="246" y="57" font-size="11.5" fill="#575653">・頂点と辺のつながりは最初から固定</text>
-    <text x="246" y="77" font-size="11.5" fill="#af3029">・斜めの線など、辺を新しく引いたり消したりは不可</text>
-    <text x="246" y="97" font-size="11.5" font-weight="700" fill="#205ea6">・できるのは「各頂点を青かオレンジに塗る」ことだけ</text>
+    <line x1="214" y1="16" x2="214" y2="140" stroke="#dad8ce" stroke-width="1.5"/>
+    <text x="236" y="34" font-size="14.5" font-weight="700" fill="#100f0f">ルール</text>
+    <text x="236" y="66" font-size="13.5" fill="#403e3c">・頂点と辺のつながりは最初から固定</text>
+    <text x="236" y="96" font-size="13.5" fill="#af3029">・斜めの線など、辺の追加や削除は不可</text>
+    <text x="236" y="126" font-size="13.5" font-weight="700" fill="#205ea6">・できるのは「各頂点を青か橙に塗る」だけ</text>
   </svg>
   <figcaption>図 2-1: Max-Cut 問題のお題として与えられる未着色のグラフとルール。</figcaption>
 </figure>
@@ -98,45 +103,53 @@
 </p>
 
 <figure class="static-diagram">
-  <svg viewBox="0 0 600 185" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <svg viewBox="0 0 600 184" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <pattern id="mc-dots-2" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="184" fill="url(#mc-dots-2)"/>
+    <!-- Subtle optimal tint -->
+    <rect x="404" y="4" width="192" height="176" rx="8" fill="#205ea6" fill-opacity="0.06"/>
+    <line x1="200" y1="16" x2="200" y2="168" stroke="#dad8ce" stroke-width="1"/>
+    <line x1="400" y1="16" x2="400" y2="168" stroke="#dad8ce" stroke-width="1"/>
+
     <!-- Panel 1: All Blue (Cut 0) -->
-    <rect x="6" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="98" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#af3029">最悪解（カット 0 本）</text>
-    <line x1="60" y1="62" x2="136" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
-    <line x1="136" y1="62" x2="136" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
-    <line x1="136" y1="134" x2="60" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
-    <line x1="60" y1="134" x2="60" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
+    <text x="100" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">最悪解（カット 0 本）</text>
+    <line x1="60" y1="62" x2="140" y2="62" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="140" y1="62" x2="140" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="140" y1="136" x2="60" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="60" y1="136" x2="60" y2="62" stroke="#b7b5ac" stroke-width="2.6"/>
     <circle cx="60" cy="62" r="14" fill="#205ea6"/>
-    <circle cx="136" cy="62" r="14" fill="#205ea6"/>
-    <circle cx="136" cy="134" r="14" fill="#205ea6"/>
-    <circle cx="60" cy="134" r="14" fill="#205ea6"/>
-    <text x="98" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">すべての辺が同じ色どうし</text>
+    <circle cx="140" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="140" cy="136" r="14" fill="#205ea6"/>
+    <circle cx="60" cy="136" r="14" fill="#205ea6"/>
+    <text x="100" y="168" text-anchor="middle" font-size="11.5" fill="#6f6e69">すべての辺が同じ色どうし</text>
 
     <!-- Panel 2: Half & Half (Cut 2) -->
-    <rect x="208" y="8" width="184" height="168" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="300" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">中間解（カット 2 本）</text>
-    <line x1="262" y1="62" x2="338" y2="62" stroke="#b7b5ac" stroke-width="2.5"/>
-    <line x1="338" y1="62" x2="338" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <line x1="338" y1="134" x2="262" y2="134" stroke="#b7b5ac" stroke-width="2.5"/>
-    <line x1="262" y1="134" x2="262" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <circle cx="262" cy="62" r="14" fill="#205ea6"/>
-    <circle cx="338" cy="62" r="14" fill="#205ea6"/>
-    <circle cx="338" cy="134" r="14" fill="#bc5215"/>
-    <circle cx="262" cy="134" r="14" fill="#bc5215"/>
-    <text x="300" y="166" text-anchor="middle" font-size="11" fill="#6f6e69">左右の 2 辺だけが切れる</text>
+    <text x="300" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#575653">中間解（カット 2 本）</text>
+    <line x1="260" y1="62" x2="340" y2="62" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="340" y1="62" x2="340" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="340" y1="136" x2="260" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="260" y1="136" x2="260" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="260" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="340" cy="62" r="14" fill="#205ea6"/>
+    <circle cx="340" cy="136" r="14" fill="#bc5215"/>
+    <circle cx="260" cy="136" r="14" fill="#bc5215"/>
+    <text x="300" y="168" text-anchor="middle" font-size="11.5" fill="#6f6e69">左右の 2 辺だけが切れる</text>
 
     <!-- Panel 3: Alternating (Cut 4) -->
-    <rect x="410" y="8" width="184" height="168" rx="10" fill="#eff6ff" stroke="#205ea6" stroke-width="1.5"/>
-    <text x="502" y="29" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">最適解（カット 4 本）</text>
-    <line x1="464" y1="62" x2="540" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <line x1="540" y1="62" x2="540" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <line x1="540" y1="134" x2="464" y2="134" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <line x1="464" y1="134" x2="464" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <circle cx="464" cy="62" r="14" fill="#205ea6"/>
+    <text x="500" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">最適解（カット 4 本）</text>
+    <line x1="460" y1="62" x2="540" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="540" y1="62" x2="540" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="540" y1="136" x2="460" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="460" y1="136" x2="460" y2="62" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <circle cx="460" cy="62" r="14" fill="#205ea6"/>
     <circle cx="540" cy="62" r="14" fill="#bc5215"/>
-    <circle cx="540" cy="134" r="14" fill="#205ea6"/>
-    <circle cx="464" cy="134" r="14" fill="#bc5215"/>
-    <text x="502" y="166" text-anchor="middle" font-size="11" fill="#205ea6">4 辺すべてが切れる！</text>
+    <circle cx="540" cy="136" r="14" fill="#205ea6"/>
+    <circle cx="460" cy="136" r="14" fill="#bc5215"/>
+    <text x="500" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">4 辺すべてが切れる！</text>
   </svg>
   <figcaption>図 2-2: 4 頂点リング（C4）を青とオレンジに塗り分けた例。緑の破線が「カットされた辺」を表す。</figcaption>
 </figure>
@@ -153,6 +166,12 @@
 <div class="maxcut-lab">
   <div class="maxcut-grid">
     <svg id="mc-svg" viewBox="0 0 220 185" width="220" style="display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <defs>
+        <pattern id="mc-dots-lab" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="220" height="185" fill="url(#mc-dots-lab)"/>
       <line id="mc-e0" x1="58" y1="44" x2="162" y2="44" stroke="#b7b5ac" stroke-width="3"/>
       <line id="mc-e1" x1="162" y1="44" x2="162" y2="140" stroke="#b7b5ac" stroke-width="3"/>
       <line id="mc-e2" x1="162" y1="140" x2="58" y2="140" stroke="#b7b5ac" stroke-width="3"/>
@@ -307,46 +326,51 @@
 </p>
 
 <figure class="static-diagram">
-  <svg viewBox="0 0 600 155" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <svg viewBox="0 0 600 156" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <pattern id="mc-dots-3" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="156" fill="url(#mc-dots-3)"/>
+
     <!-- Left: Color graph -->
-    <rect x="6" y="8" width="210" height="138" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="111" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">青とオレンジの塗り分け</text>
+    <text x="111" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#403e3c">青とオレンジの塗り分け</text>
     <line x1="74" y1="54" x2="148" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="148" y1="54" x2="148" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="148" y1="116" x2="74" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="74" y1="116" x2="74" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="148" y1="54" x2="148" y2="120" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="148" y1="120" x2="74" y2="120" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="74" y1="120" x2="74" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
     <circle cx="74" cy="54" r="13" fill="#205ea6"/>
     <circle cx="148" cy="54" r="13" fill="#bc5215"/>
-    <circle cx="148" cy="116" r="13" fill="#205ea6"/>
-    <circle cx="74" cy="116" r="13" fill="#bc5215"/>
-    <text x="51" y="58" text-anchor="end" font-size="11" fill="#6f6e69">q0</text>
-    <text x="171" y="58" text-anchor="start" font-size="11" fill="#6f6e69">q1</text>
-    <text x="171" y="120" text-anchor="start" font-size="11" fill="#6f6e69">q2</text>
-    <text x="51" y="120" text-anchor="end" font-size="11" fill="#6f6e69">q3</text>
+    <circle cx="148" cy="120" r="13" fill="#205ea6"/>
+    <circle cx="74" cy="120" r="13" fill="#bc5215"/>
+    <text x="51" y="58" text-anchor="end" font-size="11.5" fill="#6f6e69">q0</text>
+    <text x="171" y="58" text-anchor="start" font-size="11.5" fill="#6f6e69">q1</text>
+    <text x="171" y="124" text-anchor="start" font-size="11.5" fill="#6f6e69">q2</text>
+    <text x="51" y="124" text-anchor="end" font-size="11.5" fill="#6f6e69">q3</text>
 
     <!-- Middle arrow & legend -->
-    <line x1="230" y1="78" x2="294" y2="78" stroke="#575653" stroke-width="2.2"/>
-    <polygon points="294,72 306,78 294,84" fill="#575653"/>
-    <circle cx="246" cy="52" r="7" fill="#205ea6"/>
-    <text x="258" y="56" font-size="11.5" font-weight="700" fill="#205ea6">= 0</text>
-    <circle cx="246" cy="104" r="7" fill="#bc5215"/>
-    <text x="258" y="108" font-size="11.5" font-weight="700" fill="#bc5215">= 1</text>
+    <line x1="226" y1="84" x2="292" y2="84" stroke="#575653" stroke-width="2.2"/>
+    <polygon points="292,78 304,84 292,90" fill="#575653"/>
+    <circle cx="242" cy="56" r="7" fill="#205ea6"/>
+    <text x="255" y="60" font-size="12" font-weight="700" fill="#205ea6">= 0</text>
+    <circle cx="242" cy="112" r="7" fill="#bc5215"/>
+    <text x="255" y="116" font-size="12" font-weight="700" fill="#bc5215">= 1</text>
 
     <!-- Right: Bit-labeled graph + bitstring -->
-    <rect x="318" y="8" width="276" height="138" rx="10" fill="#eff6ff" stroke="#205ea6" stroke-width="1.4"/>
-    <text x="456" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#205ea6">数字（ビット列）で表したもの</text>
-    <line x1="364" y1="54" x2="432" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="432" y1="54" x2="432" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="432" y1="116" x2="364" y2="116" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <line x1="364" y1="116" x2="364" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
-    <circle cx="364" cy="54" r="13" fill="#205ea6"/><text x="364" y="58" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <circle cx="432" cy="54" r="13" fill="#bc5215"/><text x="432" y="58" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
-    <circle cx="432" cy="116" r="13" fill="#205ea6"/><text x="432" y="120" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <circle cx="364" cy="116" r="13" fill="#bc5215"/><text x="364" y="120" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <text x="456" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">数字（ビット列）で表したもの</text>
+    <line x1="360" y1="54" x2="430" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="430" y1="54" x2="430" y2="120" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="430" y1="120" x2="360" y2="120" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <line x1="360" y1="120" x2="360" y2="54" stroke="#24837b" stroke-width="2.8" stroke-dasharray="4,3"/>
+    <circle cx="360" cy="54" r="13" fill="#205ea6"/><text x="360" y="58" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">0</text>
+    <circle cx="430" cy="54" r="13" fill="#bc5215"/><text x="430" y="58" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text>
+    <circle cx="430" cy="120" r="13" fill="#205ea6"/><text x="430" y="124" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">0</text>
+    <circle cx="360" cy="120" r="13" fill="#bc5215"/><text x="360" y="124" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">1</text>
 
-    <text x="520" y="72" text-anchor="middle" font-size="11" fill="#575653">ビット列 z</text>
-    <rect x="470" y="80" width="100" height="32" rx="6" fill="#fffcf0" stroke="#205ea6" stroke-width="1.2"/>
-    <text x="520" y="102" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#100f0f">0101</text>
+    <text x="524" y="74" text-anchor="middle" font-size="11.5" fill="#575653">ビット列 z</text>
+    <rect x="474" y="82" width="100" height="34" rx="6" fill="#fffcf0" stroke="#205ea6" stroke-width="1.3"/>
+    <text x="524" y="105" text-anchor="middle" font-family="monospace" font-size="18" font-weight="700" fill="#100f0f">0101</text>
   </svg>
   <figcaption>図 2-3: 青を 0、オレンジを 1 に割り当てると、グラフの塗り分けを 4 桁のビット列 <code>0101</code> として表せる。</figcaption>
 </figure>
@@ -365,64 +389,68 @@
 </ol>
 
 <figure class="static-diagram">
-  <svg viewBox="0 0 600 228" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
-    <!-- Card 1: 0 - 0 -->
-    <rect x="4" y="6" width="142" height="214" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="75" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">青 − 青（0, 0）</text>
+  <svg viewBox="0 0 600 220" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <pattern id="mc-dots-4" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="220" fill="url(#mc-dots-4)"/>
+    <!-- Subtle tint on the 2 cut columns -->
+    <rect x="302" y="4" width="294" height="212" rx="8" fill="#24837b" fill-opacity="0.06"/>
+    <line x1="150" y1="14" x2="150" y2="206" stroke="#dad8ce" stroke-width="1"/>
+    <line x1="300" y1="14" x2="300" y2="206" stroke="#dad8ce" stroke-width="1"/>
+    <line x1="450" y1="14" x2="450" y2="206" stroke="#c8e4e0" stroke-width="1"/>
+
+    <!-- Col 1: 0 - 0 -->
+    <text x="75" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">青 − 青（0, 0）</text>
     <line x1="42" y1="58" x2="108" y2="58" stroke="#b7b5ac" stroke-width="3"/>
     <circle cx="42" cy="58" r="14" fill="#205ea6"/><text x="42" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
     <circle cx="108" cy="58" r="14" fill="#205ea6"/><text x="108" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <text x="42" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
-    <text x="75" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
-    <text x="108" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
-    <line x1="20" y1="100" x2="130" y2="100" stroke="#e6e4d9"/>
-    <text x="75" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
-    <text x="75" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
+    <text x="42" y="88" text-anchor="middle" font-size="11.5" fill="#205ea6">+1</text>
+    <text x="75" y="88" text-anchor="middle" font-size="11.5" fill="#6f6e69">×</text>
+    <text x="108" y="88" text-anchor="middle" font-size="11.5" fill="#205ea6">+1</text>
+    <text x="75" y="118" text-anchor="middle" font-size="12" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
+    <text x="75" y="144" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
     <rect x="13" y="162" width="124" height="30" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
     <text x="75" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">0 点（切れない）</text>
 
-    <!-- Card 2: 1 - 1 -->
-    <rect x="154" y="6" width="142" height="214" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="225" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">橙 − 橙（1, 1）</text>
+    <!-- Col 2: 1 - 1 -->
+    <text x="225" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#575653">橙 − 橙（1, 1）</text>
     <line x1="192" y1="58" x2="258" y2="58" stroke="#b7b5ac" stroke-width="3"/>
     <circle cx="192" cy="58" r="14" fill="#bc5215"/><text x="192" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
     <circle cx="258" cy="58" r="14" fill="#bc5215"/><text x="258" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
-    <text x="192" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
-    <text x="225" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
-    <text x="258" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
-    <line x1="170" y1="100" x2="280" y2="100" stroke="#e6e4d9"/>
-    <text x="225" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
-    <text x="225" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
+    <text x="192" y="88" text-anchor="middle" font-size="11.5" fill="#bc5215">−1</text>
+    <text x="225" y="88" text-anchor="middle" font-size="11.5" fill="#6f6e69">×</text>
+    <text x="258" y="88" text-anchor="middle" font-size="11.5" fill="#bc5215">−1</text>
+    <text x="225" y="118" text-anchor="middle" font-size="12" fill="#575653">積 = <tspan font-weight="700" fill="#100f0f">+1</tspan></text>
+    <text x="225" y="144" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (+1)) / 2</text>
     <rect x="163" y="162" width="124" height="30" rx="6" fill="#f2f0e5" stroke="#dad8ce"/>
     <text x="225" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">0 点（切れない）</text>
 
-    <!-- Card 3: 0 - 1 -->
-    <rect x="304" y="6" width="142" height="214" rx="10" fill="#eff6ff" stroke="#24837b" stroke-width="1.4"/>
-    <text x="375" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">青 − 橙（0, 1）</text>
+    <!-- Col 3: 0 - 1 -->
+    <text x="375" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#24837b">青 − 橙（0, 1）</text>
     <line x1="342" y1="58" x2="408" y2="58" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <circle cx="342" cy="58" r="14" fill="#205ea6"/><text x="342" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
     <circle cx="408" cy="58" r="14" fill="#bc5215"/><text x="408" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
-    <text x="342" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
-    <text x="375" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
-    <text x="408" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
-    <line x1="320" y1="100" x2="430" y2="100" stroke="#c8e4e0"/>
-    <text x="375" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
-    <text x="375" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
+    <text x="342" y="88" text-anchor="middle" font-size="11.5" fill="#205ea6">+1</text>
+    <text x="375" y="88" text-anchor="middle" font-size="11.5" fill="#6f6e69">×</text>
+    <text x="408" y="88" text-anchor="middle" font-size="11.5" fill="#bc5215">−1</text>
+    <text x="375" y="118" text-anchor="middle" font-size="12" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
+    <text x="375" y="144" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
     <rect x="313" y="162" width="124" height="30" rx="6" fill="#24837b"/>
     <text x="375" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">1 点（切れる！）</text>
 
-    <!-- Card 4: 1 - 0 -->
-    <rect x="454" y="6" width="142" height="214" rx="10" fill="#eff6ff" stroke="#24837b" stroke-width="1.4"/>
-    <text x="525" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">橙 − 青（1, 0）</text>
+    <!-- Col 4: 1 - 0 -->
+    <text x="525" y="26" text-anchor="middle" font-size="12.5" font-weight="700" fill="#24837b">橙 − 青（1, 0）</text>
     <line x1="492" y1="58" x2="558" y2="58" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <circle cx="492" cy="58" r="14" fill="#bc5215"/><text x="492" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
     <circle cx="558" cy="58" r="14" fill="#205ea6"/><text x="558" y="62" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <text x="492" y="88" text-anchor="middle" font-size="11" fill="#bc5215">−1</text>
-    <text x="525" y="88" text-anchor="middle" font-size="11" fill="#6f6e69">×</text>
-    <text x="558" y="88" text-anchor="middle" font-size="11" fill="#205ea6">+1</text>
-    <line x1="470" y1="100" x2="580" y2="100" stroke="#c8e4e0"/>
-    <text x="525" y="120" text-anchor="middle" font-size="11.5" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
-    <text x="525" y="146" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
+    <text x="492" y="88" text-anchor="middle" font-size="11.5" fill="#bc5215">−1</text>
+    <text x="525" y="88" text-anchor="middle" font-size="11.5" fill="#6f6e69">×</text>
+    <text x="558" y="88" text-anchor="middle" font-size="11.5" fill="#205ea6">+1</text>
+    <text x="525" y="118" text-anchor="middle" font-size="12" fill="#575653">積 = <tspan font-weight="700" fill="#24837b">−1</tspan></text>
+    <text x="525" y="144" text-anchor="middle" font-size="11.5" fill="#575653">(1 − (−1)) / 2</text>
     <rect x="463" y="162" width="124" height="30" rx="6" fill="#24837b"/>
     <text x="525" y="181" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">1 点（切れる！）</text>
   </svg>
@@ -443,43 +471,49 @@
 
 <figure class="static-diagram">
   <svg viewBox="0 0 600 180" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <defs>
+      <pattern id="mc-dots-5" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#B7B5AC" opacity=".46"/>
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="600" height="180" fill="url(#mc-dots-5)"/>
+    <line x1="228" y1="14" x2="228" y2="166" stroke="#dad8ce" stroke-width="1.5"/>
+
     <!-- Left: 0011 graph with numbered edges -->
-    <rect x="6" y="8" width="218" height="164" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="115" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="#575653">具体例: z = 0011</text>
-    <line x1="72" y1="60" x2="158" y2="60" stroke="#b7b5ac" stroke-width="2.6"/>
-    <line x1="158" y1="60" x2="158" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
-    <line x1="158" y1="136" x2="72" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
-    <line x1="72" y1="136" x2="72" y2="60" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <text x="112" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#403e3c">具体例: z = 0011</text>
+    <line x1="70" y1="60" x2="154" y2="60" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="154" y1="60" x2="154" y2="136" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
+    <line x1="154" y1="136" x2="70" y2="136" stroke="#b7b5ac" stroke-width="2.6"/>
+    <line x1="70" y1="136" x2="70" y2="60" stroke="#24837b" stroke-width="3.2" stroke-dasharray="5,4"/>
     <!-- Edge badges -->
-    <text x="115" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#6f6e69">① 上辺</text>
-    <text x="170" y="102" text-anchor="start" font-size="11" font-weight="700" fill="#24837b">② 右辺</text>
-    <text x="115" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#6f6e69">③ 下辺</text>
-    <text x="60" y="102" text-anchor="end" font-size="11" font-weight="700" fill="#24837b">④ 左辺</text>
+    <text x="112" y="51" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">① 上辺</text>
+    <text x="166" y="102" text-anchor="start" font-size="11.5" font-weight="700" fill="#24837b">② 右辺</text>
+    <text x="112" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6f6e69">③ 下辺</text>
+    <text x="58" y="102" text-anchor="end" font-size="11.5" font-weight="700" fill="#24837b">④ 左辺</text>
     <!-- Nodes -->
-    <circle cx="72" cy="60" r="13" fill="#205ea6"/><text x="72" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <circle cx="158" cy="60" r="13" fill="#205ea6"/><text x="158" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
-    <circle cx="158" cy="136" r="13" fill="#bc5215"/><text x="158" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
-    <circle cx="72" cy="136" r="13" fill="#bc5215"/><text x="72" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="70" cy="60" r="13" fill="#205ea6"/><text x="70" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="154" cy="60" r="13" fill="#205ea6"/><text x="154" y="64" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">0</text>
+    <circle cx="154" cy="136" r="13" fill="#bc5215"/><text x="154" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
+    <circle cx="70" cy="136" r="13" fill="#bc5215"/><text x="70" y="140" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700">1</text>
 
     <!-- Right: Edge-by-edge sum -->
-    <rect x="238" y="8" width="356" height="164" rx="10" fill="#fffcf0" stroke="#dad8ce"/>
-    <text x="256" y="30" font-size="12" font-weight="700" fill="#575653">Σ（4 本の辺の点数を 1 本ずつ足す）</text>
+    <text x="248" y="30" font-size="13" font-weight="700" fill="#403e3c">Σ（4 本の辺の点数を 1 本ずつ足す）</text>
 
-    <text x="256" y="56" font-size="12" fill="#6f6e69">① 上辺（0 と 0）:  (1 − (+1)(+1)) / 2  =</text>
-    <text x="568" y="56" text-anchor="end" font-size="13" font-weight="700" fill="#6f6e69">0 点</text>
+    <text x="248" y="56" font-size="12.5" fill="#6f6e69">① 上辺（0 と 0）:  (1 − (+1)(+1)) / 2  =</text>
+    <text x="582" y="56" text-anchor="end" font-size="13.5" font-weight="700" fill="#6f6e69">0 点</text>
 
-    <text x="256" y="80" font-size="12" fill="#24837b">② 右辺（0 と 1）:  (1 − (+1)(−1)) / 2  =</text>
-    <text x="568" y="80" text-anchor="end" font-size="13" font-weight="700" fill="#24837b">1 点</text>
+    <text x="248" y="80" font-size="12.5" fill="#24837b">② 右辺（0 と 1）:  (1 − (+1)(−1)) / 2  =</text>
+    <text x="582" y="80" text-anchor="end" font-size="13.5" font-weight="700" fill="#24837b">1 点</text>
 
-    <text x="256" y="104" font-size="12" fill="#6f6e69">③ 下辺（1 と 1）:  (1 − (−1)(−1)) / 2  =</text>
-    <text x="568" y="104" text-anchor="end" font-size="13" font-weight="700" fill="#6f6e69">0 点</text>
+    <text x="248" y="104" font-size="12.5" fill="#6f6e69">③ 下辺（1 と 1）:  (1 − (−1)(−1)) / 2  =</text>
+    <text x="582" y="104" text-anchor="end" font-size="13.5" font-weight="700" fill="#6f6e69">0 点</text>
 
-    <text x="256" y="128" font-size="12" fill="#24837b">④ 左辺（1 と 0）:  (1 − (−1)(+1)) / 2  =</text>
-    <text x="568" y="128" text-anchor="end" font-size="13" font-weight="700" fill="#24837b">1 点</text>
+    <text x="248" y="128" font-size="12.5" fill="#24837b">④ 左辺（1 と 0）:  (1 − (−1)(+1)) / 2  =</text>
+    <text x="582" y="128" text-anchor="end" font-size="13.5" font-weight="700" fill="#24837b">1 点</text>
 
-    <line x1="254" y1="139" x2="578" y2="139" stroke="#dad8ce" stroke-width="1.5"/>
-    <text x="256" y="160" font-size="12.5" font-weight="700" fill="#100f0f">合計  C(0011)  =  0 + 1 + 0 + 1  =</text>
-    <text x="568" y="160" text-anchor="end" font-size="14" font-weight="700" fill="#205ea6">2 本</text>
+    <line x1="246" y1="140" x2="584" y2="140" stroke="#dad8ce" stroke-width="1.5"/>
+    <text x="248" y="162" font-size="13" font-weight="700" fill="#100f0f">合計  C(0011)  =  0 + 1 + 0 + 1  =</text>
+    <text x="582" y="162" text-anchor="end" font-size="14.5" font-weight="700" fill="#205ea6">2 本</text>
   </svg>
   <figcaption>図 2-5: 中間解 <code>0011</code> に対する \(\sum\) の計算。4 本の辺の点数を 1 本ずつ足すと、図で数えたカット数（2 本）とピタリと一致する。</figcaption>
 </figure>
