@@ -52,88 +52,176 @@
       <div class="page-title-block">
         <p class="section-label">第 1 部: NISQ（QAOA）</p>
         <h1>第 2 章 2.3: 4 qubit QAOA を回路で動かす</h1>
-        <p class="lede">コスト層とミキサー層を 1 つずつ量子ゲートへ分解し、本物の Qni WebGPU 回路で 4 頂点リングの Max-Cut を解きます。</p>
+        <p class="lede">頂点 2 個の最も単純なグラフから 1 ゲートずつ組み立て、本物の Qni WebGPU 回路で 4 頂点リングの Max-Cut の近似解を求めます。</p>
       </div>
       <div class="content-with-margin">
 
 <p>
   <a href="ch2-qaoa-overview.html">2.2 節</a>で掴んだ「コスト層＋ミキサー層」の仕組みを、実際の量子ゲートへ組み立てます。
-  まず 1 本の辺（2 量子ビット）から始め、4 頂点リング全体の QAOA 回路を動かします。
+  まず頂点 2 個（辺 1 本）の最も単純なグラフから始め、4 頂点リング全体の QAOA 回路を動かします。
+</p>
+
+<h2>まずは最小の例: 頂点 2 個・辺 1 本のグラフから考える</h2>
+
+<p>
+  いきなり 4 頂点の回路を組む前に、頂点が 2 個（<code>q0</code> と <code>q1</code>）、辺が 1 本だけの最も単純なグラフで Max-Cut を考えてみましょう。
+  塗り分け方は全部で \(2^2 = 4\) 通りしかなく、答えはひと目で分かります。
+  2 つの頂点を異なる色（青 <code>0</code> とオレンジ <code>1</code>）に塗り分けた <code>|01⟩</code> と <code>|10⟩</code> が <strong>1 本カットの最適解</strong>、同じ色の <code>|00⟩</code> と <code>|11⟩</code> が <strong>0 本の最悪解</strong> です。
+  <label for="sn-c2-endian" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-endian" class="margin-note__toggle margin-note__input" /><span class="margin-note">Qni WebGPU の表示ブロックは右端を q0 とするリトルエンディアン（|q1 q0⟩）で表記します。図 2-9 でも左の頂点を q1、右の頂点を q0 に揃えているため、色の並びとケットの 0/1 がそのまま一致します。</span>
+</p>
+
+<figure>
+  <svg viewBox="0 0 600 162" width="100%" role="img" aria-label="頂点2個・辺1本のグラフにおける4通りの塗り分け">
+    <defs>
+      <pattern id="dot-2q" width="10" height="10" patternUnits="userSpaceOnUse">
+        <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
+      </pattern>
+    </defs>
+    <rect width="600" height="162" fill="url(#dot-2q)"/>
+
+    <!-- Panel 1: |00> (0 cuts) -->
+    <text x="75" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#6f6e69">最悪解</text>
+    <line x1="42" y1="68" x2="108" y2="68" stroke="#c8c6bc" stroke-width="3"/>
+    <circle cx="42" cy="68" r="14" fill="#205ea6"/>
+    <circle cx="108" cy="68" r="14" fill="#205ea6"/>
+    <text x="42" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q1</text>
+    <text x="108" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q0</text>
+    <text x="75" y="110" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#100f0f">|00⟩</text>
+    <text x="75" y="132" text-anchor="middle" font-size="12" fill="#6f6e69">カット 0 本（同色）</text>
+
+    <!-- Panel 2: |01> (1 cut, optimal) -->
+    <text x="225" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">最適解</text>
+    <line x1="192" y1="68" x2="258" y2="68" stroke="#24837b" stroke-width="3" stroke-dasharray="5,4"/>
+    <circle cx="192" cy="68" r="14" fill="#205ea6"/>
+    <circle cx="258" cy="68" r="14" fill="#bc5215"/>
+    <text x="192" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q1</text>
+    <text x="258" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q0</text>
+    <text x="225" y="110" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#100f0f">|01⟩</text>
+    <text x="225" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">カット 1 本（異色）</text>
+
+    <!-- Panel 3: |10> (1 cut, optimal) -->
+    <text x="375" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">最適解</text>
+    <line x1="342" y1="68" x2="408" y2="68" stroke="#24837b" stroke-width="3" stroke-dasharray="5,4"/>
+    <circle cx="342" cy="68" r="14" fill="#bc5215"/>
+    <circle cx="408" cy="68" r="14" fill="#205ea6"/>
+    <text x="342" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q1</text>
+    <text x="408" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q0</text>
+    <text x="375" y="110" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#100f0f">|10⟩</text>
+    <text x="375" y="132" text-anchor="middle" font-size="12" font-weight="700" fill="#24837b">カット 1 本（異色）</text>
+
+    <!-- Panel 4: |11> (0 cuts) -->
+    <text x="525" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#6f6e69">最悪解</text>
+    <line x1="492" y1="68" x2="558" y2="68" stroke="#c8c6bc" stroke-width="3"/>
+    <circle cx="492" cy="68" r="14" fill="#bc5215"/>
+    <circle cx="558" cy="68" r="14" fill="#bc5215"/>
+    <text x="492" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q1</text>
+    <text x="558" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#fffcf0">q0</text>
+    <text x="525" y="110" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#100f0f">|11⟩</text>
+    <text x="525" y="132" text-anchor="middle" font-size="12" fill="#6f6e69">カット 0 本（同色）</text>
+  </svg>
+  <figcaption>図 2-9: 頂点 2 個・辺 1 本の最も単純なグラフにおける 4 通りの塗り分け。色が異なる <code>|01⟩</code> と <code>|10⟩</code> が最適解（カット 1 本）になる。</figcaption>
+</figure>
+
+<p>
+  この 2 頂点のグラフを QAOA で解く部品（コスト層とミキサー層）を作ってしまえば、あとはコスト層の部品を辺の本数ぶん、ミキサー層の部品を頂点数ぶん並べて角度を調整するだけで、4 頂点リングにもそのまま拡張できます。
 </p>
 
 <h2>コスト層の部品: 1 本の辺を CNOT − Rz(γ) − CNOT で作る</h2>
 
 <p>
-  コスト層の仕事は「辺でつながった 2 頂点が同じ色（<code>00</code>・<code>11</code>）なら \(-\gamma/2\)、違う色（<code>01</code>・<code>10</code>）なら \(+\gamma/2\) だけ位相を回す」ことでした。
+  コスト層の仕事は「辺でつながった 2 頂点が同じ色（<code>|00⟩</code>・<code>|11⟩</code>）なら \(-\gamma/2\)、違う色（<code>|01⟩</code>・<code>|10⟩</code>）なら \(+\gamma/2\) だけ位相を回す」ことです。
   この操作は、1 本の辺につき <strong>CNOT（<control-gate></control-gate> と <x-gate></x-gate>）→ <rz-gate></rz-gate>(\(\gamma\)) → CNOT</strong> の 3 ゲートで組めます。
   <label for="sn-c2-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>初心者は「なぜ最後に CNOT をもう 1 回かけるのか」で引っかかりやすいです。「位相だけを残してビットの値自体は元に戻す（アンコンピュート）」と強調すると腹落ちします。</span>
 </p>
 
 <ol>
-  <li><strong>1 回目の CNOT:</strong> 2 ビットの排他的論理和（XOR：同じ色なら <code>0</code>、違う色なら <code>1</code>）を下のビット <code>q1</code> へ写します。</li>
+  <li><strong>1 回目の CNOT:</strong> 制御ビット <code>q0</code> を使って、2 ビットの排他的論理和（XOR：同じ色なら <code>0</code>、違う色なら <code>1</code>）で下のビット <code>q1</code> を上書きします（\(q_1 \leftarrow q_0 \oplus q_1\)）。</li>
   <li><strong><rz-gate></rz-gate>(\(\gamma\)):</strong> <code>q1</code> が <code>0</code>（同じ色）なら \(-\gamma/2\)、<code>1</code>（違う色）なら \(+\gamma/2\) の位相を付けます。</li>
   <li><strong>2 回目の CNOT:</strong> <code>q1</code> を元の値へ戻します（<strong>アンコンピュート</strong>）。これでビット列は変えずに位相だけを残せます。</li>
 </ol>
 
 <table>
   <thead>
-    <tr><th>元の 2 ビット</th><th>辺は切れる？</th><th>1 回目 CNOT 後</th><th>Rz(\(\gamma\)) の位相</th><th>2 回目 CNOT 後</th></tr>
+    <tr><th>元の状態 \(|q_1 q_0\rangle\)</th><th>辺は切れる？</th><th>1 回目 CNOT 後</th><th>Rz(\(\gamma\)) の位相</th><th>2 回目 CNOT 後</th></tr>
   </thead>
   <tbody>
-    <tr><td>\(|00\rangle\)</td><td>切れない（同色）</td><td>\(|00\rangle\)</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|00\rangle\)</td></tr>
-    <tr><td>\(|01\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|01\rangle\)</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|01\rangle\)</td></tr>
-    <tr><td>\(|10\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|11\rangle\)</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|10\rangle\)</td></tr>
-    <tr><td>\(|11\rangle\)</td><td>切れない（同色）</td><td>\(|10\rangle\)</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|11\rangle\)</td></tr>
+    <tr><td>\(|00\rangle\)</td><td>切れない（同色）</td><td>\(|00\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|00\rangle\)</td></tr>
+    <tr><td>\(|01\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|11\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|01\rangle\)</td></tr>
+    <tr><td>\(|10\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|10\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|10\rangle\)</td></tr>
+    <tr><td>\(|11\rangle\)</td><td>切れない（同色）</td><td>\(|01\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|11\rangle\)</td></tr>
   </tbody>
 </table>
 
 <p>
-  実際に 2 量子ビット（1 辺だけ）の回路を Qni WebGPU で確かめてみましょう。
-  最初に <h-gate></h-gate> ゲートで 4 状態を均等に重ね合わせたあと、<code>CNOT - Rz(3π/4) - CNOT</code> を通して <amps-display></amps-display> 振幅表示ブロック で覗きます。
-  4 つの円の大きさ（確率 25%）はすべて同じまま、同色の \(|00\rangle, |11\rangle\) と異色の \(|01\rangle, |10\rangle\) で<strong>針の向きだけが逆方向へ開く</strong>のが見えます。
+  実際に 2 量子ビット（辺 1 本）の回路を Qni WebGPU で確かめてみましょう。
+  <strong>初期化</strong>ブロックで <h-gate></h-gate> ゲートをかけて 4 状態を均等に重ね合わせたあと、<strong>コスト層</strong>ブロックで <code>CNOT - Rz(3π/2) - CNOT</code> を通し、<amps-display></amps-display> 振幅表示ブロックで覗きます。
+  4 つの円の大きさ（確率 25%）はすべて同じまま、同色の \(|00\rangle, |11\rangle\) は右下（\(-135^\circ\)）、異色の \(|01\rangle, |10\rangle\) は左下（\(+135^\circ\)）へと<strong>針の向きだけが真下（\(180^\circ\)）を挟んで 90° ズレて開く</strong>のが見えます。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[1,&quot;Rz(3π/4)&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;,1],[1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;•&quot;,&quot;X&quot;],[1,&quot;Rz(3π/2)&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
   この 3 ゲートのかたまりは量子計算で頻出するため、まとめて <strong><rzz-gate></rzz-gate>(\(\gamma\)) ゲート</strong>（\(R_{ZZ}(\gamma) = e^{-i\frac{\gamma}{2} Z \otimes Z}\)）と呼びます。
-  Qni WebGPU では、同じ列の 2 本のワイヤへ <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
+  Qni WebGPU では、同じ列の 2 本のワイヤへ同じ角度の <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
+  下の回路と上の回路で、<amps-display></amps-display> 振幅表示ブロックの円と針がまったく同じになっていることを確かめてください。
 </p>
 
-<p>
-  リングの 4 辺すべてに <rzz-gate></rzz-gate>(\(\gamma\)) を順番にかけると、カット数が 4 本の最適解（\(|0101\rangle, |1010\rangle\)）には \(+2\gamma\)、2 本の中間解には \(0\)、0 本の最悪解（\(|0000\rangle, |1111\rangle\)）には \(-2\gamma\) の位相が乗ります。
-</p>
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/2)&quot;,&quot;Rzz(3π/2)&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ミキサー層の部品: 全ビットに Rx(β) をかけて干渉させる</h2>
 
 <p>
-  コスト層で位相を刻んだら、次はすべての量子ビットに <rx-gate></rx-gate>(\(\beta\)) ゲートを 1 つずつ並べます。
-  <rx-gate></rx-gate> ゲートは、各ビットの <code>0</code> と <code>1</code> を少しずつ混ぜる（1 ビット違いの隣の状態へ振幅を分け与える）働きをします。
-  <label for="sn-c2-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">初期状態 |+⟩⊗4 は X 軸の固有状態なので、コスト層が何もしない（γ=0）と Rx(β) をかけても確率は全く動きません。コスト層で位相のズレが生じたときだけ、Rx(β) が干渉を起こします。</span>
+  コスト層で位相を刻んだら、次はすべての量子ビットに <rx-gate></rx-gate>(\(\beta\)) ゲートを 1 つずつ並べて<strong>ミキサー層</strong>を作ります。
+  <rx-gate></rx-gate>(\(\beta\)) ゲートは \(R_x(\beta) = \cos(\beta/2)I - i\sin(\beta/2)X\) として各ビットの <code>0</code> と <code>1</code> を混ぜ合わせ、\(0 < \beta < 2\pi\) では主な寄与として 1 ビット違いの隣の状態へ振幅を \(-90^\circ\) 回しながら分け与えます（全ビットに同時適用するため、2 ビット以上の同時反転の寄与も加わります）。
+  <label for="sn-c2-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">初期状態 \(|+\rangle^{\otimes n}\) は Pauli X（\(R_x\)）の固有状態なので、コスト層が何もしない（\(\gamma=0\)）と \(R_x(\beta)\) をかけても測定確率は変わりません。コスト層で位相のズレが生じたときに、干渉が測定確率の変化として現れます。</span>
 </p>
 
 <p>
-  すると、位相の揃った最適解 \(|0101\rangle, |1010\rangle\) では周りの状態から流れ込んだ振幅が強め合い（<strong>建設的干渉</strong>）、逆向きの位相を持つ最悪解 \(|0000\rangle, |1111\rangle\) では打ち消し合います（<strong>破壊的干渉</strong>）。
+  先ほどの 2 量子ビット回路の後ろに、ミキサー層として <rx-gate></rx-gate>(\(\pi/4\)) をつないでみましょう。
+  コスト層直後には異色（\(|01\rangle, |10\rangle\)）が同色（\(|00\rangle, |11\rangle\)）より時計回りに \(90^\circ\) ズレていた（右下 \(-135^\circ\) から真下 \(180^\circ\) を越えて時計回りに \(90^\circ\) 回った位置が左下 \(+135^\circ\)）ため、ミキサー層を通ると<strong>最適解 \(|01\rangle, |10\rangle\) が 50% ずつ（合計 100%）に膨らみ、最悪解 \(|00\rangle, |11\rangle\) は振幅が完全に打ち消し合って確率 0% になります</strong>。
 </p>
 
-<h2>回路の読み方: 確率表示ブロックから期待カット数を 3 秒で読む</h2>
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Rx&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/2)&quot;,&quot;Rzz(3π/2)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
-  いよいよ 4 頂点リング全体の QAOA 回路を動かしますが、その前に<strong>回路の右端から期待カット数を一瞬で読み取るコツ</strong>を押さえておきましょう。
-  2.1 節で見たように、グラフ全体のカット数は「各辺が切れているか（0 か 1）」の足し算 \(\sum\) です。そのため、<strong>全体の期待カット数は、各辺が切れる確率を足し合わせたもの（期待値の線形性）</strong>に厳密に一致します。
+  これで 2 頂点グラフの QAOA が 1 層で完成しました。
+  では 4 頂点リングではどうなるでしょうか。
+  リングの 4 辺すべてに <rzz-gate></rzz-gate>(\(\gamma\)) をかけると、最適解（\(|0101\rangle, |1010\rangle\)・カット 4 本）には \(+2\gamma\)、中間解（カット 2 本）には \(0\)、最悪解（\(|0000\rangle, |1111\rangle\)・カット 0 本）には \(-2\gamma\) の位相が乗ります。
+  1 頂点を反転すると 2 本の辺が同時に切り替わるため、中間解どうしでは位相変化が打ち消し合って 0 になる一方、最適解や最悪解と 1 ビット違いの中間解の間では 2 辺分（\(\pm 2\gamma\)）の位相差が付きます。
+  2 頂点のときの半分である \(\gamma = 3\pi/4\)（このリングでは周期 \(\pi\) のため \(-\pi/4\) と同じ）を選ぶと、最適解は \(+3\pi/2 \equiv -90^\circ\)（右向き）、中間解は \(0^\circ\)（真上）、最悪解は \(-3\pi/2 \equiv +90^\circ\)（左向き）となり、最適解が中間解より時計回りにちょうど \(90^\circ\) ズレた状態を作れます。
+  2.2 節の厳密式 \(P_{\mathrm{cut}} = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) からも、\((\gamma, \beta) = (3\pi/4, \pi/4)\) が期待カット数の最大値（1 辺あたり 75%）を与えることが確かめられます。
+</p>
+
+<h2>回路の読み方: 確率表示ブロックから期待カット数を求める</h2>
+
+<p>
+  4 頂点リング全体の回路を動かす前に、回路の右端から<strong>期待カット数を手早く読み取る方法</strong>を押さえておきましょう。
+  2.1 節で見たように、グラフ全体のカット数は「各辺が切れているか（0 か 1）」の足し算 \(\sum\) です。
+  そのため、<strong>全体の期待カット数は、各辺が切れる確率を足し合わせたもの（期待値の線形性）</strong>に厳密に一致します。
   <label for="sn-c2-tutor-read" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-read" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>手計算ワーク 2 は 1〜2 分が目安です。「16 状態全部を足さなくても、辺 1 本のカット確率を 4 倍すれば期待値が出る」という見方をハンズオン直前に揃えておくと、直後の 4 qubit 回路も第 3 章（32 qubit）も一気に読みやすくなります。</span>
 </p>
 
 <p>
-  4 頂点リングでは 4 本の辺がすべて対称なので、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロック を見て、違う色になる確率 \(P(01) + P(10)\) を足し、4 倍するだけで暗算 3 秒で厳密な期待値が出ます。
+  実際に、さきほどの 2 量子ビット回路の右端を <probability-display></probability-display> 確率表示ブロックへ置き換えてみましょう。
+  辺の両端である <code>q0</code> と <code>q1</code> を覆うように置くと、異色の状態である \(P(01) = 50\%\) と \(P(10) = 50\%\) がひと目で読み取れます。
+  これらを足した \(50\% + 50\% = 100\%\) が、この辺のカット確率（期待カット数 1.00 / 1 本）です。
+</p>
+
+<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Rx&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/2)&quot;,&quot;Rzz(3π/2)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+
+<p>
+  4 頂点リングでも考え方はまったく同じです。
+  初期状態と回路がリングの対称性を保っているため、4 本の辺のカット確率はすべて等しくなります。
+  そのため、辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロックから違う色になる確率 \(P(01) + P(10)\) を読み取り、4 倍するだけで、16 状態すべてを計算しなくても厳密な期待カット数が求まります。
 </p>
 
 <div class="work-box">
-  <div class="work-title">手計算ワーク 2: 確率表示ブロックから暗算 3 秒で期待値を出す</div>
-  <p style="margin:6px 0;">辺 <code>q0-q1</code> の <probability-display></probability-display> 確率表示ブロック が \(P(00)=12.5\%\)、\(P(01)=37.5\%\)、\(P(10)=37.5\%\)、\(P(11)=12.5\%\) でした。4 辺合計の期待カット数はいくつでしょうか。</p>
+  <div class="work-title">手計算ワーク 2: 確率表示ブロックから期待カット数を計算する</div>
+  <p style="margin:6px 0;">4 頂点リングの辺 <code>q0-q1</code> に置いた <probability-display></probability-display> 確率表示ブロックが \(P(00)=12.5\%\)、\(P(01)=37.5\%\)、\(P(10)=37.5\%\)、\(P(11)=12.5\%\) でした。4 辺合計の期待カット数はいくつでしょうか。</p>
   <div class="calc-input-row">
     <label for="w2-ans" style="font-size:14px; font-weight:700;">期待カット数 =</label>
-    <input id="w2-ans" type="number" step="0.1" placeholder="例: 3.0" />
+    <input id="w2-ans" type="number" step="0.1" placeholder="数値を入力" />
+    <span style="font-size:14px; color:#4f4e4a;">本</span>
     <button type="button" onclick="checkW2()">答え合わせ</button>
   </div>
   <div id="w2-fb" class="calc-feedback"></div>
@@ -143,16 +231,16 @@
 
 <p>
   それでは、<rzz-gate></rzz-gate> ゲートとブロック枠（<strong>初期化</strong>・<strong>コスト層</strong>・<strong>ミキサー層</strong>）を使って、4 頂点リング全体の QAOA 回路を動かしましょう。
-  1 辺が 1 列に縮んだおかげで、4 頂点リング全体がスクロールなしで一望できます。
-  右端の 2 つの <probability-display></probability-display> 確率表示ブロック を見れば、すぐ上の暗算テクニックどおり 3 秒で期待カット数を読み取れます。
-  <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者にはパレットから振幅表示ブロックをコスト層直後へドラッグしてもらい、「2.2 節のインタラクティブラボと同じ現象が本物の量子回路でも起きている」と実感させてください。</span>
+  1 辺が 1 列に縮んだおかげで、4 頂点リング全体がコンパクトに一望できます。
+  右端に置いた 2 つの <probability-display></probability-display> 確率表示ブロックから、すぐ上の手順どおりに期待カット数を読み取ってみましょう。
+  <label for="sn-c2-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者にはパレットから振幅表示ブロックをコスト層直後へドラッグして 4 ワイヤすべてに広げてもらい、「2.2 節の観察ツールと同じ位相の分離が本物の量子回路でも起きている」と実感させてください。</span>
 </p>
 
 <div class="handson-box">
-  <div class="handson-title">やるべきこと（最適角度 \(\gamma = 3\pi/4,\; \beta = \pi/4\)）</div>
+  <div class="handson-title">やるべきこと（期待カット数を最大化する最適角度 \(\gamma = 3\pi/4,\; \beta = \pi/4\)）</div>
   <ol>
     <li>下の埋め込み回路を見て、<strong>初期化</strong>（<h-gate></h-gate>）・<strong>コスト層</strong>（4 本の辺 <code>q0-q1</code>, <code>q1-q2</code>, <code>q2-q3</code>, <code>q3-q0</code> に置いた <rzz-gate></rzz-gate>(\(3\pi/4\))）・<strong>ミキサー層</strong>（<rx-gate></rx-gate>(\(\pi/4\))）の 3 ブロックが一望できることを確認します。</li>
-    <li>パレットから <amps-display></amps-display> 振幅表示ブロック をコスト層とミキサー層の間へドラッグして置き、位相の揃い方と確率の立ち上がりをその場で観察します。</li>
+    <li>パレットから <amps-display></amps-display> 振幅表示ブロックをコスト層とミキサー層の間へドラッグして 4 本すべてのワイヤに広げ、確率は全状態 6.25% のまま位相だけが 3 方向（\(-90^\circ / 0^\circ / +90^\circ\)）へ分かれることを観察します。さらにミキサー層の後ろへ動かすと、最適解の確率が立ち上がる様子も確認できます。</li>
     <li>一番右の <probability-display></probability-display> 確率表示ブロック 2 つを見て、どちらも \(|01\rangle\) と \(|10\rangle\) の合計が <strong>75.0%</strong>（期待カット数 \(0.75 \times 4 = 3.00\) 本）になっていることを確かめます。</li>
   </ol>
   <div class="pro-challenge">
@@ -165,8 +253,8 @@
 <h2>ハンズオン 2-2: ダメな角度 (\(\pi/2, \pi/2\)) と比べる</h2>
 
 <p>
-  同じ回路で角度だけを適当に \((\pi/2, \pi/2)\) へ変えた場合も比べてみましょう。
-  末尾の <probability-display></probability-display> 確率表示ブロック が <strong>50.0%（ランダムと同じ 2.00 / 4 本）</strong>へ落ちており、角度のチューニングがいかに効いているかが一目で分かります。
+  同じ回路で角度だけを別の組み合わせ \((\pi/2, \pi/2)\) へ変えた場合も比べてみましょう。
+  末尾の <probability-display></probability-display> 確率表示ブロックの \(P(01) + P(10)\) が <strong>50.0%（ランダムと同じ 2.00 / 4 本）</strong>へ落ちており、角度のチューニングがいかに効いているかが一目で分かります。
 </p>
 
 <qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1,1],[1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1],[1,1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;],[&quot;Rzz(π/2)&quot;,1,1,&quot;Rzz(π/2)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
@@ -184,18 +272,22 @@
     answer="1 回目の CNOT で標的ビットへ写した XOR の結果に位相を付けたあと、標的ビットの値を元の状態へ戻す（アンコンピュートする）ため"
   ></orbit-prompt>
   <orbit-prompt
-    question="1 辺だけの CNOT - Rz(γ) - CNOT を通したとき、辺が切れる状態（|01⟩, |10⟩）と切れない状態（|00⟩, |11⟩）にはそれぞれどんな位相が付きますか？"
+    question="1 辺だけの CNOT - Rz(γ) - CNOT（または Rzz(γ)）を通したとき、辺が切れる状態（|01⟩, |10⟩）と切れない状態（|00⟩, |11⟩）にはそれぞれどんな位相が付きますか？"
     answer="切れる状態には +γ/2、切れない状態には -γ/2 の位相が付く"
   ></orbit-prompt>
   <orbit-prompt
-    question="4 頂点リングの p=1 QAOA で最適角度 (Rz 3π/4, Rx π/4) を選んだとき、辺 q0-q1 の確率表示ブロックのカット確率と全体の期待カット数はいくつになりますか？"
+    question="頂点 2 個・辺 1 本のグラフで、p=1 の QAOA を (Rzz 3π/2, Rx π/4) で動かすと、最適解（|01⟩, |10⟩）の合計確率はいくつになりますか？"
+    answer="100%（|01⟩ と |10⟩ が 50% ずつになり、|00⟩ と |11⟩ は振幅が打ち消し合って 0% になる）"
+  ></orbit-prompt>
+  <orbit-prompt
+    question="4 頂点リングの p=1 QAOA で最適角度 (Rzz 3π/4, Rx π/4) を選んだとき、辺 q0-q1 の確率表示ブロックのカット確率と全体の期待カット数はいくつになりますか？"
     answer="カット確率は 75.0%、全体の期待カット数は 3.00 / 4 本"
   ></orbit-prompt>
   <orbit-prompt
     cloze="ミキサー層ではすべての量子ビットに {Rx(β)} ゲートをかけ、1 ビット違いの隣り合う状態を混ぜて干渉を起こす"
   ></orbit-prompt>
   <orbit-prompt
-    cloze="期待値の線形性を使うと、対称な 4 頂点リングの期待カット数は、隣接する 2 ビットのカット確率 P(01) + P(10) を {4 倍} するだけで厳密に求められる"
+    cloze="期待値の線形性を使うと、対称な 4 頂点リングの QAOA 回路の期待カット数は、1 本の辺の両端 2 ビットのカット確率 P(01) + P(10) を {4 倍} するだけで厳密に求められる"
   ></orbit-prompt>
 </orbit-reviewarea>
 
@@ -212,7 +304,7 @@ function checkW2() {
   const fb = document.getElementById('w2-fb');
   if (Math.abs(v - 3.0) < 0.01) {
     fb.style.color = '#24837b';
-    fb.textContent = '正解です。0.75 × 4 = 3.0 本になります。';
+    fb.textContent = '正解です。0.75 × 4 = 3.00 本になります。';
   } else {
     fb.style.color = '#af3029';
     fb.textContent = 'ヒント: P(01) + P(10) = 0.75 を 4 辺分掛けます。';
