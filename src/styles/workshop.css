@@ -169,6 +169,7 @@ mjx-container[jax="CHTML"][display="true"] { margin: 0.4em 0 !important; }
 orbit-reviewarea {
   display: block;
   clear: both;
+  width: 100%;
   max-width: 100%;
   margin: 20px 0 32px;
 }
