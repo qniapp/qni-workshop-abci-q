@@ -223,8 +223,8 @@
 <h3>Step 2（コスト層・角度 \(\gamma\)）：カット数に応じて「針の向き」だけを変える</h3>
 
 <p>
-  振幅の<strong>円の大きさ</strong>は「測定で出る確率」を、円の中の<strong>針の向き</strong>は「位相（波のタイミング）」を表します。
-  次のコスト層は、円の大きさを一切変えず、<strong>カット数に応じて針の向きだけを回転させます</strong>（具体的なゲートは 2.3 節で作ります）。
+  振幅の<strong>真ん中の円の大きさ</strong>は「測定で出る確率」を、円の中の<strong>針の向き</strong>は「位相（波のタイミング）」を表します。
+  次のコスト層は、真ん中の円の大きさを一切変えず、<strong>カット数に応じて針の向きだけを回転させます</strong>（具体的なゲートは 2.3 節で作ります）。
   この瞬間、16 通りすべての確率は 6.25% のままなので測定してもまだランダムと変わりませんが、カット数ごとに目印（位相）が付いた状態になります。
 </p>
 
@@ -254,14 +254,11 @@
     <!-- Row 1: 0101 (4 cuts, optimal) -->
     <text x="16" y="64" font-size="12.5" font-weight="700" fill="#205ea6">最適解</text>
     <text x="16" y="81" font-size="11.5" fill="#6f6e69" font-family="monospace">|0101⟩ (4本)</text>
-    <!-- Before: outer circle r=22, inner probability circle r=5.5 (6.25%), needle to top -->
     <circle cx="168" cy="68" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
     <circle cx="168" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
     <line x1="168" y1="68" x2="168" y2="46" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <!-- Arrow -->
     <line x1="224" y1="68" x2="384" y2="68" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-s2)"/>
     <text x="304" y="60" text-anchor="middle" font-size="11.5" fill="#205ea6">左へ 90° 回る</text>
-    <!-- After: same r=5.5 inner circle, needle left -->
     <circle cx="430" cy="68" r="22" fill="#fffcf0" stroke="#205ea6" stroke-width="1.8"/>
     <circle cx="430" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
     <line x1="430" y1="68" x2="408" y2="68" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
@@ -296,19 +293,56 @@
   <figcaption>図 2-7: コスト層では真ん中の確率円（6.25%）の大きさは一切変わらず、カット数に応じて針の向き（位相）だけが 3 方向へ分かれる。</figcaption>
 </figure>
 
-<h3>Step 3（ミキサー層・角度 \(\beta\)）：隣り合う候補を混ぜて確率を動かす</h3>
+<p>
+  全 16 状態すべてで針の向きがどう分かれるか、角度を切り替えて確かめてみましょう。
+  <label for="sn-ov-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは「どの角度を選んでも Step 2 の時点では確率円が 6.25% のまま動かないこと」「ダメな角度 (π/2) だと最適解と最悪解の針が同じ真下を向いて区別がつかなくなること」を確認してもらってください。</span>
+</p>
+
+<div class="qaoa-lab">
+  <div class="qaoa-toolbar">
+    <span style="font-size:13.5px; font-weight:700; color:var(--text);">観察：Step 2（コスト層直後）の全 16 状態</span>
+    <div class="seg-group" role="group" aria-label="コスト層の角度">
+      <button type="button" class="seg-btn seg-btn--angle active" data-s2-preset="opt" onclick="setStep2Preset('opt')">最適角度 (γ=3π/4)</button>
+      <button type="button" class="seg-btn seg-btn--angle" data-s2-preset="bad" onclick="setStep2Preset('bad')">ダメな角度 (γ=π/2)</button>
+    </div>
+  </div>
+  <p id="s2-desc" class="qaoa-guide"></p>
+  <div class="qaoa-dot-stage">
+    <div class="qaoa-legend">
+      <span><i style="background:#7db4e8; border:1.5px solid #205ea6;"></i>最適解（4本）</span>
+      <span><i style="background:#c7c5bc; border:1.5px solid #6f6e69;"></i>中間解（2本）</span>
+      <span><i style="background:#f0a3a0; border:1.5px solid #af3029;"></i>最悪解（0本）</span>
+    </div>
+    <div id="amp-grid-s2" class="amp-grid"></div>
+  </div>
+</div>
+
+<h3>Step 3（ミキサー層・角度 \(\beta\)）：1 頂点だけ色が違う「隣の候補」と干渉させる</h3>
 
 <p>
-  最後のミキサー層では、全ビットに <rx-gate></rx-gate> ゲートをかけて、<strong>1 ビットだけ違う隣の候補どうし</strong>の波を少しずつ混ぜ合わせます。
-  すると Step 2 で付けた針の向きの違いが波の干渉を起こし、最適解では波が強め合って円が大きく（確率アップ）、最悪解では波が打ち消し合って円が小さく（確率ダウン）なります。
+  コスト層だけでは確率が 6.25% のままです。そこで最後のミキサー層では、すべての量子ビットに <rx-gate></rx-gate> ゲートをかけて、<strong>1 ビットだけ違う「隣の候補」どうしの波を混ぜ合わせます</strong>。
+</p>
+
+<p>
+  <strong>「1 ビットだけ違う隣の候補」</strong>とは、グラフの頂点を<strong>1 つだけ別の色に塗り替えた状態</strong>のことです。
+  たとえば最適解 <code>0101</code>（青・橙・青・橙）から 1 頂点だけ色を反転させると、<code>1101</code>・<code>0001</code>・<code>0111</code>・<code>0100</code> の 4 つになり、どれも<strong>カット 2 本の中間解</strong>です。最悪解 <code>0000</code>（全部青）から 1 頂点だけ反転させた 4 つ（<code>1000</code> など）も、やはりすべて<strong>中間解</strong>です。
+</p>
+
+<p>
+  ここで大切なのが、<rx-gate></rx-gate> ゲートは隣の候補の波を混ぜるときに<strong>針を左へ \(90^\circ\) 回転させてから流し込む</strong>という性質です<label for="sn-ov-rx" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-rx" class="margin-note__toggle margin-note__input" /><span class="margin-note">Rx(β) = cos(β/2) I − i sin(β/2) X の第 2 項に −i（左へ 90° の回転）が掛かるため、隣のビット列から流れ込む波は元の針から 90° 左へ回った向きで足し合わされます。</span>。
+  隣の候補（中間解）の針は Step 2 直後で<strong>真上（\(0^\circ\)）</strong>を向いているため、\(90^\circ\) 左へ回って届いた波はすべて<strong>左向き（\(-90^\circ\)）</strong>になります。
+  波は<strong>同じ向きどうしなら強め合い、正反対の向きどうしなら打ち消し合う</strong>ため、次のように明暗がはっきり分かれます。
 </p>
 
 <figure class="static-diagram">
-  <svg viewBox="0 0 600 208" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+  <svg viewBox="0 0 600 264" width="600" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
     <defs>
       <pattern id="dot-s3" width="10" height="10" patternUnits="userSpaceOnUse">
         <rect width="1" height="1" fill="#b7b5ac" opacity="0.46"/>
       </pattern>
+      <marker id="arr-s3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#6f6e69"/>
+      </marker>
       <marker id="arr-s3-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="#205ea6"/>
       </marker>
@@ -316,96 +350,115 @@
         <path d="M 0 1 L 10 5 L 0 9 z" fill="#af3029"/>
       </marker>
     </defs>
-    <rect width="600" height="208" fill="url(#dot-s3)"/>
+    <rect width="600" height="264" fill="url(#dot-s3)"/>
 
-    <!-- Vertical center divider -->
-    <line x1="300" y1="16" x2="300" y2="192" stroke="#dad8ce" stroke-width="1.4" stroke-dasharray="4,4"/>
+    <!-- Top shared mechanism strip: neighbor wave turns -90 deg when delivered by Rx -->
+    <text x="300" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4f4e4a">隣の中間解（1 頂点違い）から届く波は、Rx により左へ 90° 回って届く</text>
+    <!-- Neighbor (up) -->
+    <circle cx="196" cy="56" r="18" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.5"/>
+    <circle cx="196" cy="56" r="4.5" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.1"/>
+    <line x1="196" y1="56" x2="196" y2="38" stroke="#100f0f" stroke-width="1.9" stroke-linecap="round"/>
+    <text x="168" y="60" text-anchor="end" font-size="11.5" fill="#4f4e4a">隣の候補（真上 0°）</text>
+    <!-- Arrow: -90 deg -->
+    <line x1="222" y1="56" x2="366" y2="56" stroke="#6f6e69" stroke-width="1.7" marker-end="url(#arr-s3-g)"/>
+    <text x="294" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4f4e4a">Rx で左へ 90° 回転</text>
+    <!-- Delivered wave (left) -->
+    <circle cx="394" cy="56" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.7"/>
+    <circle cx="394" cy="56" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
+    <line x1="394" y1="56" x2="376" y2="56" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="422" y="60" text-anchor="start" font-size="11.5" font-weight="700" fill="#24837b">届く波は左向き (-90°)</text>
 
-    <!-- Left side: Constructive interference on |0101> -->
-    <text x="150" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#205ea6">最適解 |0101⟩：波が強め合う</text>
+    <!-- Horizontal divider -->
+    <line x1="16" y1="88" x2="584" y2="88" stroke="#dad8ce" stroke-width="1.2"/>
+    <!-- Vertical divider -->
+    <line x1="300" y1="96" x2="300" y2="252" stroke="#dad8ce" stroke-width="1.4" stroke-dasharray="4,4"/>
 
-    <!-- Neighbor wave in (6.25% -> inner r=7.5 in outer r=30) -->
-    <circle cx="58" cy="102" r="28" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
-    <circle cx="58" cy="102" r="7" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
-    <line x1="58" y1="102" x2="58" y2="74" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="58" y="148" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
-    <text x="58" y="163" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">0001, 0111…</text>
+    <!-- LEFT PANEL: Optimal |0101> (Left + Left = Constructive) -->
+    <text x="150" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#205ea6">最適解 |0101⟩：同じ向きで強め合う</text>
 
-    <!-- Mixing arrow -->
-    <line x1="94" y1="102" x2="178" y2="102" stroke="#205ea6" stroke-width="2.2" marker-end="url(#arr-s3-b)"/>
-    <text x="136" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">同じ向きで合流</text>
+    <!-- Own wave (left) -->
+    <circle cx="52" cy="154" r="18" fill="#fffcf0" stroke="#205ea6" stroke-width="1.6"/>
+    <circle cx="52" cy="154" r="4.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.1"/>
+    <line x1="52" y1="154" x2="34" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="52" y="185" text-anchor="middle" font-size="11" fill="#205ea6">元は左向き</text>
 
-    <!-- Amplified circle (26.6% -> inner r=14.4 in outer r=28) -->
-    <circle cx="222" cy="102" r="28" fill="#fffcf0" stroke="#205ea6" stroke-width="2"/>
-    <circle cx="222" cy="102" r="14.4" fill="#7db4e8" stroke="#205ea6" stroke-width="1.5"/>
-    <line x1="222" y1="102" x2="194" y2="102" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="222" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">6.25% → 26.6%</text>
-    <text x="222" y="165" text-anchor="middle" font-size="11.5" fill="#4f4e4a">中の円が大きく膨らむ</text>
+    <text x="86" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="#4f4e4a">+</text>
 
-    <!-- Right side: Destructive interference on |0000> -->
-    <text x="450" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#af3029">最悪解 |0000⟩：波が打ち消し合う</text>
+    <!-- Incoming wave (left) -->
+    <circle cx="120" cy="154" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.6"/>
+    <circle cx="120" cy="154" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
+    <line x1="120" y1="154" x2="102" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="120" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波も左</text>
 
-    <!-- Neighbor wave in -->
-    <circle cx="358" cy="102" r="28" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
-    <circle cx="358" cy="102" r="7" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
-    <line x1="358" y1="102" x2="358" y2="74" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="358" y="148" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
-    <text x="358" y="163" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">1000, 0100…</text>
+    <!-- Result arrow -->
+    <line x1="146" y1="154" x2="188" y2="154" stroke="#205ea6" stroke-width="2" marker-end="url(#arr-s3-b)"/>
 
-    <!-- Mixing arrow -->
-    <line x1="394" y1="102" x2="478" y2="102" stroke="#af3029" stroke-width="2.2" marker-end="url(#arr-s3-r)"/>
-    <text x="436" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#af3029">逆向きに衝突</text>
+    <!-- Result amplified circle (26.6% -> r=14.4 in R=28) -->
+    <circle cx="230" cy="154" r="28" fill="#fffcf0" stroke="#205ea6" stroke-width="2"/>
+    <circle cx="230" cy="154" r="14.4" fill="#7db4e8" stroke="#205ea6" stroke-width="1.5"/>
+    <line x1="230" y1="154" x2="202" y2="154" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="150" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">← と ← が重なり 6.25% → 26.6%</text>
+    <text x="150" y="238" text-anchor="middle" font-size="11.5" fill="#4f4e4a">真ん中の確率円が大きく膨らむ</text>
 
-    <!-- Shrunk circle (1.6% -> inner r=3.5 in outer r=28) -->
-    <circle cx="522" cy="102" r="28" fill="#fffcf0" stroke="#af3029" stroke-width="2"/>
-    <circle cx="522" cy="102" r="3.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
-    <line x1="522" y1="102" x2="550" y2="102" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="522" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">6.25% → 1.6%</text>
-    <text x="522" y="165" text-anchor="middle" font-size="11.5" fill="#4f4e4a">中の円が小さく縮む</text>
+    <!-- RIGHT PANEL: Worst |0000> (Right + Left = Destructive) -->
+    <text x="450" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#af3029">最悪解 |0000⟩：逆向きで打ち消し合う</text>
+
+    <!-- Own wave (right) -->
+    <circle cx="352" cy="154" r="18" fill="#fffcf0" stroke="#af3029" stroke-width="1.6"/>
+    <circle cx="352" cy="154" r="4.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.1"/>
+    <line x1="352" y1="154" x2="370" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="352" y="185" text-anchor="middle" font-size="11" fill="#af3029">元は右向き</text>
+
+    <text x="386" y="159" text-anchor="middle" font-size="16" font-weight="700" fill="#4f4e4a">+</text>
+
+    <!-- Incoming wave (left) -->
+    <circle cx="420" cy="154" r="18" fill="#fffcf0" stroke="#24837b" stroke-width="1.6"/>
+    <circle cx="420" cy="154" r="4.5" fill="#9dd5cd" stroke="#24837b" stroke-width="1.1"/>
+    <line x1="420" y1="154" x2="402" y2="154" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="420" y="185" text-anchor="middle" font-size="11" fill="#24837b">届く波は左</text>
+
+    <!-- Result arrow -->
+    <line x1="446" y1="154" x2="488" y2="154" stroke="#af3029" stroke-width="2" marker-end="url(#arr-s3-r)"/>
+
+    <!-- Result shrunk circle (1.6% -> r=3.5 in R=28) -->
+    <circle cx="530" cy="154" r="28" fill="#fffcf0" stroke="#af3029" stroke-width="2"/>
+    <circle cx="530" cy="154" r="3.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
+    <line x1="530" y1="154" x2="558" y2="154" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="450" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">→ と ← が打ち消し 6.25% → 1.6%</text>
+    <text x="450" y="238" text-anchor="middle" font-size="11.5" fill="#4f4e4a">真ん中の確率円が小さく縮む</text>
   </svg>
-  <figcaption>図 2-8: ミキサー層で 1 ビット違いの隣どうしが混ざると、最適解は強め合って確率が跳ね上がり、最悪解は打ち消し合って縮む。</figcaption>
+  <figcaption>図 2-8: 隣の中間解（真上）から届く波は Rx により左向きへ変わる。元の針と同じ左向きの最適解は強め合い、逆の右向きの最悪解は打ち消し合う。</figcaption>
 </figure>
 
-<h2>インタラクティブ観察：Step 1 → 2 → 3 を切り替えて見る</h2>
-
 <p>
-  下の観察ツールで、全 16 状態の円と針がどう変わるかを順番に追ってみましょう。
-  まず左のボタンを <strong>Step 1 → Step 2 → Step 3</strong> の順に押し、最後に右のボタンで「ダメな角度」と切り替えて比べてみてください。
-  <label for="sn-ov-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>受講者に必ず「Step 2 を押したとき、すべての円が 6.25% のままで針の向きだけが 3 方向へ分かれること」を確認してもらってから Step 3 を押すと、干渉の役割が一気に腑に落ちます。</span>
+  それでは、ミキサー層を通過した直後の全 16 状態を、最適角度とダメな角度で比べてみましょう。
 </p>
 
 <div class="qaoa-lab">
   <div class="qaoa-toolbar">
-    <div class="seg-group" role="group" aria-label="表示するステップ">
-      <button type="button" class="seg-btn active" data-step="1" onclick="setStep(1)">1. 初期化</button>
-      <button type="button" class="seg-btn" data-step="2" onclick="setStep(2)">2. コスト層</button>
-      <button type="button" class="seg-btn" data-step="3" onclick="setStep(3)">3. ミキサー層</button>
-    </div>
-    <div class="seg-group" role="group" aria-label="角度の比較">
-      <button type="button" class="seg-btn seg-btn--angle active" data-preset="opt" onclick="setPreset('opt')">最適角度</button>
-      <button type="button" class="seg-btn seg-btn--angle" data-preset="bad" onclick="setPreset('bad')">ダメな角度</button>
+    <span style="font-size:13.5px; font-weight:700; color:var(--text);">観察：Step 3（ミキサー層直後）の全 16 状態</span>
+    <div class="seg-group" role="group" aria-label="ミキサー層を含めた角度">
+      <button type="button" class="seg-btn seg-btn--angle active" data-s3-preset="opt" onclick="setStep3Preset('opt')">最適角度 (3π/4, π/4)</button>
+      <button type="button" class="seg-btn seg-btn--angle" data-s3-preset="bad" onclick="setStep3Preset('bad')">ダメな角度 (π/2, π/2)</button>
     </div>
   </div>
-
-  <p id="step-desc" class="qaoa-guide"></p>
-
+  <p id="s3-desc" class="qaoa-guide"></p>
   <div class="qaoa-dot-stage">
     <div class="qaoa-legend">
-      <span><i style="background:#bfdbfe; border:1.5px solid #205ea6;"></i>最適解（4本）</span>
-      <span><i style="background:#e6e4d9; border:1.5px solid #6f6e69;"></i>中間解（2本）</span>
-      <span><i style="background:#fecdd3; border:1.5px solid #af3029;"></i>最悪解（0本）</span>
+      <span><i style="background:#7db4e8; border:1.5px solid #205ea6;"></i>最適解（4本）</span>
+      <span><i style="background:#c7c5bc; border:1.5px solid #6f6e69;"></i>中間解（2本）</span>
+      <span><i style="background:#f0a3a0; border:1.5px solid #af3029;"></i>最悪解（0本）</span>
     </div>
-    <div id="amp-grid" class="amp-grid"></div>
+    <div id="amp-grid-s3" class="amp-grid"></div>
   </div>
-
   <div class="qaoa-summary">
-    <span>期待カット数：<strong id="kpi-cut">2.00 / 4.00 本</strong></span>
-    <span>最適解 (|0101⟩, |1010⟩) 合計確率：<strong id="kpi-opt">12.5%</strong></span>
+    <span>期待カット数：<strong id="kpi-cut">3.00 / 4.00 本</strong></span>
+    <span>最適解 (|0101⟩, |1010⟩) 合計確率：<strong id="kpi-opt">53.1%</strong></span>
   </div>
 </div>
 
 <p>
-  「ダメな角度」へ切り替えると、Step 3 を押しても最適解の円は大きくならず、期待カット数はランダムと同じ <strong>2.00 / 4.00 本</strong>にとどまります。
+  「ダメな角度」へ切り替えると、Step 2 の時点で最適解と最悪解の針が区別できていなかったため、干渉がうまく働かず期待カット数はランダムと同じ <strong>2.00 / 4.00 本</strong>にとどまります。
   つまり QAOA の性能は、最初のキャッチボール図（図 2-6）で良い角度 \((\gamma, \beta)\) を見つけられるかどうかにかかっています。
 </p>
 
@@ -458,24 +511,55 @@ const CUTS = Array.from({length: 16}, (_, idx) => {
   return c;
 });
 const PRESETS = {
-  opt: { gamma: 0.75, rx: 0.25, label: "最適角度 (γ=3π/4, β=π/4)" },
-  bad: { gamma: 0.50, rx: 0.50, label: "ダメな角度 (γ=π/2, β=π/2)" }
+  opt: { gamma: 0.75, rx: 0.25 },
+  bad: { gamma: 0.50, rx: 0.50 }
 };
-let currentStep = 1;
-let currentPreset = "opt";
 
-function stepGuide(step, preset) {
-  if (step === 1) {
-    return "Step 1（初期化直後）：全 16 状態が同じ大きさ（6.25%）・同じ真上の針で並んでいます。次は「2. コスト層」を押してみてください。";
+function renderAmpGrid(gridId, re, im) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = "";
+  let expCut = 0, optProb = 0;
+  for (let i = 0; i < 16; i++) {
+    const prob = re[i] * re[i] + im[i] * im[i];
+    const amp = Math.sqrt(prob);
+    const phase = Math.atan2(im[i], re[i]);
+    const ket = i.toString(2).padStart(4, '0');
+    const isOpt = (CUTS[i] === 4);
+    const isWorst = (CUTS[i] === 0);
+    expCut += prob * CUTS[i];
+    if (isOpt) optProb += prob;
+    const maxR = 17, rad = Math.min(maxR, Math.max(1.8, amp * maxR));
+    const nx = Math.sin(phase) * maxR, ny = -Math.cos(phase) * maxR;
+    const fillCol = isOpt ? "#7db4e8" : (isWorst ? "#f0a3a0" : "#c7c5bc");
+    const strokeCol = isOpt ? "#205ea6" : (isWorst ? "#af3029" : "#6f6e69");
+    const cell = document.createElement('div');
+    cell.className = 'amp-cell' + (isOpt ? ' optimal' : (isWorst ? ' worst' : ''));
+    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="${maxR}" fill="#fffcf0" stroke="${strokeCol}" stroke-width="1.3"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
+    grid.appendChild(cell);
   }
-  if (step === 2) {
-    return preset === "opt"
-      ? "Step 2（コスト層直後）：円の大きさは 6.25% のままです。青（最適解）は左、灰（中間解）は上、赤（最悪解）は右へ針だけが回転しました。次は「3. ミキサー層」を押してください。"
-      : "Step 2（コスト層直後・ダメな角度）：円の大きさは 6.25% のままですが、最適解と最悪解が同じ 180°（真下）を向いてしまい、区別が付かなくなっています。";
-  }
-  return preset === "opt"
-    ? "Step 3（ミキサー層直後・最適角度）：波が強め合い、青い最適解 |0101⟩・|1010⟩ が各 26.6%（合計 53.1%）へ跳ね上がりました。"
-    : "Step 3（ミキサー層直後・ダメな角度）：干渉がうまく働かず、期待カット数は 2.00 / 4.00 本（ランダムと同じ）のままです。";
+  return { expCut, optProb };
+}
+
+function setStep2Preset(p) {
+  document.querySelectorAll('[data-s2-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.s2Preset === p));
+  document.getElementById('s2-desc').textContent = p === "opt"
+    ? "最適角度 (γ=3π/4)：どの状態も確率円は 6.25% のままです。青（最適解）は左、灰（中間解）は真上、赤（最悪解）は右へ針だけが分かれました。"
+    : "ダメな角度 (γ=π/2)：青（最適解）も赤（最悪解）も同じ真下 (180°) を向いてしまい、良い答えと悪い答えの区別がつかなくなっています。";
+  const { gamma, rx } = PRESETS[p];
+  const { re, im } = simulate(gamma, rx, 2);
+  renderAmpGrid('amp-grid-s2', re, im);
+}
+
+function setStep3Preset(p) {
+  document.querySelectorAll('[data-s3-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.s3Preset === p));
+  document.getElementById('s3-desc').textContent = p === "opt"
+    ? "最適角度 (γ=3π/4, β=π/4)：波が強め合い、青い最適解 |0101⟩・|1010⟩ の確率円が各 26.6%（合計 53.1%）へ大きく膨らみました。"
+    : "ダメな角度 (γ=π/2, β=π/2)：干渉がうまく働かず、最適解は膨らみません。期待カット数はランダムと同じ 2.00 / 4.00 本のままです。";
+  const { gamma, rx } = PRESETS[p];
+  const { re, im } = simulate(gamma, rx, 3);
+  const { expCut, optProb } = renderAmpGrid('amp-grid-s3', re, im);
+  document.getElementById('kpi-cut').textContent = expCut.toFixed(2) + " / 4.00 本";
+  document.getElementById('kpi-opt').textContent = (optProb * 100).toFixed(1) + "%";
 }
 
 function simulate(gammaPi, rxPi, step) {
@@ -508,47 +592,8 @@ function simulate(gammaPi, rxPi, step) {
   return { re, im };
 }
 
-function setStep(s) {
-  currentStep = s;
-  document.querySelectorAll('[data-step]').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.step) === s));
-  updateLab();
-}
-
-function setPreset(p) {
-  currentPreset = p;
-  document.querySelectorAll('[data-preset]').forEach(btn => btn.classList.toggle('active', btn.dataset.preset === p));
-  updateLab();
-}
-
-function updateLab() {
-  const { gamma, rx } = PRESETS[currentPreset];
-  document.getElementById('step-desc').textContent = stepGuide(currentStep, currentPreset);
-  const { re, im } = simulate(gamma, rx, currentStep);
-  const grid = document.getElementById('amp-grid');
-  grid.innerHTML = "";
-  let expCut = 0, optProb = 0;
-  for (let i = 0; i < 16; i++) {
-    const prob = re[i] * re[i] + im[i] * im[i];
-    const amp = Math.sqrt(prob);
-    const phase = Math.atan2(im[i], re[i]);
-    const ket = i.toString(2).padStart(4, '0');
-    const isOpt = (CUTS[i] === 4);
-    const isWorst = (CUTS[i] === 0);
-    expCut += prob * CUTS[i];
-    if (isOpt) optProb += prob;
-    const maxR = 17, rad = Math.min(maxR, Math.max(1.8, amp * maxR));
-    const nx = Math.sin(phase) * maxR, ny = -Math.cos(phase) * maxR;
-    const fillCol = isOpt ? "#7db4e8" : (isWorst ? "#f0a3a0" : "#c7c5bc");
-    const strokeCol = isOpt ? "#205ea6" : (isWorst ? "#af3029" : "#6f6e69");
-    const cell = document.createElement('div');
-    cell.className = 'amp-cell' + (isOpt ? ' optimal' : (isWorst ? ' worst' : ''));
-    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="${maxR}" fill="#fffcf0" stroke="${strokeCol}" stroke-width="1.3"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
-    grid.appendChild(cell);
-  }
-  document.getElementById('kpi-cut').textContent = expCut.toFixed(2) + " / 4.00 本";
-  document.getElementById('kpi-opt').textContent = (optProb * 100).toFixed(1) + "%";
-}
-updateLab();
+setStep2Preset('opt');
+setStep3Preset('opt');
 
 function checkW1() {
   const v = parseFloat(document.getElementById('w1-ans').value);
