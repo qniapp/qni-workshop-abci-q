@@ -8,7 +8,7 @@ function loadEmbedModule() {
     const base = import.meta.env.BASE_URL.endsWith('/')
       ? import.meta.env.BASE_URL
       : import.meta.env.BASE_URL + '/';
-    embedModulePromise = import(/* @vite-ignore */ `${base}qni-webgpu-07732d6c/qni-embed.mjs`);
+    embedModulePromise = import(/* @vite-ignore */ `${base}qni-webgpu-9b959d6d/qni-embed.mjs`);
   }
   return embedModulePromise;
 }
