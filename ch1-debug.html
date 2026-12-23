@@ -30,10 +30,10 @@
 <a href="ch1-debug.html" class="current">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
 <a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
@@ -58,10 +58,10 @@
 
 <p>
   <a href="index.html">はじめに</a>で Qni の可視化ツールを一通り確かめました。
-  この章では、<strong>ブロッホ球表示ブロック・振幅表示ブロック・確率表示ブロックを量子回路のデバッガとして使う方法</strong>を身につけます。
+  この章では<strong>ブロッホ球表示ブロック・振幅表示ブロック・確率表示ブロックを量子回路のデバッガとして使う方法</strong>を身につけます。
 </p>
 
-<h2>コードで書くデバッグと、Qni の表示ブロックの違い</h2>
+<h2>コードによるデバッグと表示ブロックの違い</h2>
 
 <p>
   Python や Qiskit で量子回路を書いていると、「途中のステップで狙いどおりの位相になっているか」を確かめるだけでも手間がかかります。
@@ -92,7 +92,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;Bloch&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;X&quot;],[1,1,&quot;H&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;•&quot;,1,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;H&quot;,&quot;H&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>3 つの表示ブロックの読み方を実例で押さえる</h2>
+<h2>3 つの表示ブロックの読み方</h2>
 
 <p>
   このあとの実験や第 2 章以降で何度も登場する 3 種類の表示ブロック（<bloch-display></bloch-display> ブロッホ球表示ブロック・<amps-display></amps-display> 振幅表示ブロック・<probability-display></probability-display> 確率表示ブロック）について、実際の回路を動かしながら読み方を揃えておきましょう。
@@ -122,49 +122,49 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
   </tbody>
 </table>
 
-<h3>実例 1: <bloch-display></bloch-display> ブロッホ球表示ブロック（北極 → 赤道手前 → 赤道奥 → もつれて中心へ）</h3>
+<h3>実例 1: <bloch-display></bloch-display> ブロッホ球表示ブロック</h3>
 
 <p>
-  下の回路を左から右へ追ってみましょう。<code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックは、初期状態 <write-gate data-value="0"></write-gate>（真上＝北極）→ <h-gate></h-gate> 後の \(|+\rangle\)（赤道の手前）→ <z-gate></z-gate> 後の \(|-\rangle\)（赤道の奥）と向きを変え、最後の CNOT（<control-gate></control-gate> と <x-gate></x-gate>）で <code>q1</code> ともつれた瞬間に<strong>矢印が消えて中心の点（完全混合状態）に潰れます</strong>。
+  下の回路を左から右へ追ってみましょう。<code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックは初期状態 <write-gate data-value="0"></write-gate>（真上＝北極）→ <h-gate></h-gate> 後の \(|+\rangle\)（赤道の手前）→ <z-gate></z-gate> 後の \(|-\rangle\)（赤道の奥）と向きを変え、最後の CNOT（<control-gate></control-gate> と <x-gate></x-gate>）で <code>q1</code> ともつれた瞬間に<strong>矢印が消えて中心の点（完全混合状態）に縮みます</strong>。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;Bloch&quot;],[&quot;H&quot;],[&quot;Bloch&quot;],[&quot;Z&quot;],[&quot;Bloch&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>実例 2: <amps-display></amps-display> 振幅表示ブロック（円の面積＝確率、針の角度＝位相）</h3>
+<h3>実例 2: <amps-display></amps-display> 振幅表示ブロック</h3>
 
 <p>
-  下の回路では、<h-gate></h-gate> の直後に \(|00\rangle\) と \(|01\rangle\) が同じ大きさの円（各 50%）で現れます。
+  下の回路では <h-gate></h-gate> の直後に \(|00\rangle\) と \(|01\rangle\) が同じ大きさの円（各 50%）で現れます。
   続けて <t-gate></t-gate> をかけると \(|01\rangle\) の針だけが<strong>反時計回りに 45°</strong>回ります（Qni の振幅表示は真上が 0°、反時計回りが正の位相です）。さらにパレットから <s-gate></s-gate> や <z-gate></z-gate> を置いて、<strong>円の面積（確率）を変えずに針の角度（位相）だけが変わる様子</strong>を確かめてください。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;H&quot;,&quot;T&quot;,&quot;S&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Amps2&quot;],[1],[&quot;T&quot;],[&quot;Amps2&quot;],[1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>実例 3: <probability-display></probability-display> 確率表示ブロック（多ビット回路から注目する 2 ビットだけを抜粋）</h3>
+<h3>実例 3: <probability-display></probability-display> 確率表示ブロック</h3>
 
 <p>
-  下の 3 量子ビット回路では、<code>q2</code> も <h-gate></h-gate> で重ね合わせになっていますが、<code>q0</code> と <code>q1</code> に置いた <probability-display></probability-display> 確率表示ブロックは 2 ビット分の 4 通り（<code>00: 50%, 11: 50%</code>）だけをすっきり取り出して表示します。
+  下の 3 量子ビット回路では <code>q2</code> も <h-gate></h-gate> で重ね合わせになっていますが、<code>q0</code> と <code>q1</code> に置いた <probability-display></probability-display> 確率表示ブロックは 2 ビット分の 4 通り（<code>00: 50%, 11: 50%</code>）だけをすっきり取り出して表示します。
   第 3 章の 32 量子ビット回路でも、同じ要領で注目したい 2 ビット（グラフの 1 辺）の確率だけを即座に読めます。
 </p>
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;Probability&quot;,&quot;H&quot;,&quot;X&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;,1,&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>実験 1-1: 位相キックバックを 3 ステップの回路で追う</h2>
+<h2>実験 1-1: 位相キックバックを 3 ステップで追う</h2>
 
 <p>
   量子アルゴリズム（グローバー探索・位相推定・QAOA など）の心臓部に出てくるのが <strong>位相キックバック（Phase Kickback）</strong> です。
   CNOT（<control-gate></control-gate> と <x-gate></x-gate>）は普段「制御ビットが 1 のとき標的ビットを反転する」と習いますが、標的ビットが \(|-\rangle = \frac{|0\rangle - |1\rangle}{\sqrt{2}}\) の状態にあると、<strong>標的ビットを変えず、制御ビットの相対位相を反転させます</strong>。
 </p>
 
-<h3>ステップ 1: \(|-\rangle\) に <x-gate></x-gate> をかけると、形は変わらず符号（-1）だけが出る</h3>
+<h3>ステップ 1: \(|-\rangle\) への <x-gate></x-gate> と符号反転</h3>
 
 <p>
-  まず 1 量子ビットだけで確かめましょう。<write-gate data-value="1"></write-gate> → <h-gate></h-gate> で作った \(|-\rangle\) は、\(|0\rangle\) が真上（+）、\(|1\rangle\) が真下（-）を向いた状態です。
+  まず 1 量子ビットだけで確かめましょう。<write-gate data-value="1"></write-gate> → <h-gate></h-gate> で作った \(|-\rangle\) は \(|0\rangle\) が真上（+）、\(|1\rangle\) が真下（-）を向いた状態です。
   ここに <x-gate></x-gate> をかけると \(|0\rangle\) と \(|1\rangle\) が入れ替わるため、下の 2 つの <amps-display></amps-display> 振幅表示ブロックのように<strong>円の大きさは同じまま、両方の針が 180° 反転（全体に <code>-1</code> 倍）</strong>します（\(X|-\rangle = -|-\rangle\)）。
 </p>
 
 <qni-webgpu-circuit max-wire-count="1" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;],[&quot;H&quot;],[&quot;Amps1&quot;],[&quot;X&quot;],[&quot;Amps1&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>ステップ 2: CNOT の標的を \(|-\rangle\) にすると、<code>-1</code> が制御ビット側へ跳ね返る</h3>
+<h3>ステップ 2: 制御ビット側への位相キックバック</h3>
 
 <p>
   次に制御ビット <code>q0</code> を \(|+\rangle = \frac{|0\rangle + |1\rangle}{\sqrt{2}}\)、標的ビット <code>q1</code> を \(|-\rangle\) にして CNOT をかけます。
@@ -181,11 +181,11 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;X&quot;,&quot;•&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>ステップ 3: 3 量子ビット回路でキックバックを確率として読み出す</h3>
+<h3>ステップ 3: 3 量子ビット回路での確率読み出し</h3>
 
 <p>
   最後に、最初の Python コードと同じ 3 量子ビット回路で、反転した位相を <h-gate></h-gate> で \(|0\rangle / |1\rangle\) の確率へ変換して読み出しましょう。
-  <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは、q2 先頭の <x-gate></x-gate> をドラッグで外したり戻したりして見せると、末尾の <probability-display></probability-display> 確率表示ブロックが \(|01\rangle\) ↔ \(|00\rangle\) でパタパタ切り替わるのが視覚的に伝わりやすいです（Qni では右端が q0 です）。</span>
+  <label for="sn-c1-tutor-2" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c1-tutor-2" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ライブデモでは q2 先頭の <x-gate></x-gate> をドラッグで外したり戻したりして見せると、末尾の <probability-display></probability-display> 確率表示ブロックが \(|01\rangle\) ↔ \(|00\rangle\) で切り替わる様子が視覚的に伝わりやすいです（Qni では右端が q0 です）。</span>
 </p>
 
 <div class="handson-box">
@@ -203,7 +203,7 @@ qc.<span class="tok-fn">h</span>([<span class="tok-num">0</span>, <span class="t
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;X&quot;],[1,1,&quot;H&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;•&quot;,1,&quot;X&quot;],[&quot;Bloch&quot;,&quot;Bloch&quot;,&quot;Bloch&quot;],[&quot;H&quot;,&quot;H&quot;,1],[&quot;Probability2&quot;,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>実験 1-2: 確率では見えない「相対位相のバグ」を 1 秒で見つける</h2>
+<h2>実験 1-2: 確率では見えない相対位相のバグを見つける</h2>
 
 <p>
   量子回路のデバッグで最も厄介なのが、「測定確率は期待どおりなのに、相対位相の符号だけが逆になっている」というバグです。

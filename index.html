@@ -30,10 +30,10 @@
 <a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
 <a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
@@ -64,7 +64,7 @@
 <h2>この教材の狙いと前提知識</h2>
 
 <p>
-  このワークショップでは、コードによる量子回路プログラミングよりも、ビジュアルに位相や確率の変化を確かめることに集中します。
+  このワークショップではコードによる量子回路プログラミングよりも、ビジュアルに位相や確率の変化を確かめることに集中します。
   量子ビット・重ね合わせ・H ゲート・CNOT ゲートの基礎は <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a> で詳しく扱っていますが、本教材だけでも最初から最後まで自己完結して理解できるよう、各章で必要な性質を順を追って確認します。
   <label for="sn-idx-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>会場には量子研究者（プロ）と他分野の研究者（初心者）が混在します。冒頭 3 分で「基本ルートは全員、プロ向けチャレンジは余裕がある人向け」と明言し、全員が自分のペースで触れる空気を作ってください。</span>
 </p>
@@ -77,7 +77,7 @@
 <h2>2 つの計算モード: ローカル WebGPU と ABCI-Q</h2>
 
 <p>
-  Qni WebGPU には、回路の規模に応じて使い分ける <strong>Local（ローカル WebGPU）</strong> と <strong>GPU（ABCI-Q）</strong> の 2 つの計算モードがあります。
+  Qni WebGPU には回路の規模に応じて使い分ける <strong>Local（ローカル WebGPU）</strong> と <strong>GPU（ABCI-Q）</strong> の 2 つの計算モードがあります。
   画面右上の <code>Local / GPU</code> トグルで切り替えられ、<code>GPU</code> モードを選ぶとツールバー中央に実行ボタン（<code>▷</code>）が現れます。
   <label for="sn-idx-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-idx-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">32 量子ビットの状態ベクトル本体だけでも 2<sup>32</sup> = 4,294,967,296 個の複素数（単精度で 32 GiB ≒ 約 34.4 GB、倍精度で 64 GiB ≒ 約 68.7 GB）になるため、手元のブラウザには収まりません。</span>
 </p>
@@ -87,19 +87,19 @@
   <figcaption>図 0-1: ツールバー右上の <code>Local / GPU</code> 切替ボタン（上: Local モード、下: GPU モードと実行ボタン <code>▷</code>）。</figcaption>
 </figure>
 
-<h3>1〜16 量子ビット: Local モード（リアルタイム更新）</h3>
+<h3>1〜16 量子ビット: Local モード</h3>
 
 <p>
-  1〜16 量子ビットの回路は、手元のブラウザの <strong>ローカル WebGPU</strong> で瞬時に計算します。
-  ゲートや表示ブロックをドラッグして動かした瞬間、Qni が状態ベクトル・振幅・確率・ブロッホ球を毎フレーム<strong>リアルタイムに更新</strong>するため、アルゴリズムの中身を解剖する実験に最適です。
+  1〜16 量子ビットの回路は手元のブラウザの <strong>ローカル WebGPU</strong> で瞬時に計算します。
+  ゲートや表示ブロックをドラッグして動かした瞬間、Qni が状態ベクトル・振幅・確率・ブロッホ球を毎フレーム<strong>リアルタイムに更新</strong>するため、アルゴリズムの中身を確かめる実験に適しています。
 </p>
 
 <figure class="media-figure">
   <img src="assets/images/local-mode-realtime.gif" alt="Local モードで Z ゲートやブロッホ球表示ブロックをドラッグすると、回路上の振幅・確率・ブロッホ球と下部の状態ベクトル表示がリアルタイムに変化する様子。" />
-  <figcaption>図 0-2: Local モード（1〜16 量子ビット）では、ゲートや表示ブロックを動かすたびに全状態ベクトルと表示ブロックがリアルタイムに追従する。</figcaption>
+  <figcaption>図 0-2: Local モード（1〜16 量子ビット）ではゲートや表示ブロックを動かすたびに全状態ベクトルと表示ブロックがリアルタイムに追従する。</figcaption>
 </figure>
 
-<h3>17〜32 量子ビット: GPU モード（実行後にまとめて反映）</h3>
+<h3>17〜32 量子ビット: GPU モード</h3>
 
 <p>
   17〜32 量子ビット（最大 2<sup>32</sup> ≈ 43 億通り）の回路は、<strong>ABCI-Q の GPU ノード</strong>で計算します。
@@ -119,7 +119,7 @@
     <tr>
       <td><strong>Local</strong><br>（手元のブラウザ）</td>
       <td><strong>1〜16 量子ビット</strong></td>
-      <td>ゲートや表示ブロックを動かした瞬間に毎フレーム<strong>リアルタイム更新</strong>。全状態ベクトルを見ながらアルゴリズムを解剖する。</td>
+      <td>ゲートや表示ブロックを動かした瞬間に毎フレーム<strong>リアルタイム更新</strong>。全状態ベクトルを見ながらアルゴリズムの中身を確かめる。</td>
     </tr>
     <tr>
       <td><strong>GPU</strong><br>（ABCI-Q ノード）</td>
@@ -132,7 +132,7 @@
 <h2>Qni の可視化ツールとリアルタイム性</h2>
 
 <p>
-  Qni WebGPU の最大の武器は、量子回路の途中の様子をそのまま覗き込める<strong>豊富な表示ブロックと測定ゲート</strong>です（Local モードではすべてリアルタイムに動きます）。
+  Qni WebGPU の大きな特長は量子回路の途中の様子をそのまま覗き込める<strong>豊富な表示ブロックと測定ゲート</strong>です（Local モードではすべてリアルタイムに動きます）。
   回路のどこに置いても、その地点までの量子状態が即座に見えます。
   <label for="sn-idx-tutor-viz" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-idx-tutor-viz" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは「どの表示ブロックも測定ゲートもリアルタイムに反応する」点と、「6 種類の道具それぞれがどんな場面で役立つか」を 1 つずつ丁寧に説明してください。冒頭の 10 分で道具箱の中身と使い分けを揃えておくと、第 1 章以降のデバッグ・QAOA・誤り訂正がスムーズに頭に入ります。</span>
 </p>
@@ -151,7 +151,7 @@
   </tbody>
 </table>
 
-<h3>1. <bloch-display></bloch-display> ブロッホ球表示ブロック: 回転ゲートの向きを直感的に追いたいとき</h3>
+<h3>1. <bloch-display></bloch-display> ブロッホ球表示ブロック</h3>
 
 <p>
   1 量子ビットに <h-gate></h-gate>・<t-gate></t-gate>・<z-gate></z-gate> などの回転ゲートをかけたとき、状態がどの方向へ回ったかを一目で追えます。
@@ -160,7 +160,7 @@
 
 <qni-webgpu-circuit max-wire-count="1" palette="[&quot;Bloch&quot;,&quot;H&quot;,&quot;T&quot;,&quot;S&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;T&quot;],[&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>2. <probability-display></probability-display> 確率表示ブロックと <measurement-gate></measurement-gate> 測定ゲート: 確率分布と確定結果を見比べたいとき</h3>
+<h3>2. <probability-display></probability-display> 確率表示ブロックと <measurement-gate></measurement-gate> 測定ゲート</h3>
 
 <p>
   <probability-display></probability-display> 確率表示ブロックは量子状態を壊さずに理論上の確率分布（ここではベル状態の \(|00\rangle\) 50%・\(|11\rangle\) 50%）を読み取れるため、第 2〜3 章の QAOA 評価で活躍します。
@@ -169,7 +169,7 @@
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Probability&quot;,&quot;Measure&quot;,&quot;X&quot;,&quot;Z&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Probability2&quot;],[&quot;Measure&quot;,&quot;Measure&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>3. <amps-display></amps-display> 振幅表示ブロック: 確率は同じなのに位相（符号）が違う状態を見抜きたいとき</h3>
+<h3>3. <amps-display></amps-display> 振幅表示ブロック</h3>
 
 <p>
   下の回路で <z-gate></z-gate> を外したり戻したりしても、右端の <probability-display></probability-display> 確率表示ブロックは 50% / 50% のまま変わりません。
@@ -178,7 +178,7 @@
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Amps&quot;,&quot;Z&quot;,&quot;S&quot;,&quot;T&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;Z&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Amps2&quot;],[1],[&quot;Probability2&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>4. <density-display></density-display> 密度行列表示ブロック: もつれによる混合状態と純粋状態を見分けたいとき</h3>
+<h3>4. <density-display></density-display> 密度行列表示ブロック</h3>
 
 <p>
   このベル状態から <code>q0</code> だけを取り出すと、部分密度行列は対角成分（0 と 1 が 0.5 ずつ）だけが残る「完全混合状態（\(I/2\)）」になります。
@@ -187,7 +187,7 @@
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;Density&quot;,&quot;H&quot;,&quot;•&quot;,&quot;X&quot;]" circuit="{&quot;cols&quot;:[[&quot;|0&gt;&quot;,&quot;|0&gt;&quot;],[&quot;H&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;Density&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>5. <sample-display></sample-display> サンプル表示ブロック: 各ビットの 0 / 1（オン・オフ）をビット列として一目で読みたいとき</h3>
+<h3>5. <sample-display></sample-display> サンプル表示ブロック</h3>
 
 <p>
   <sample-display></sample-display> サンプル表示ブロックは、シミュレータが測定確率から 1 つのビット列をサンプリングし、覆った量子ビットごとに <strong>1 なら青く点灯、0 なら灰色に消灯</strong>するタイルで表示します（内部の量子状態は収縮せず、そのまま後続へ進みます）。
@@ -196,7 +196,7 @@
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;Sample&quot;,&quot;X&quot;,&quot;inc1&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;]" circuit="{&quot;cols&quot;:[[&quot;|1&gt;&quot;,&quot;|0&gt;&quot;,&quot;|1&gt;&quot;],[&quot;Sample3&quot;],[&quot;inc3&quot;],[&quot;Sample3&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>まずは動作確認: 基本操作 4 つを試そう</h2>
+<h2>基本操作の確認</h2>
 
 <p>
   上の例と同じように、本教材の各章には操作できる Qni WebGPU 回路が埋め込まれています。
@@ -217,7 +217,7 @@
 <h2>3 時間の全体マップ</h2>
 
 <p>
-  前半（第 1 部）では NISQ 時代の代表アルゴリズムである QAOA を 4 量子ビットから 32 量子ビットへ拡張し、後半（第 2 部）では FTQC 時代の土台となる量子誤り訂正と 32 量子ビット大規模もつれを体験します。
+  前半（第 1 部）では NISQ 時代の代表アルゴリズムである QAOA を 4 量子ビットから 32 量子ビットへ拡張し、後半（第 2 部）では FTQC 時代の基礎となる量子誤り訂正と 32 量子ビット大規模もつれを体験します。
 </p>
 
 <table>
@@ -225,11 +225,11 @@
     <tr><th>時間</th><th>章・節</th><th>やることと得られる気づき</th></tr>
   </thead>
   <tbody>
-    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球表示ブロックと振幅表示ブロックの読み方を押さえ、位相キックバックと相対位相バグを 1 秒で見抜く。</td></tr>
-    <tr><td>0:25 - 0:35</td><td><a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？</a></td><td>グラフの 2 色塗り分け、NP 困難問題の難しさ、カット数の数式表現を図とインタラクティブ操作で押さえる。</td></tr>
-    <tr><td>0:35 - 0:45</td><td><a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）</a></td><td>変分ループの全体像と、コスト層の位相マークがミキサー層の干渉で確率へ変わる瞬間を観察する。</td></tr>
-    <tr><td>0:45 - 1:00</td><td><a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす</a></td><td>1 辺の CNOT−Rz−CNOT から 4 頂点リング全体の回路までを Qni WebGPU で動かし、最適角度とダメな角度を比べる。</td></tr>
-    <tr><td>1:00 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた「うまくいく角度の設定」を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で辺 1 本のカット確率が 50% → 75% へ跳ね上がる様子を確かめる。</td></tr>
+    <tr><td>0:10 - 0:25</td><td><a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする</a></td><td>ブロッホ球表示ブロックと振幅表示ブロックの読み方を押さえ、位相キックバックと相対位相バグをすぐに見抜く。</td></tr>
+    <tr><td>0:25 - 0:40</td><td><a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？</a></td><td>グラフの 2 色塗り分け、NP 困難問題の難しさ、カット数の数式表現を図とインタラクティブ操作で押さえる。</td></tr>
+    <tr><td>0:40 - 0:55</td><td><a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）</a></td><td>変分ループの全体像と、コスト層の位相マークがミキサー層の干渉で確率へ変わる瞬間を観察する。</td></tr>
+    <tr><td>0:55 - 1:10</td><td><a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす</a></td><td>2 頂点グラフと 1 辺の CNOT−Rz−CNOT から 4 頂点リング全体の回路までを Qni WebGPU で動かし、最適角度と別の角度を比べる。</td></tr>
+    <tr><td>1:10 - 1:30</td><td><a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移</a></td><td>4 ビットの小さな問題で見つけた最適角度を 32 ビットへそのまま使い回し（パラメータ転移）、ABCI-Q で辺 1 本のカット確率が 50% → 75% へ上がる様子を確かめる。</td></tr>
     <tr><td>1:30 - 1:45</td><td>休憩（15 分）</td><td>後半の FTQC パートへ備える。</td></tr>
     <tr><td>1:45 - 1:55</td><td><a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎</a></td><td>コピーではなく「もつれ」で符号化する 3 量子ビット符号と、復号方式の限界を確かめる。</td></tr>
     <tr><td>1:55 - 2:15</td><td><a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正</a></td><td>補助ビット 2 本のパリティ測定と自動訂正回路で、X エラーをドラッグしても元に戻る様子を見る。</td></tr>

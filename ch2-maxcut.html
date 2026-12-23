@@ -30,10 +30,10 @@
 <a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html" class="current">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+<a href="ch2-maxcut.html" class="current">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
 <a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
@@ -46,7 +46,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:25 - 0:35 / 10分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:25 - 0:40 / 15分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -61,11 +61,11 @@
   まず量子回路や数式は置いておき、色分けパズルとして問題のルールと難しさを図で掴みます。
 </p>
 
-<h2>グラフを 2 色に塗り分け、切れる辺を最大にする</h2>
+<h2>グラフの 2 色塗り分けとカット数</h2>
 
 <p>
   点（<strong>頂点</strong>）と、それらをつなぐ線（<strong>辺</strong>）でできたネットワークを<strong>グラフ</strong>と呼びます。
-  Max-Cut 問題では、まず<strong>「まだ色が塗られていないグラフ（頂点と辺のつながり）」がお題として与えられます</strong>。
+  Max-Cut 問題ではまず<strong>「まだ色が塗られていないグラフ（頂点と辺のつながり）」がお題として与えられます</strong>。
   与えられた辺を消したり、斜めの線など新しい辺を勝手に描き足したりすることはできません。
   <label for="sn-mc-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-mc-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>「グラフの形（頂点と辺のつながり）は最初から固定で、私たちが変えられるのは頂点の色だけ」という前提を最初に明言すると、「斜めに辺を引いていいのか？」といった誤解を防げます。ここではまだ 0 / 1 のビット表記は出さず、色分けパズルとして直感を揃えます。</span>
 </p>
@@ -286,7 +286,7 @@
   </tbody>
 </table>
 
-<h2>なぜ難しいのか: NP 困難問題と組み合わせ爆発</h2>
+<h2>NP 困難問題と組み合わせ爆発</h2>
 
 <p>
   4 頂点リングなら全部で \(2^4 = 16\) 通りしかないので、人間でも一瞬で最適解を見つけられます。
@@ -309,7 +309,7 @@
   一般のグラフに対する Max-Cut（最適化問題）は、計算量理論で <strong>NP 困難（NP-hard）</strong> に分類されます（カット数 \(k\) 以上が存在するか問う判定問題版は <strong>NP 完全</strong>）。
   そのため、どんなグラフに対しても高速（多項式時間）に必ず厳密な最適解を見つけるアルゴリズムは知られていません。
   <label for="sn-mc-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">今回のような偶数頂点の輪っか状グラフ（青とオレンジを交互に塗るだけで全辺が切れる形）は特別に簡単ですが、辺が複雑に入り組んだ一般のグラフでは途端に難しくなります。本ワークショップでは、まず答えがすぐ分かる 4 頂点の輪っか状グラフを「結果が合っているか検算しやすい実験台」として使います。</span>
-  そのため実用では、完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA は、まさにその近似解を狙う量子アルゴリズムです。
+  そのため実用では完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA はまさにその近似解を狙う量子アルゴリズムです。
 </p>
 
 <h2>カット数を数式で表す</h2>
@@ -375,7 +375,7 @@
   <figcaption>図 2-3: 青を 0、オレンジを 1 に割り当てると、グラフの塗り分けを 4 桁のビット列 <code>0101</code> として表せる。</figcaption>
 </figure>
 
-<h3>ステップ 2: まず「辺 1 本」が切れるかどうかを式にする</h3>
+<h3>ステップ 2: 1 本の辺が切れるかを式で表す</h3>
 
 <p>
   グラフ全体を一度に考える前に、<strong>1 本の辺（頂点 \(u\) と頂点 \(v\) をつなぐ線）だけ</strong>を切り出してみましょう。
@@ -519,7 +519,7 @@
 </figure>
 
 <p>
-  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの平均カット数は \(0.5 \times 4 = 2.0\) 本になります。次の <a href="ch2-qaoa-overview.html">2.2 節</a> で学ぶ QAOA の目標は、このランダムの <strong>2.0 本</strong> を大きく上回ることです。
+  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの平均カット数は \(0.5 \times 4 = 2.0\) 本になります。次の <a href="ch2-qaoa-overview.html">2.2 節</a>で学ぶ QAOA の目標はこのランダムの <strong>2.0 本</strong> を大きく上回ることです。
 </p>
 
 <h2>クイズ</h2>

@@ -30,10 +30,10 @@
 <a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
-<a href="ch2-qaoa.html" class="current">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
+<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
+<a href="ch2-qaoa.html" class="current">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
 <a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
@@ -46,7 +46,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:45 - 1:00 / 15分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:55 - 1:10 / 15分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -61,7 +61,7 @@
   まず頂点 2 個（辺 1 本）の最も単純なグラフから始め、4 頂点リング全体の QAOA 回路を動かします。
 </p>
 
-<h2>まずは最小の例: 頂点 2 個・辺 1 本のグラフから考える</h2>
+<h2>最小の例: 頂点 2 個・辺 1 本のグラフ</h2>
 
 <p>
   いきなり 4 頂点の回路を組む前に、頂点が 2 個（<code>q0</code> と <code>q1</code>）、辺が 1 本だけの最も単純なグラフで Max-Cut を考えてみましょう。
@@ -126,12 +126,12 @@
   この 2 頂点のグラフを QAOA で解く部品（コスト層とミキサー層）を作ってしまえば、あとはコスト層の部品を辺の本数ぶん、ミキサー層の部品を頂点数ぶん並べて角度を調整するだけで、4 頂点リングにもそのまま拡張できます。
 </p>
 
-<h2>コスト層の部品: 1 本の辺を CNOT − Rz(γ) − CNOT で作る</h2>
+<h2>コスト層の部品: 1 辺の CNOT − Rz(γ) − CNOT</h2>
 
 <p>
   コスト層の仕事は「辺でつながった 2 頂点が同じ色（<code>|00⟩</code>・<code>|11⟩</code>）なら \(-\gamma/2\)、違う色（<code>|01⟩</code>・<code>|10⟩</code>）なら \(+\gamma/2\) だけ位相を回す」ことです。
-  この操作は、1 本の辺につき <strong>CNOT（<control-gate></control-gate> と <x-gate></x-gate>）→ <rz-gate></rz-gate>(\(\gamma\)) → CNOT</strong> の 3 ゲートで組めます。
-  <label for="sn-c2-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>初心者は「なぜ最後に CNOT をもう 1 回かけるのか」で引っかかりやすいです。「位相だけを残してビットの値自体は元に戻す（アンコンピュート）」と強調すると腹落ちします。</span>
+  この操作は 1 本の辺につき <strong>CNOT（<control-gate></control-gate> と <x-gate></x-gate>）→ <rz-gate></rz-gate>(\(\gamma\)) → CNOT</strong> の 3 ゲートで組めます。
+  <label for="sn-c2-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c2-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>初心者は「なぜ最後に CNOT をもう 1 回かけるのか」で引っかかりやすいです。「位相だけを残してビットの値自体は元に戻す（アンコンピュート）」と強調すると納得しやすくなります。</span>
 </p>
 
 <ol>
@@ -162,13 +162,13 @@
 
 <p>
   この 3 ゲートのかたまりは量子計算で頻出するため、まとめて <strong><rzz-gate></rzz-gate>(\(\gamma\)) ゲート</strong>（\(R_{ZZ}(\gamma) = e^{-i\frac{\gamma}{2} Z \otimes Z}\)）と呼びます。
-  Qni WebGPU では、同じ列の 2 本のワイヤへ同じ角度の <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
+  Qni WebGPU では同じ列の 2 本のワイヤへ同じ角度の <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
   下の回路と上の回路で、<amps-display></amps-display> 振幅表示ブロックの円と針がまったく同じになっていることを確かめてください。
 </p>
 
 <qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/2)&quot;,&quot;Rzz(3π/2)&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>ミキサー層の部品: 全ビットに Rx(β) をかけて干渉させる</h2>
+<h2>ミキサー層の部品: 全ビットへの Rx(β)</h2>
 
 <p>
   コスト層で位相を刻んだら、次はすべての量子ビットに <rx-gate></rx-gate>(\(\beta\)) ゲートを 1 つずつ並べて<strong>ミキサー層</strong>を作ります。
@@ -192,7 +192,7 @@
   2.2 節の厳密式 \(P_{\mathrm{cut}} = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) からも、\((\gamma, \beta) = (3\pi/4, \pi/4)\) が期待カット数の最大値（1 辺あたり 75%）を与えることが確かめられます。
 </p>
 
-<h2>回路の読み方: 確率表示ブロックから期待カット数を求める</h2>
+<h2>確率表示ブロックからの期待カット数計算</h2>
 
 <p>
   4 頂点リング全体の回路を動かす前に、回路の右端から<strong>期待カット数を手早く読み取る方法</strong>を押さえておきましょう。
@@ -227,7 +227,7 @@
   <div id="w2-fb" class="calc-feedback"></div>
 </div>
 
-<h2>ハンズオン 2-1: 本物の Qni WebGPU 回路で 4 qubit QAOA を動かす</h2>
+<h2>ハンズオン 2-1: 4 量子ビット QAOA 回路を動かす</h2>
 
 <p>
   それでは、<rzz-gate></rzz-gate> ゲートとブロック枠（<strong>初期化</strong>・<strong>コスト層</strong>・<strong>ミキサー層</strong>）を使って、4 頂点リング全体の QAOA 回路を動かしましょう。
@@ -250,7 +250,7 @@
 
 <qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1,1],[1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1],[1,1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;],[&quot;Rzz(3π/4)&quot;,1,1,&quot;Rzz(3π/4)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h2>ハンズオン 2-2: ダメな角度 (\(\pi/2, \pi/2\)) と比べる</h2>
+<h2>ハンズオン 2-2: 別の角度 (\(\pi/2, \pi/2\)) と比較する</h2>
 
 <p>
   同じ回路で角度だけを別の組み合わせ \((\pi/2, \pi/2)\) へ変えた場合も比べてみましょう。

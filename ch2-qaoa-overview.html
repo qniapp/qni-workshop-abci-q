@@ -30,10 +30,10 @@
 <a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
 </nav>
 <div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:35 (10分)</span></a>
-<a href="ch2-qaoa-overview.html" class="current">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:35 - 0:45 (10分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:45 - 1:00 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:00 - 1:30 (30分)</span></a>
+<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
+<a href="ch2-qaoa-overview.html" class="current">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
+<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
+<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
 </nav>
 <div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
 <a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 1:55 (10分)</span></a>
@@ -46,7 +46,7 @@
       <a class="brand-logo" href="index.html">
         <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
       </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:35 - 0:45 / 10分）</span>
+      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:40 - 0:55 / 15分）</span>
     </header>
     <main>
       <div class="page-title-block">
@@ -58,14 +58,14 @@
 
 <p>
   <a href="ch2-maxcut.html">2.1 節</a>で、Max-Cut が組み合わせ爆発を起こす難問だと分かりました。
-  この節では、量子と古典の協力で良い近似解を狙う <strong>QAOA</strong> の全体像と直感を掴みます。
+  この節では量子と古典の協力で良い近似解を狙う <strong>QAOA</strong> の全体像と直感を掴みます。
 </p>
 
-<h2>量子と古典がキャッチボールする「変分アルゴリズム」</h2>
+<h2>量子と古典の反復による変分アルゴリズム</h2>
 
 <p>
   <strong>QAOA（Quantum Approximate Optimization Algorithm：量子近似最適化アルゴリズム）</strong>は、浅い回路で現在のノイズがある量子コンピュータ（NISQ）でも実行しやすく、組み合わせ最適化の近似解を探すアルゴリズムです。
-  最大の特徴は、量子コンピュータ（QPU）だけで完結せず、<strong>古典コンピュータとキャッチボールしながら回路の角度パラメータを調整し、良い答えが出るまで繰り返す</strong>点にあります。
+  最大の特徴は量子コンピュータ（QPU）だけで完結せず、<strong>古典コンピュータとやり取りしながら回路の角度パラメータを調整し、良い答えが出るまで繰り返す</strong>点にあります。
   <label for="sn-ov-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-ov-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>ここでは回路の中身（コスト層やミキサー層）にはまだ触れず、「QPU が回路を実行して測定結果を返し、古典側が採点して次の角度を渡す」という 1 本のキャッチボールの輪っかだけを押さえてください。</span>
 </p>
 
@@ -115,7 +115,7 @@
   このように、角度パラメータ \((\gamma, \beta)\) という「つまみ」を古典側で調整しながら、量子回路から良い答えが出る確率を高めていく方式を<strong>変分量子アルゴリズム</strong>と呼びます。
 </p>
 
-<h3>古典側でのスコア評価：測定結果から平均カット数を求める</h3>
+<h3>古典側での評価: 測定結果から平均カット数を求める</h3>
 
 <p>
   古典側が最初に行うのは、QPU から何度も測定（ショット）して返ってきたビット列のカット数を平均し、「今の角度 \((\gamma, \beta)\) は何点か？」を採点する作業です。実際に 4 ショット分の平均カット数を手で計算してみましょう。
@@ -204,14 +204,14 @@
   <div id="w1-fb" class="calc-feedback"></div>
 </div>
 
-<h2>QPU の中身：3 ステップで良い答えの確率を押し上げる</h2>
+<h2>QPU 内の 3 ステップ</h2>
 
 <p>
   では、QPU の中の量子回路は、どうやって「カット数が多い答えの確率だけ」を増やしているのでしょうか。
-  回路は <strong>Step 1（初期化）→ Step 2（コスト層）→ Step 3（ミキサー層）</strong> の 3 段階で動きます。1 ステップずつ目で確認しましょう。
+  回路は <strong>ステップ 1（初期化）→ ステップ 2（コスト層）→ ステップ 3（ミキサー層）</strong> の 3 段階で動きます。1 ステップずつ目で確認しましょう。
 </p>
 
-<h3>Step 1（初期化）：全 16 通りを同じ確率・同じ向きで並べる</h3>
+<h3>ステップ 1: 初期化</h3>
 
 <p>
   最初に 4 本すべての量子ビットへ <h-gate></h-gate> ゲートをかけます。すると、4 頂点リングの塗り分け全 16 通り（\(2^4\) 通り）が、すべて<strong>同じ確率（\(1/16 = 6.25\%\)）</strong>・<strong>同じ針の向き（\(0^\circ\)）</strong>で均等に重ね合わされます。
@@ -220,11 +220,11 @@
 
 <qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;Amps4&quot;,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<h3>Step 2（コスト層・角度 \(\gamma\)）：カット数に応じて「針の向き」だけを変える</h3>
+<h3>ステップ 2: コスト層（角度 \(\gamma\)）</h3>
 
 <p>
   振幅の<strong>真ん中の円の大きさ</strong>は「測定で出る確率」を、円の中の<strong>針の向き</strong>は「位相（波のタイミング）」を表します。
-  次のコスト層は、真ん中の円の大きさを一切変えず、<strong>カット数に応じて針の向きだけを回転させます</strong>（具体的なゲートは 2.3 節で作ります）。
+  次のコスト層は真ん中の円の大きさを一切変えず、<strong>カット数に応じて針の向きだけを回転させます</strong>（具体的なゲートは 2.3 節で作ります）。
   この瞬間、16 通りすべての確率は 6.25% のままなので測定してもまだランダムと変わりませんが、カット数ごとに目印（位相）が付いた状態になります。
 </p>
 
@@ -317,10 +317,10 @@
   </div>
 </div>
 
-<h3>Step 3（ミキサー層・角度 \(\beta\)）：1 頂点だけ色が違う「隣の候補」と干渉させる</h3>
+<h3>ステップ 3: ミキサー層（角度 \(\beta\)）</h3>
 
 <p>
-  コスト層だけでは確率が 6.25% のままです。そこで最後のミキサー層では、すべての量子ビットに <rx-gate></rx-gate> ゲートをかけて、<strong>1 ビットだけ違う「隣の候補」どうしの波を混ぜ合わせます</strong>。
+  コスト層だけでは確率が 6.25% のままです。そこで最後のミキサー層ではすべての量子ビットに <rx-gate></rx-gate> ゲートをかけて、<strong>1 ビットだけ違う「隣の候補」どうしの波を混ぜ合わせます</strong>。
 </p>
 
 <p>
@@ -459,10 +459,10 @@
 
 <p>
   「ダメな角度」へ切り替えると、Step 2 の時点で最適解と最悪解の針が区別できていなかったため、干渉がうまく働かず期待カット数はランダムと同じ <strong>2.00 / 4.00 本</strong>にとどまります。
-  つまり QAOA の性能は、最初のキャッチボール図（図 2-6）で良い角度 \((\gamma, \beta)\) を見つけられるかどうかにかかっています。
+  つまり QAOA の性能は図 2-6 の変分ループで良い角度 \((\gamma, \beta)\) を見つけられるかどうかにかかっています。
 </p>
 
-<h3>どんな角度が「良い角度」なのか？</h3>
+<h3>良い角度の条件</h3>
 
 <p>
   グローバー探索のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます。
@@ -475,17 +475,17 @@
   実際の問題では閉じた数式で事前に当てられないことも多いため、図 2-6 の変分ループで古典コンピュータが期待カット数の高い角度を探します<label for="sn-ov-opt" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-opt" class="margin-note__toggle margin-note__input" /><span class="margin-note">4 頂点以上（三角形を含まない）のリンググラフの \(p=1\) QAOA では、辺 1 本が切れる確率は頂点数によらず \(P = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) と厳密に書け、\((3\pi/4, \pi/4)\) で最大 75%、\((\pi/4, \pi/4)\) では逆に最小カットが増幅され 25% になります。三角形を含まない次数 \(d\) の正則グラフでも \(\gamma \propto 1/\sqrt{d}\) が目安になり、局所的なつながり方が似ていれば頂点数が増えても最適角度がほぼ変わらない性質が第 3 章の「パラメータ転移」につながります。</span>。
 </p>
 
-<h2>深さ \(p\) を増やすとどうなる？</h2>
+<h2>深さ \(p\) を増やす効果</h2>
 
 <p>
-  今の観察では、コスト層とミキサー層のペアを 1 回だけ適用しました。この繰り返し回数を QAOA の<strong>深さ \(p\)</strong>と呼びます（今は \(p=1\) です）。
+  今の観察ではコスト層とミキサー層のペアを 1 回だけ適用しました。この繰り返し回数を QAOA の<strong>深さ \(p\)</strong>と呼びます（今は \(p=1\) です）。
   ペアを \(p=2, 3, \dots\) と重ねて各層の角度 \((\gamma_1, \beta_1, \gamma_2, \beta_2, \dots)\) を適切に調整すれば、理想計算では \(p \to \infty\) の極限で最適解の確率を 100% へ近づけられます。
   <label for="sn-ov-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">深さ p を大きくして角度を適切に選ぶと、QAOA は断熱量子計算の時間発展を細かく刻んだもの（トロッター分解）を再現でき、理想計算では最適解へ収束することが知られています。</span>
 </p>
 
 <p>
-  ただし実機（NISQ）では、回路が深くなるほどゲート数が増えてノイズの影響も大きくなります。そのため現場では、浅い深さ（\(p=1\) や \(p=2\)）でどれだけ高いスコアを出せるかが腕の見せどころになります。
-  次の <a href="ch2-qaoa.html">2.3 節</a> では、いよいよこのコスト層とミキサー層を本物の量子ゲートへ分解し、Qni WebGPU の回路で動かします。
+  ただし実機（NISQ）では、回路が深くなるほどゲート数が増えてノイズの影響も大きくなります。そのため現場では浅い深さ（\(p=1\) や \(p=2\)）でどれだけ高いスコアを出せるかが重要になります。
+  次の <a href="ch2-qaoa.html">2.3 節</a>ではこのコスト層とミキサー層を実際の量子ゲートへ分解し、Qni WebGPU の回路で動かします。
 </p>
 
 <h2>クイズ</h2>
