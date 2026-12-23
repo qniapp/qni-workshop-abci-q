@@ -1,11 +1,14 @@
 // Standalone <qni-webgpu-circuit> matching qni-tutorial-webgpu/src/components/qni-webgpu-circuit.ts
-import './qni-inline-gates.js?v=20261223g';
+import './qni-inline-gates.js';
 const QNI_APP_BASE_URL = 'https://qniapp.github.io/qni-webgpu/';
 let embedModulePromise;
 
 function loadEmbedModule() {
   if (!embedModulePromise) {
-    embedModulePromise = import(new URL('../qni-webgpu-07732d6c/qni-embed.mjs', import.meta.url));
+    const base = import.meta.env.BASE_URL.endsWith('/')
+      ? import.meta.env.BASE_URL
+      : import.meta.env.BASE_URL + '/';
+    embedModulePromise = import(/* @vite-ignore */ `${base}qni-webgpu-07732d6c/qni-embed.mjs`);
   }
   return embedModulePromise;
 }

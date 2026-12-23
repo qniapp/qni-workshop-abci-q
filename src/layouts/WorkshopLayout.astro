@@ -1,0 +1,106 @@
+---
+import Sidebar from '../components/Sidebar.astro'
+import { getPageBySlug, getPrevNext, pageHref } from '../data/toc'
+import '../styles/workshop.css'
+
+interface Props {
+  slug: string
+}
+
+const { slug } = Astro.props
+const base = import.meta.env.BASE_URL
+const page = getPageBySlug(slug)
+const { prev, next } = getPrevNext(slug)
+const homeHref = pageHref('', base)
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={page.lede} />
+    <title>{page.title} | Qni Tutorial (ABCI-Q 実践)</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='11' fill='%23205ea6'/%3E%3C/svg%3E"
+    />
+    <script is:inline>
+      window.MathJax = {
+        tex: { inlineMath: [['\\(', '\\)']], displayMath: [['$$', '$$']] },
+        startup: {
+          ready() {
+            MathJax.startup.defaultReady()
+            MathJax.startup.promise.then(() => {
+              document.documentElement.dataset.mathjax = 'ready'
+            })
+          },
+        },
+      }
+    </script>
+    <script is:inline id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar">
+        <Sidebar currentSlug={slug} variant="static" />
+      </aside>
+      <dialog class="toc-drawer" id="toc-drawer" aria-label="目次">
+        <div class="toc-drawer-panel">
+          <button type="button" class="toc-close" aria-label="目次を閉じる" autofocus>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M6 18 18 6M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <Sidebar currentSlug={slug} variant="drawer" />
+        </div>
+      </dialog>
+      <div class="page-column">
+        <header class="site-header">
+          <button type="button" class="toc-open" aria-label="目次を開く" aria-controls="toc-drawer" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <a class="brand-logo" href={homeHref}>
+            <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
+          </a>
+          <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（{page.timeRange} / {page.duration}）</span>
+        </header>
+        <main>
+          <div class="page-title-block">
+            <p class="section-label">{page.sectionLabel}</p>
+            <h1>{page.title}</h1>
+            <p class="lede">{page.lede}</p>
+          </div>
+          <div class="content-with-margin">
+            <slot />
+            <footer class="page-footer">
+              <div class="page-footer-nav">
+                {prev && (
+                  <a class="page-footer-link page-footer-prev" href={pageHref(prev.slug, base)} rel="prev">
+                    <div class="page-footer-text">
+                      <span class="page-footer-label">← 前へ</span>
+                      <span class="page-footer-title">{prev.sidebarTitle}</span>
+                    </div>
+                  </a>
+                )}
+                {next && (
+                  <a class="page-footer-link page-footer-next" href={pageHref(next.slug, base)} rel="next">
+                    <div class="page-footer-text">
+                      <span class="page-footer-label">次へ →</span>
+                      <span class="page-footer-title">{next.sidebarTitle}</span>
+                    </div>
+                  </a>
+                )}
+              </div>
+            </footer>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      import '../components/toc-drawer'
+      import '../scripts/qni-embed-host.js'
+    </script>
+  </body>
+</html>

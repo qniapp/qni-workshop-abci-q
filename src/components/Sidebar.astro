@@ -1,0 +1,35 @@
+---
+import { WORKSHOP_GROUPS, pageHref } from '../data/toc'
+
+interface Props {
+  currentSlug: string
+  variant: 'static' | 'drawer'
+}
+
+const { currentSlug, variant } = Astro.props
+const base = import.meta.env.BASE_URL
+---
+<nav class={`toc toc-${variant}`} aria-label="目次">
+  {WORKSHOP_GROUPS.map(group => (
+    <div class="sidebar-group">
+      <div class="sidebar-title">{group.title}</div>
+      <ul>
+        {group.pages.map(page => {
+          const isCurrent = page.slug === currentSlug
+          return (
+            <li>
+              <a
+                href={pageHref(page.slug, base)}
+                class:list={{ current: isCurrent }}
+                aria-current={isCurrent ? 'page' : undefined}
+              >
+                {page.sidebarTitle}
+                <span class="time-tag">{page.timeRange} ({page.duration})</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>

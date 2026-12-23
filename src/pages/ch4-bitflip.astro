@@ -1,61 +1,8 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 4 章 4.1: ビット反転誤り訂正の基礎 | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html" class="current">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:45 - 2:00 / 15分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
-        <h1>第 4 章 4.1: ビット反転誤り訂正の基礎</h1>
-        <p class="lede">クローン禁止定理を破らずに 1 量子ビットを 3 本へ符号化し、次の節の非破壊シンドローム測定へつなぎます。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch4-bitflip">
 <p>
   ここから後半の第 2 部（FTQC: 誤り耐性量子計算）に入ります。
   まずは次の節の非破壊シンドローム測定を理解する基礎として、<strong>3 量子ビットの<a href="https://qniapp.github.io/qni-tutorial-webgpu/bit_flip_code/" target="_blank" rel="noopener">ビット反転符号</a></strong>の仕組みを順を追って確かめます。
@@ -132,7 +79,7 @@
 </p>
 
 <div class="formula">
-  $$|00\rangle(\alpha|0\rangle + \beta|1\rangle) \xrightarrow{\mathrm{CNOT}(q_0\to q_1),\;\mathrm{CNOT}(q_0\to q_2)} \alpha|000\rangle + \beta|111\rangle$$
+  $$|00\rangle(\alpha|0\rangle + \beta|1\rangle) \xrightarrow&#123;\mathrm&#123;CNOT&#125;(q_0\to q_1),\;\mathrm&#123;CNOT&#125;(q_0\to q_2)&#125; \alpha|000\rangle + \beta|111\rangle$$
 </div>
 
 <p>
@@ -175,7 +122,7 @@
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="3" palette="[&quot;X&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,1,1],[&quot;}&quot;],[1],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[1],[&quot;{エラー&quot;],[&quot;X&quot;,1,1],[&quot;}&quot;],[1],[&quot;{復号・訂正&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;X&quot;,&quot;•&quot;,&quot;•&quot;],[&quot;}&quot;],[&quot;Bloch&quot;,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="3" palette='["X","H","•","Bloch"]' circuit='{"cols":[["{準備"],["Rx(π/3)",1,1],["Bloch",1,1],["}"],[1],["{符号化"],["•","X","X"],["}"],[1],["{エラー"],["X",1,1],["}"],[1],["{復号・訂正"],["•","X","X"],["X","•","•"],["}"],["Bloch",1,1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>復号する方式の限界と FTQC に必要な仕組み</h2>
 
@@ -230,7 +177,7 @@
 
 <p>
   そこで実際の誤り耐性量子計算では、<strong>データを \(\alpha|000\rangle + \beta|111\rangle\) に符号化したまま一度も解かずに、別の補助ビットへエラーの場所だけを写し取って修復する</strong>方法を使います。
-  次の節（<a href="ch4-qec.html">4.2 非破壊シンドローム測定と訂正</a>）で、その 5 量子ビット回路を実際に動かします。
+  次の節（<a href={`${base}ch4-qec/`}>4.2 非破壊シンドローム測定と訂正</a>）で、その 5 量子ビット回路を実際に動かします。
 </p>
 
 <h2>クイズ</h2>
@@ -253,13 +200,5 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
-
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch3-qaoa-32.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 3 章: 32 qubit へのパラメータ転移</span></div></a><a class="page-footer-link page-footer-next" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 4 章 4.2: 非破壊シンドローム測定と訂正</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-</body>
-</html>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</WorkshopLayout>

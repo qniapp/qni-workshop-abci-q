@@ -1,70 +1,17 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 3 章: 32 qubit へのパラメータ転移 | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html" class="current">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（1:10 - 1:30 / 20分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 1 部: NISQ（QAOA）</p>
-        <h1>第 3 章: 32 qubit へのパラメータ転移</h1>
-        <p class="lede">4 量子ビットで見つけた最適角度を 16 量子ビット・32 量子ビット回路へそのまま持ち込み、ABCI-Q の GPU モードで確かめます。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch3-qaoa-32">
 <p>
-  <a href="ch2-qaoa.html">第 2 章</a>では 4 量子ビットリングで 1 層（\(p=1\)）の最適角度 \((\gamma = 3\pi/4,\; \beta = \pi/4)\) を見つけました。
+  <a href={`${base}ch2-qaoa/`}>第 2 章</a>では 4 量子ビットリングで 1 層（\(p=1\)）の最適角度 \((\gamma = 3\pi/4,\; \beta = \pi/4)\) を見つけました。
   この章では 16 量子ビットを経て、<strong>ABCI-Q の 32 量子ビット（約 43 億状態）</strong>へスケールアップします。
 </p>
 
 <h2>パラメータ転移の仕組み</h2>
 
 <p>
-  量子ビットを 1 本増やすたびに計算基底状態数は 2 倍になります。4 量子ビットでは 16 状態、16 量子ビットでは 65,536 状態ですが、32 量子ビットでは \(2^{32} = 4,294,967,296\)（約 43 億）状態に達します。
+  量子ビットを 1 本増やすたびに計算基底状態数は 2 倍になります。4 量子ビットでは 16 状態、16 量子ビットでは 65,536 状態ですが、32 量子ビットでは \(2^&#123;32&#125; = 4,294,967,296\)（約 43 億）状態に達します。
   状態ベクトル本体だけでも単精度で <strong>32 GiB（約 34.4 GB）</strong>、倍精度で <strong>64 GiB（約 68.7 GB）</strong> になるため、一般的な手元のブラウザでは扱えません。
 </p>
 
@@ -229,7 +176,7 @@
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="16" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;],[&quot;Rzz(γ)&quot;,1,1,1,1,1,1,1,1,1,1,1,1,1,1,&quot;Rzz(γ)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;],[&quot;}&quot;],[1],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1,1,1,1,1,1,1,1,1,1,1,&quot;Probability2&quot;,1]],&quot;params&quot;:{&quot;γ&quot;:&quot;3π_4&quot;,&quot;β&quot;:&quot;π_4&quot;}}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="16" palette='["H","Rx","Rzz","Probability"]' circuit='{"cols":[["{初期化"],["H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H"],["}"],[1],["{コスト層"],["Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)",1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,"Rzz(γ)","Rzz(γ)"],["Rzz(γ)",1,1,1,1,1,1,1,1,1,1,1,1,1,1,"Rzz(γ)"],["}"],[1],["{ミキサー層"],["Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)","Rx(β)"],["}"],[1],["Probability2",1,"Probability2",1,1,1,1,1,1,1,1,1,1,1,"Probability2",1]],"params":{"γ":"3π_4","β":"π_4"}}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 3-2: ABCI-Q（GPU モード）で 32 量子ビットを実行する</h2>
 
@@ -272,13 +219,5 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
-
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 2 章 2.3: 4 qubit QAOA を回路で動かす</span></div></a><a class="page-footer-link page-footer-next" href="ch4-bitflip.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 4 章 4.1: ビット反転誤り訂正の基礎</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-</body>
-</html>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+</WorkshopLayout>

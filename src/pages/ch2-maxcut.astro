@@ -1,61 +1,8 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 2 章 2.1: Max-Cut 問題とは？ | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html" class="current">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:25 - 0:40 / 15分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 1 部: NISQ（QAOA）</p>
-        <h1>第 2 章 2.1: Max-Cut 問題とは？</h1>
-        <p class="lede">量子回路を組む前に、QAOA が解く代表問題「Max-Cut（最大カット）」のルール、難しさ、スコアの計算方法を視覚的に押さえます。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch2-maxcut">
 <p>
   ここから第 1 部（NISQ）に入り、組合せ最適化の代表問題 <strong>Max-Cut（最大カット）</strong> を学びます。
   まず量子回路や数式は置いておき、色分けパズルとして問題のルールと難しさを図で掴みます。
@@ -301,7 +248,7 @@
     <tr><td>4 頂点（本章）</td><td>16 通り</td><td>紙に全部書き出せる</td></tr>
     <tr><td>16 頂点</td><td>65,536 通り</td><td>手元の PC でも一瞬で全通り試せる</td></tr>
     <tr><td>32 頂点（第 3 章）</td><td>約 43 億通り</td><td>全候補を 4 バイトずつ並べるだけでも約 17 GB 規模になる</td></tr>
-    <tr><td>100 頂点（実用規模）</td><td>約 \(1.27 \times 10^{30}\) 通り</td><td>世界中のスパコンを集めても全探索は不可能</td></tr>
+    <tr><td>100 頂点（実用規模）</td><td>約 \(1.27 \times 10^&#123;30&#125;\) 通り</td><td>世界中のスパコンを集めても全探索は不可能</td></tr>
   </tbody>
 </table>
 
@@ -383,9 +330,9 @@
 </p>
 
 <ol>
-  <li><strong>各頂点の <code>0</code> / <code>1</code> を \(+1\) / \(-1\) へ直す:</strong> \((-1)^{z}\) を計算すると、青（<code>0</code>）は \((-1)^0 = +1\)、オレンジ（<code>1</code>）は \((-1)^1 = -1\) になります。</li>
+  <li><strong>各頂点の <code>0</code> / <code>1</code> を \(+1\) / \(-1\) へ直す:</strong> \((-1)^&#123;z&#125;\) を計算すると、青（<code>0</code>）は \((-1)^0 = +1\)、オレンジ（<code>1</code>）は \((-1)^1 = -1\) になります。</li>
   <li><strong>両端の符号を掛け算する:</strong> 同じ色どうしなら \((+1)\times(+1) = +1\) と \((-1)\times(-1) = +1\) で<strong>必ず \(+1\)</strong>。違う色どうしなら \((+1)\times(-1) = -1\) で<strong>必ず \(-1\)</strong> になります。</li>
-  <li><strong>「0 点 / 1 点」へ変換する:</strong> \(\frac{1 - (\text{掛け算の結果})}{2}\) に入れると、同じ色（\(+1\)）のときは \(\frac{1 - 1}{2} = 0\) 点、違う色（\(-1\)）のときは \(\frac{1 - (-1)}{2} = \frac{2}{2} = 1\) 点になります。</li>
+  <li><strong>「0 点 / 1 点」へ変換する:</strong> \(\frac&#123;1 - (\text&#123;掛け算の結果&#125;)&#125;&#123;2&#125;\) に入れると、同じ色（\(+1\)）のときは \(\frac&#123;1 - 1&#125;&#123;2&#125; = 0\) 点、違う色（\(-1\)）のときは \(\frac&#123;1 - (-1)&#125;&#123;2&#125; = \frac&#123;2&#125;&#123;2&#125; = 1\) 点になります。</li>
 </ol>
 
 <figure class="static-diagram">
@@ -460,10 +407,10 @@
 <h3>ステップ 3: すべての辺の点数を \(\sum\) で足し合わせる</h3>
 
 <p>
-  1 本の辺の点数が \(\frac{1 - (-1)^{z_u}(-1)^{z_v}}{2}\) と書けたので、あとはグラフにある<strong>すべての辺 \((u, v) \in E\) の点数を足し合わせる</strong>だけです。数学では「全部足す」を記号 \(\sum\)（シグマ）で表します。
+  1 本の辺の点数が \(\frac&#123;1 - (-1)^&#123;z_u&#125;(-1)^&#123;z_v&#125;&#125;&#123;2&#125;\) と書けたので、あとはグラフにある<strong>すべての辺 \((u, v) \in E\) の点数を足し合わせる</strong>だけです。数学では「全部足す」を記号 \(\sum\)（シグマ）で表します。
 </p>
 
-<p class="formula">$$C(z) = \sum_{(u, v) \in E} \frac{1 - (-1)^{z_u}(-1)^{z_v}}{2}$$</p>
+<p class="formula">$$C(z) = \sum_&#123;(u, v) \in E&#125; \frac&#123;1 - (-1)^&#123;z_u&#125;(-1)^&#123;z_v&#125;&#125;&#123;2&#125;$$</p>
 
 <p>
   具体的な 4 頂点グラフ（中間解 <code>0011</code>）で、この \(\sum\) の中身を 1 辺ずつ書き下してみましょう。
@@ -519,7 +466,7 @@
 </figure>
 
 <p>
-  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの平均カット数は \(0.5 \times 4 = 2.0\) 本になります。次の <a href="ch2-qaoa-overview.html">2.2 節</a>で学ぶ QAOA の目標はこのランダムの <strong>2.0 本</strong> を大きく上回ることです。
+  もし 4 頂点を完全にランダムに塗り分けると、どの辺も 4 パターン（<code>00</code>, <code>11</code>, <code>01</code>, <code>10</code>）が等確率で出るため、各辺が切れる確率はちょうど 50% です。したがってランダム塗り分けの平均カット数は \(0.5 \times 4 = 2.0\) 本になります。次の <a href={`${base}ch2-qaoa-overview/`}>2.2 節</a>で学ぶ QAOA の目標はこのランダムの <strong>2.0 本</strong> を大きく上回ることです。
 </p>
 
 <h2>クイズ</h2>
@@ -543,15 +490,9 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch1-debug.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 1 章: 表示ブロックでデバッグする</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa-overview.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 2 章 2.2: QAOA とは何か（概要と直感）</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-<script>
+<script is:inline>
 const mcBits = [0, 0, 1, 1];
 const mcEdges = [[0,1], [1,2], [2,3], [3,0]];
 function renderMaxCut() {
@@ -592,5 +533,4 @@ function toggleNode(i) {
 }
 renderMaxCut();
 </script>
-</body>
-</html>
+</WorkshopLayout>

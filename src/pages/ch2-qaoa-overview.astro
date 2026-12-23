@@ -1,63 +1,10 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 2 章 2.2: QAOA とは何か（概要と直感） | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html" class="current">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:40 - 0:55 / 15分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 1 部: NISQ（QAOA）</p>
-        <h1>第 2 章 2.2: QAOA とは何か（概要と直感）</h1>
-        <p class="lede">具体的なゲート列に入る前に、QAOA が「位相への刻印」と「波の干渉」で良い答えの確率を押し上げる全体像を掴みます。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch2-qaoa-overview">
 <p>
-  <a href="ch2-maxcut.html">2.1 節</a>で、Max-Cut が組み合わせ爆発を起こす難問だと分かりました。
+  <a href={`${base}ch2-maxcut/`}>2.1 節</a>で、Max-Cut が組み合わせ爆発を起こす難問だと分かりました。
   この節では量子と古典の協力で良い近似解を狙う <strong>QAOA</strong> の全体像と直感を掴みます。
 </p>
 
@@ -218,7 +165,7 @@
   下の回路の右端にある <amps-display></amps-display> 振幅表示ブロックを見ると、16 個すべての円が同じ大きさ・同じ真上の針で揃っています。
 </p>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;Amps4&quot;,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette='["H","Amps"]' circuit='{"cols":[["H","H","H","H"],["Amps4",1,1,1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h3>ステップ 2: コスト層（角度 \(\gamma\)）</h3>
 
@@ -472,7 +419,7 @@
 
 <p>
   一般の複雑なグラフでは、1 つの頂点につながる辺が多いほど位相が大きく回るため、位相が折り返さないよう \(\gamma\) の大きさ（このリングでは周期 \(\pi\) のため \(3\pi/4\) は \(-\pi/4\) と同じ）を小さめに選びます。
-  実際の問題では閉じた数式で事前に当てられないことも多いため、図 2-6 の変分ループで古典コンピュータが期待カット数の高い角度を探します<label for="sn-ov-opt" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-opt" class="margin-note__toggle margin-note__input" /><span class="margin-note">4 頂点以上（三角形を含まない）のリンググラフの \(p=1\) QAOA では、辺 1 本が切れる確率は頂点数によらず \(P = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) と厳密に書け、\((3\pi/4, \pi/4)\) で最大 75%、\((\pi/4, \pi/4)\) では逆に最小カットが増幅され 25% になります。三角形を含まない次数 \(d\) の正則グラフでも \(\gamma \propto 1/\sqrt{d}\) が目安になり、局所的なつながり方が似ていれば頂点数が増えても最適角度がほぼ変わらない性質が第 3 章の「パラメータ転移」につながります。</span>。
+  実際の問題では閉じた数式で事前に当てられないことも多いため、図 2-6 の変分ループで古典コンピュータが期待カット数の高い角度を探します<label for="sn-ov-opt" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-ov-opt" class="margin-note__toggle margin-note__input" /><span class="margin-note">4 頂点以上（三角形を含まない）のリンググラフの \(p=1\) QAOA では、辺 1 本が切れる確率は頂点数によらず \(P = \frac&#123;1&#125;&#123;2&#125; - \frac&#123;1&#125;&#123;4&#125;\sin(2\gamma)\sin(2\beta)\) と厳密に書け、\((3\pi/4, \pi/4)\) で最大 75%、\((\pi/4, \pi/4)\) では逆に最小カットが増幅され 25% になります。三角形を含まない次数 \(d\) の正則グラフでも \(\gamma \propto 1/\sqrt&#123;d&#125;\) が目安になり、局所的なつながり方が似ていれば頂点数が増えても最適角度がほぼ変わらない性質が第 3 章の「パラメータ転移」につながります。</span>。
 </p>
 
 <h2>深さ \(p\) を増やす効果</h2>
@@ -485,7 +432,7 @@
 
 <p>
   ただし実機（NISQ）では、回路が深くなるほどゲート数が増えてノイズの影響も大きくなります。そのため現場では浅い深さ（\(p=1\) や \(p=2\)）でどれだけ高いスコアを出せるかが重要になります。
-  次の <a href="ch2-qaoa.html">2.3 節</a>ではこのコスト層とミキサー層を実際の量子ゲートへ分解し、Qni WebGPU の回路で動かします。
+  次の <a href={`${base}ch2-qaoa/`}>2.3 節</a>ではこのコスト層とミキサー層を実際の量子ゲートへ分解し、Qni WebGPU の回路で動かします。
 </p>
 
 <h2>クイズ</h2>
@@ -508,15 +455,9 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-maxcut.html"><div class="page-footer-text"><span class="page-footer-label">← 前の節</span><span class="page-footer-title">第 2 章 2.1: Max-Cut 問題とは？</span></div></a><a class="page-footer-link page-footer-next" href="ch2-qaoa.html"><div class="page-footer-text"><span class="page-footer-label">次の節 →</span><span class="page-footer-title">第 2 章 2.3: 4 qubit QAOA を回路で動かす</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-<script>
+<script is:inline>
 const EDGES = [[0,1], [1,2], [2,3], [3,0]];
 const CUTS = Array.from({length: 16}, (_, idx) => {
   let c = 0;
@@ -623,5 +564,4 @@ function checkW1() {
   }
 }
 </script>
-</body>
-</html>
+</WorkshopLayout>

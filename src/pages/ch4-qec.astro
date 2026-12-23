@@ -1,63 +1,10 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 4 章 4.2: 非破壊シンドローム測定と訂正 | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html" class="current">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:00 - 2:25 / 25分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
-        <h1>第 4 章 4.2: 非破壊シンドローム測定と訂正</h1>
-        <p class="lede">データを復号せず補助ビット 2 本へパリティだけを写し取り、高々 1 ビットの反転エラーを自動で元の状態へ戻す回路を動かします。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch4-qec">
 <p>
-  <a href="ch4-bitflip.html">前の節（4.1）</a>では 3 量子ビット符号の仕組みと、復号してしまうと裸のビットが無防備になる弱点を確かめました。
+  <a href={`${base}ch4-bitflip/`}>前の節（4.1）</a>では 3 量子ビット符号の仕組みと、復号してしまうと裸のビットが無防備になる弱点を確かめました。
   ここではデータを復号せずに補助ビット 2 本（<code>s0, s1</code>）でパリティだけを測り続ける<strong>非破壊シンドローム測定と自動訂正</strong>を体験します。
 </p>
 
@@ -153,7 +100,7 @@
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="5" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,1,1],[&quot;}&quot;],[1],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[1],[&quot;{エラー&quot;],[1,&quot;X&quot;,1,1,1],[&quot;}&quot;],[1],[&quot;{シンドローム測定&quot;],[&quot;•&quot;,1,1,&quot;X&quot;,1],[1,&quot;•&quot;,1,&quot;X&quot;,&quot;X&quot;],[1,1,&quot;•&quot;,1,&quot;X&quot;],[1,1,1,&quot;Measure&gt;s0&quot;,&quot;Measure&gt;s1&quot;],[&quot;}&quot;],[1],[&quot;{動的訂正&quot;],[&quot;X&lt;s0&amp;!s1&quot;,&quot;X&lt;s0&amp;s1&quot;,&quot;X&lt;!s0&amp;s1&quot;],[&quot;}&quot;],[1],[&quot;{復号&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="5" palette='["X","Z","H","•","Measure","Bloch","Probability"]' circuit='{"cols":[["{準備"],["Rx(π/3)",1,1,1,1],["Bloch",1,1,1,1],["}"],[1],["{符号化"],["•","X","X",1,1],["}"],[1],["{エラー"],[1,"X",1,1,1],["}"],[1],["{シンドローム測定"],["•",1,1,"X",1],[1,"•",1,"X","X"],[1,1,"•",1,"X"],[1,1,1,"Measure>s0","Measure>s1"],["}"],[1],["{動的訂正"],["X<s0&!s1","X<s0&s1","X<!s0&s1"],["}"],[1],["{復号"],["•","X","X",1,1],["}"],["Bloch",1,1,1,1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <p style="font-size:13px; color:#6f6e69; margin-top:-8px;">※ 5 量子ビット回路は横に広いため、右側の「動的訂正」「復号」と末尾のブロッホ球表示ブロックを見るときは回路内を左右にスクロールするか、左下の「Qni で開く」で全画面表示してください。</p>
 
@@ -164,7 +111,7 @@
   下の回路では 2 本のベル測定結果を <code>Measure&gt;a</code>・<code>Measure&gt;b</code> で記録し、単一フラグの <code>X&lt;b</code>・<code>Z&lt;a</code> で遠隔の <code>q2</code> を元の状態へ復元します（測定結果がランダムに変わっても、右端の <code>q2</code> のブロッホ球は常に元の角度へ一致します）。
 </p>
 
-<qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備・ベル対&quot;],[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,&quot;H&quot;,1],[1,&quot;•&quot;,&quot;X&quot;],[&quot;}&quot;],[1],[&quot;{ベル測定&quot;],[&quot;•&quot;,&quot;X&quot;,1],[&quot;H&quot;,1,1],[&quot;Measure>a&quot;,&quot;Measure>b&quot;,1],[&quot;}&quot;],[1],[&quot;{訂正&quot;],[1,1,&quot;X<b&quot;],[1,1,&quot;Z<a&quot;],[&quot;}&quot;],[1,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="3" palette='["H","X","Z","•","Measure","Bloch"]' circuit='{"cols":[["{準備・ベル対"],["Rx(π/3)",1,1],["Bloch","H",1],[1,"•","X"],["}"],[1],["{ベル測定"],["•","X",1],["H",1,1],["Measure>a","Measure>b",1],["}"],[1],["{訂正"],[1,1,"X<b"],[1,1,"Z<a"],["}"],[1,1,"Bloch"]]}' show-state-panel="false"></qni-webgpu-circuit>
 <p><a class="qni-open-btn sub" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7B%E6%BA%96%E5%82%99%22%5D%2C%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E5%AF%BE%22%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9A%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E8%A8%82%E6%AD%A3%22%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B%22%7D%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">フル画面の Qni WebGPU でこの回路を開く ↗</a></p>
 
 <h2>クイズ</h2>
@@ -187,15 +134,9 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch4-bitflip.html"><div class="page-footer-text"><span class="page-footer-label">← 前の節</span><span class="page-footer-title">第 4 章 4.1: ビット反転誤り訂正の基礎</span></div></a><a class="page-footer-link page-footer-next" href="ch5-ghz-32.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 5 章: 大規模もつれとノイズ伝播</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-<script>
+<script is:inline>
 function checkW3() {
   const raw = document.getElementById('w3-ans').value.replace(/[^01]/g, '');
   const fb = document.getElementById('w3-fb');
@@ -208,6 +149,4 @@ function checkW3() {
   }
 }
 </script>
-
-</body>
-</html>
+</WorkshopLayout>

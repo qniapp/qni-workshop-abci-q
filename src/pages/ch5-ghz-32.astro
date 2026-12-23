@@ -1,63 +1,10 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 5 章: 大規模もつれとノイズ伝播 | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html" class="current">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（2:25 - 3:00 / 35分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 2 部: FTQC（誤り訂正）</p>
-        <h1>第 5 章: 大規模もつれとノイズ伝播</h1>
-        <p class="lede">8〜32 量子ビットの GHZ 状態を作り、1 ビットの位相エラーが逆回路の適用後に離れた q0 へ集約する現象を観察します。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch5-ghz-32">
 <p>
-  <a href="ch4-qec.html">第 4 章</a>で学んだ誤り訂正を実用規模（回転表面符号など）へ広げると、1 論理量子ビットを守るだけでも 17〜49 量子ビット以上が必要になります。
+  <a href={`${base}ch4-qec/`}>第 4 章</a>で学んだ誤り訂正を実用規模（回転表面符号など）へ広げると、1 論理量子ビットを守るだけでも 17〜49 量子ビット以上が必要になります。
   この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてが<a href="https://qniapp.github.io/qni-tutorial-webgpu/entanglement/" target="_blank" rel="noopener">もつれ</a>た GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
 </p>
 
@@ -71,7 +18,7 @@
 <h2>対数深さによる GHZ 生成と位相エラーの集約</h2>
 
 <p>
-  32 量子ビットの GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) を実機で作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。
+  32 量子ビットの GHZ 状態 \(\frac&#123;|00\cdots 0\rangle + |11\cdots 1\rangle&#125;&#123;\sqrt&#123;2&#125;&#125;\) を実機で作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。
   しかしツリー状に並列化すれば、<code>1 → 2 → 4 → 8 → 16 → 32</code> と <strong>CNOT 5 段（\(\log_2 32\)、先頭の <h-gate></h-gate> を含めると 6 段）</strong> で 32 本すべてをもつれさせられます。
   <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、実機では<a href="https://qniapp.github.io/qni-tutorial-webgpu/decoherence/" target="_blank" rel="noopener">デコヒーレンス</a>（時間経過によるノイズ）の影響を大幅に減らせます。なお Qni WebGPU の回路では 1 列の同時 CNOT（q0 を制御・残りを標的）で同じ GHZ 状態を簡潔に表現できます。</span>
 </p>
@@ -139,12 +86,12 @@
 </figure>
 
 <p>
-  GHZ 状態 \(\frac{|00\cdots 0\rangle + |11\cdots 1\rangle}{\sqrt{2}}\) は「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
-  この状態のどのワイヤ（たとえば <code>q3</code> や <code>q15</code>）に位相回転 <rz-gate></rz-gate>(\(\theta\)) をかけても、\(|00\cdots 0\rangle\) には位相 \(-\theta/2\)（係数 \(e^{-i\theta/2}\)）、\(|11\cdots 1\rangle\) には位相 \(+\theta/2\)（係数 \(e^{+i\theta/2}\)）が掛かり、全体として相対位相 \(e^{i\theta}\) が \(|11\cdots 1\rangle\) の枝だけに乗ります。
+  GHZ 状態 \(\frac&#123;|00\cdots 0\rangle + |11\cdots 1\rangle&#125;&#123;\sqrt&#123;2&#125;&#125;\) は「全ビットが 0」と「全ビットが 1」の 2 枝だけの重ね合わせです。
+  この状態のどのワイヤ（たとえば <code>q3</code> や <code>q15</code>）に位相回転 <rz-gate></rz-gate>(\(\theta\)) をかけても、\(|00\cdots 0\rangle\) には位相 \(-\theta/2\)（係数 \(e^&#123;-i\theta/2&#125;\)）、\(|11\cdots 1\rangle\) には位相 \(+\theta/2\)（係数 \(e^&#123;+i\theta/2&#125;\)）が掛かり、全体として相対位相 \(e^&#123;i\theta&#125;\) が \(|11\cdots 1\rangle\) の枝だけに乗ります。
 </p>
 
 <div class="formula">
-  $$\frac{|00\cdots 0\rangle + e^{i\theta}|11\cdots 1\rangle}{\sqrt{2}} \xrightarrow{\text{同じ CNOT を再適用（もつれを解く）}} |0\cdots 0\rangle\left(\frac{|0\rangle + e^{i\theta}|1\rangle}{\sqrt{2}}\right)$$
+  $$\frac&#123;|00\cdots 0\rangle + e^&#123;i\theta&#125;|11\cdots 1\rangle&#125;&#123;\sqrt&#123;2&#125;&#125; \xrightarrow&#123;\text&#123;同じ CNOT を再適用（もつれを解く）&#125;&#125; |0\cdots 0\rangle\left(\frac&#123;|0\rangle + e^&#123;i\theta&#125;|1\rangle&#125;&#123;\sqrt&#123;2&#125;&#125;\right)$$
 </div>
 
 <p>
@@ -163,7 +110,7 @@
   </ol>
 </div>
 
-<qni-webgpu-circuit max-wire-count="8" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{GHZ生成&quot;],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[1],[&quot;{エラー&quot;],[1,1,1,&quot;Rz(π/2)&quot;,1,1,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;{もつれ解除&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,&quot;Bloch&quot;,1,1,1,1],[&quot;H&quot;,1,1,1,1,1,1,1],[&quot;Probability2&quot;,1,1,1,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="8" palette='["H","X","•","Rz","Bloch","Probability"]' circuit='{"cols":[["{GHZ生成"],["H",1,1,1,1,1,1,1],["•","X","X","X","X","X","X","X"],["}"],[1],["{エラー"],[1,1,1,"Rz(π/2)",1,1,1,1],["}"],["Bloch",1,1,"Bloch",1,1,1,1],["{もつれ解除"],["•","X","X","X","X","X","X","X"],["}"],["Bloch",1,1,"Bloch",1,1,1,1],["H",1,1,1,1,1,1,1],["Probability2",1,1,1,1,1,1,1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 5-2: ABCI-Q で 32 量子ビット GHZ を動かす</h2>
 
@@ -200,7 +147,7 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
 <h2>おわりに: 研究と学習への持ち帰り</h2>
 
@@ -214,12 +161,4 @@
   <li><strong>回路の共有:</strong> 編集した回路はそのままブラウザの URL ハッシュに記録されます。URL をコピーしてチャットやゼミ資料・論文の補足に貼るだけで、相手も同じ回路を 1 クリックで開けます。</li>
   <li><strong>基礎をさらに学ぶ:</strong> <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、もつれ、量子フーリエ変換、グローバー探索、ショアのアルゴリズム、量子誤り訂正までを同じスタイルで解説しています。</li>
 </ul>
-
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch4-qec.html"><div class="page-footer-text"><span class="page-footer-label">← 前の章</span><span class="page-footer-title">第 4 章 4.2: 非破壊シンドローム測定と訂正</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-
-</body>
-</html>
+</WorkshopLayout>

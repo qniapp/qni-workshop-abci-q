@@ -1,63 +1,10 @@
-<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>第 2 章 2.3: 4 qubit QAOA を回路で動かす | Qni Tutorial (ABCI-Q 実践)</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
-      startup: {
-        ready() {
-          MathJax.startup.defaultReady();
-          MathJax.startup.promise.then(() => {
-            document.documentElement.dataset.mathjax = "ready";
-          });
-        }
-      }
-    };
-  </script>
-  <script id="MathJax-script" defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-</head>
-<body>
-<div class="page-shell">
-  <aside class="sidebar">
-    <div class="sidebar-title">はじめに</div><nav>
-<a href="index.html">チュートリアルの進め方<span class="time-tag">0:00 - 0:10 (10分)</span></a>
-<a href="ch1-debug.html">第 1 章: 表示ブロックでデバッグする<span class="time-tag">0:10 - 0:25 (15分)</span></a>
-</nav>
-<div class="sidebar-title">第 1 部: NISQ（QAOA）</div><nav>
-<a href="ch2-maxcut.html">第 2 章 2.1: Max-Cut 問題とは？<span class="time-tag">0:25 - 0:40 (15分)</span></a>
-<a href="ch2-qaoa-overview.html">第 2 章 2.2: QAOA とは何か（概要と直感）<span class="time-tag">0:40 - 0:55 (15分)</span></a>
-<a href="ch2-qaoa.html" class="current">第 2 章 2.3: 4 qubit QAOA を回路で動かす<span class="time-tag">0:55 - 1:10 (15分)</span></a>
-<a href="ch3-qaoa-32.html">第 3 章: 32 qubit へのパラメータ転移<span class="time-tag">1:10 - 1:30 (20分)</span></a>
-</nav>
-<div class="sidebar-title">第 2 部: FTQC（誤り訂正）</div><nav>
-<a href="ch4-bitflip.html">第 4 章 4.1: ビット反転誤り訂正の基礎<span class="time-tag">1:45 - 2:00 (15分)</span></a>
-<a href="ch4-qec.html">第 4 章 4.2: 非破壊シンドローム測定と訂正<span class="time-tag">2:00 - 2:25 (25分)</span></a>
-<a href="ch5-ghz-32.html">第 5 章: 大規模もつれとノイズ伝播<span class="time-tag">2:25 - 3:00 (35分)</span></a>
-</nav>
-  </aside>
-  <div class="page-column">
-    <header class="site-header">
-      <a class="brand-logo" href="index.html">
-        <span class="brand-qni">Qni</span><span class="brand-tutorial">TUTORIAL</span>
-      </a>
-      <span class="header-meta">産総研 ABCI-Q 実践ハンズオン（0:55 - 1:10 / 15分）</span>
-    </header>
-    <main>
-      <div class="page-title-block">
-        <p class="section-label">第 1 部: NISQ（QAOA）</p>
-        <h1>第 2 章 2.3: 4 qubit QAOA を回路で動かす</h1>
-        <p class="lede">頂点 2 個の最も単純なグラフから 1 ゲートずつ組み立て、本物の Qni WebGPU 回路で 4 頂点リングの Max-Cut の近似解を求めます。</p>
-      </div>
-      <div class="content-with-margin">
-
+---
+import WorkshopLayout from '../layouts/WorkshopLayout.astro'
+const base = import.meta.env.BASE_URL
+---
+<WorkshopLayout slug="ch2-qaoa">
 <p>
-  <a href="ch2-qaoa-overview.html">2.2 節</a>で掴んだ「コスト層＋ミキサー層」の仕組みを、実際の量子ゲートへ組み立てます。
+  <a href={`${base}ch2-qaoa-overview/`}>2.2 節</a>で掴んだ「コスト層＋ミキサー層」の仕組みを、実際の量子ゲートへ組み立てます。
   まず頂点 2 個（辺 1 本）の最も単純なグラフから始め、4 頂点リング全体の QAOA 回路を動かします。
 </p>
 
@@ -145,10 +92,10 @@
     <tr><th>元の状態 \(|q_1 q_0\rangle\)</th><th>辺は切れる？</th><th>1 回目 CNOT 後</th><th>Rz(\(\gamma\)) の位相</th><th>2 回目 CNOT 後</th></tr>
   </thead>
   <tbody>
-    <tr><td>\(|00\rangle\)</td><td>切れない（同色）</td><td>\(|00\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|00\rangle\)</td></tr>
-    <tr><td>\(|01\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|11\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|01\rangle\)</td></tr>
-    <tr><td>\(|10\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|10\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^{+i\gamma/2}|10\rangle\)</td></tr>
-    <tr><td>\(|11\rangle\)</td><td>切れない（同色）</td><td>\(|01\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^{-i\gamma/2}|11\rangle\)</td></tr>
+    <tr><td>\(|00\rangle\)</td><td>切れない（同色）</td><td>\(|00\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^&#123;-i\gamma/2&#125;|00\rangle\)</td></tr>
+    <tr><td>\(|01\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|11\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^&#123;+i\gamma/2&#125;|01\rangle\)</td></tr>
+    <tr><td>\(|10\rangle\)</td><td><strong>切れる（異色）</strong></td><td>\(|10\rangle\)（\(q_1=1\)）</td><td>\(+\gamma/2\)</td><td>\(e^&#123;+i\gamma/2&#125;|10\rangle\)</td></tr>
+    <tr><td>\(|11\rangle\)</td><td>切れない（同色）</td><td>\(|01\rangle\)（\(q_1=0\)）</td><td>\(-\gamma/2\)</td><td>\(e^&#123;-i\gamma/2&#125;|11\rangle\)</td></tr>
   </tbody>
 </table>
 
@@ -158,22 +105,22 @@
   4 つの円の大きさ（確率 25%）はすべて同じまま、同色の \(|00\rangle, |11\rangle\) は右下（\(-135^\circ\)）、異色の \(|01\rangle, |10\rangle\) は左下（\(+135^\circ\)）へと<strong>針の向きだけが真下（\(180^\circ\)）を挟んで 90° ズレて開く</strong>のが見えます。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;X&quot;,&quot;•&quot;,&quot;Rz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;•&quot;,&quot;X&quot;],[1,&quot;Rz(3π/2)&quot;],[&quot;•&quot;,&quot;X&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette='["H","X","•","Rz","Amps"]' circuit='{"cols":[["{初期化"],["H","H"],["}"],[1],["{コスト層"],["•","X"],[1,"Rz(3π/2)"],["•","X"],["}"],["Amps2",1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
-  この 3 ゲートのかたまりは量子計算で頻出するため、まとめて <strong><rzz-gate></rzz-gate>(\(\gamma\)) ゲート</strong>（\(R_{ZZ}(\gamma) = e^{-i\frac{\gamma}{2} Z \otimes Z}\)）と呼びます。
+  この 3 ゲートのかたまりは量子計算で頻出するため、まとめて <strong><rzz-gate></rzz-gate>(\(\gamma\)) ゲート</strong>（\(R_&#123;ZZ&#125;(\gamma) = e^&#123;-i\frac&#123;\gamma&#125;&#123;2&#125; Z \otimes Z&#125;\)）と呼びます。
   Qni WebGPU では同じ列の 2 本のワイヤへ同じ角度の <rzz-gate></rzz-gate> を 2 つ並べて置くだけで、上の <code>CNOT - Rz(γ) - CNOT</code> と<strong>完全に同じ操作を 1 列で</strong>書けます。
   下の回路と上の回路で、<amps-display></amps-display> 振幅表示ブロックの円と針がまったく同じになっていることを確かめてください。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/2)&quot;,&quot;Rzz(3π/2)&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette='["H","Rzz","Amps"]' circuit='{"cols":[["{初期化"],["H","H"],["}"],[1],["{コスト層"],["Rzz(3π/2)","Rzz(3π/2)"],["}"],["Amps2",1]]}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ミキサー層の部品: 全ビットへの Rx(β)</h2>
 
 <p>
   コスト層で位相を刻んだら、次はすべての量子ビットに <rx-gate></rx-gate>(\(\beta\)) ゲートを 1 つずつ並べて<strong>ミキサー層</strong>を作ります。
   <rx-gate></rx-gate>(\(\beta\)) ゲートは \(R_x(\beta) = \cos(\beta/2)I - i\sin(\beta/2)X\) として各ビットの <code>0</code> と <code>1</code> を混ぜ合わせ、\(0 < \beta < 2\pi\) では主な寄与として 1 ビット違いの隣の状態へ振幅を \(-90^\circ\) 回しながら分け与えます（全ビットに同時適用するため、2 ビット以上の同時反転の寄与も加わります）。
-  <label for="sn-c2-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">初期状態 \(|+\rangle^{\otimes n}\) は Pauli X（\(R_x\)）の固有状態なので、コスト層が何もしない（\(\gamma=0\)）と \(R_x(\beta)\) をかけても測定確率は変わりません。コスト層で位相のズレが生じたときに、干渉が測定確率の変化として現れます。</span>
+  <label for="sn-c2-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c2-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">初期状態 \(|+\rangle^&#123;\otimes n&#125;\) は Pauli X（\(R_x\)）の固有状態なので、コスト層が何もしない（\(\gamma=0\)）と \(R_x(\beta)\) をかけても測定確率は変わりません。コスト層で位相のズレが生じたときに、干渉が測定確率の変化として現れます。</span>
 </p>
 
 <p>
@@ -181,7 +128,7 @@
   コスト層直後には異色（\(|01\rangle, |10\rangle\)）が同色（\(|00\rangle, |11\rangle\)）より時計回りに \(90^\circ\) ズレていた（右下 \(-135^\circ\) から真下 \(180^\circ\) を越えて時計回りに \(90^\circ\) 回った位置が左下 \(+135^\circ\)）ため、ミキサー層を通ると<strong>最適解 \(|01\rangle, |10\rangle\) が 50% ずつ（合計 100%）に膨らみ、最悪解 \(|00\rangle, |11\rangle\) は振幅が完全に打ち消し合って確率 0% になります</strong>。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Rx&quot;,&quot;Amps&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(β)&quot;,&quot;Rx(β)&quot;],[&quot;}&quot;],[&quot;Amps2&quot;,1]],&quot;params&quot;:{&quot;γ&quot;:&quot;3π_2&quot;,&quot;β&quot;:&quot;π_4&quot;}}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette='["H","Rzz","Rx","Amps"]' circuit='{"cols":[["{初期化"],["H","H"],["}"],[1],["{コスト層"],["Rzz(γ)","Rzz(γ)"],["}"],[1],["{ミキサー層"],["Rx(β)","Rx(β)"],["}"],["Amps2",1]],"params":{"γ":"3π_2","β":"π_4"}}' show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
   これで 2 頂点グラフの QAOA が 1 層で完成しました。
@@ -189,7 +136,7 @@
   リングの 4 辺すべてに <rzz-gate></rzz-gate>(\(\gamma\)) をかけると、最適解（\(|0101\rangle, |1010\rangle\)・カット 4 本）には \(+2\gamma\)、中間解（カット 2 本）には \(0\)、最悪解（\(|0000\rangle, |1111\rangle\)・カット 0 本）には \(-2\gamma\) の位相が乗ります。
   1 頂点を反転すると 2 本の辺が同時に切り替わるため、中間解どうしでは位相変化が打ち消し合って 0 になる一方、最適解や最悪解と 1 ビット違いの中間解の間では 2 辺分（\(\pm 2\gamma\)）の位相差が付きます。
   2 頂点のときの半分である \(\gamma = 3\pi/4\)（このリングでは周期 \(\pi\) のため \(-\pi/4\) と同じ）を選ぶと、最適解は \(+3\pi/2 \equiv -90^\circ\)（右向き）、中間解は \(0^\circ\)（真上）、最悪解は \(-3\pi/2 \equiv +90^\circ\)（左向き）となり、最適解が中間解より時計回りにちょうど \(90^\circ\) ズレた状態を作れます。
-  2.2 節の厳密式 \(P_{\mathrm{cut}} = \frac{1}{2} - \frac{1}{4}\sin(2\gamma)\sin(2\beta)\) からも、\((\gamma, \beta) = (3\pi/4, \pi/4)\) が期待カット数の最大値（1 辺あたり 75%）を与えることが確かめられます。
+  2.2 節の厳密式 \(P_&#123;\mathrm&#123;cut&#125;&#125; = \frac&#123;1&#125;&#123;2&#125; - \frac&#123;1&#125;&#123;4&#125;\sin(2\gamma)\sin(2\beta)\) からも、\((\gamma, \beta) = (3\pi/4, \pi/4)\) が期待カット数の最大値（1 辺あたり 75%）を与えることが確かめられます。
 </p>
 
 <h2>確率表示ブロックからの期待カット数計算</h2>
@@ -207,7 +154,7 @@
   これらを足した \(50\% + 50\% = 100\%\) が、この辺のカット確率（期待カット数 1.00 / 1 本）です。
 </p>
 
-<qni-webgpu-circuit max-wire-count="2" palette="[&quot;H&quot;,&quot;Rzz&quot;,&quot;Rx&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(β)&quot;,&quot;Rx(β)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1]],&quot;params&quot;:{&quot;γ&quot;:&quot;3π_2&quot;,&quot;β&quot;:&quot;π_4&quot;}}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="2" palette='["H","Rzz","Rx","Probability"]' circuit='{"cols":[["{初期化"],["H","H"],["}"],[1],["{コスト層"],["Rzz(γ)","Rzz(γ)"],["}"],[1],["{ミキサー層"],["Rx(β)","Rx(β)"],["}"],["Probability2",1]],"params":{"γ":"3π_2","β":"π_4"}}' show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
   4 頂点リングでも考え方はまったく同じです。
@@ -248,7 +195,7 @@
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1],[1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1],[1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;],[&quot;Rzz(γ)&quot;,1,1,&quot;Rzz(γ)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]],&quot;params&quot;:{&quot;γ&quot;:&quot;3π_4&quot;,&quot;β&quot;:&quot;π_4&quot;}}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette='["H","Rx","Rzz","Amps","Probability"]' circuit='{"cols":[["{初期化"],["H","H","H","H"],["}"],[1],["{コスト層"],["Rzz(γ)","Rzz(γ)",1,1],[1,"Rzz(γ)","Rzz(γ)",1],[1,1,"Rzz(γ)","Rzz(γ)"],["Rzz(γ)",1,1,"Rzz(γ)"],["}"],[1],["{ミキサー層"],["Rx(β)","Rx(β)","Rx(β)","Rx(β)"],["}"],["Probability2",1,"Probability2",1]],"params":{"γ":"3π_4","β":"π_4"}}' show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 2-2: 共有パラメータを動かして別の角度と比較する</h2>
 
@@ -267,11 +214,11 @@
   逆に下の回路から <code>γ</code> を <code>3π/4</code>、<code>β</code> を <code>π/4</code> へ戻すと、カット確率が <strong>75.0%</strong> へ一気に回復することを確かめてみてください。
 </p>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1,1],[1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;,1],[1,1,&quot;Rzz(γ)&quot;,&quot;Rzz(γ)&quot;],[&quot;Rzz(γ)&quot;,1,1,&quot;Rzz(γ)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;,&quot;Rx(β)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]],&quot;params&quot;:{&quot;γ&quot;:&quot;π_2&quot;,&quot;β&quot;:&quot;π_2&quot;}}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette='["H","Rx","Rzz","Amps","Probability"]' circuit='{"cols":[["{初期化"],["H","H","H","H"],["}"],[1],["{コスト層"],["Rzz(γ)","Rzz(γ)",1,1],[1,"Rzz(γ)","Rzz(γ)",1],[1,1,"Rzz(γ)","Rzz(γ)"],["Rzz(γ)",1,1,"Rzz(γ)"],["}"],[1],["{ミキサー層"],["Rx(β)","Rx(β)","Rx(β)","Rx(β)"],["}"],["Probability2",1,"Probability2",1]],"params":{"γ":"π_2","β":"π_2"}}' show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
   ここで 1 つ大きな疑問が生まれます。「4 量子ビットで見つけた最適角度 \((\gamma = 3\pi/4,\; \beta = \pi/4)\) は、頂点が <strong>32 個</strong>に増えてもそのまま通用するのでしょうか？」
-  次の <a href="ch3-qaoa-32.html">第 3 章</a> では、この角度をそのまま ABCI-Q の 32 量子ビット回路へ持ち込みます。
+  次の <a href={`${base}ch3-qaoa-32/`}>第 3 章</a> では、この角度をそのまま ABCI-Q の 32 量子ビット回路へ持ち込みます。
 </p>
 
 <h2>クイズ</h2>
@@ -301,14 +248,9 @@
   ></orbit-prompt>
 </orbit-reviewarea>
 
-<script type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
+<script is:inline type="module" src="https://js.withorbit.com/orbit-web-component.js"></script>
 
-        <footer class="page-footer"><div class="page-footer-nav"><a class="page-footer-link page-footer-prev" href="ch2-qaoa-overview.html"><div class="page-footer-text"><span class="page-footer-label">← 前の節</span><span class="page-footer-title">第 2 章 2.2: QAOA とは何か（概要と直感）</span></div></a><a class="page-footer-link page-footer-next" href="ch3-qaoa-32.html"><div class="page-footer-text"><span class="page-footer-label">次の章 →</span><span class="page-footer-title">第 3 章: 32 qubit へのパラメータ転移</span></div></a></div></footer>
-      </div>
-    </main>
-  </div>
-</div>
-<script>
+<script is:inline>
 function checkW2() {
   const v = parseFloat(document.getElementById('w2-ans').value);
   const fb = document.getElementById('w2-fb');
@@ -321,5 +263,4 @@ function checkW2() {
   }
 }
 </script>
-</body>
-</html>
+</WorkshopLayout>
