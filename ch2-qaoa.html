@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>第 2 章 2.3: 4 qubit QAOA を回路で動かす | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223d" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223d"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261223e" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261223e"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -160,7 +160,7 @@
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[&quot;{コスト層&quot;],[&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1,1],[1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1],[1,1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;],[&quot;Rzz(3π/4)&quot;,1,1,&quot;Rzz(3π/4)&quot;],[&quot;}&quot;],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1,1],[1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;,1],[1,1,&quot;Rzz(3π/4)&quot;,&quot;Rzz(3π/4)&quot;],[&quot;Rzz(3π/4)&quot;,1,1,&quot;Rzz(3π/4)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;,&quot;Rx(π/4)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <h2>ハンズオン 2-2: ダメな角度 (\(\pi/2, \pi/2\)) と比べる</h2>
 
@@ -169,7 +169,7 @@
   末尾の <probability-display></probability-display> 確率表示ブロック が <strong>50.0%（ランダムと同じ 2.00 / 4 本）</strong>へ落ちており、角度のチューニングがいかに効いているかが一目で分かります。
 </p>
 
-<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[&quot;{コスト層&quot;],[&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1,1],[1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1],[1,1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;],[&quot;Rzz(π/2)&quot;,1,1,&quot;Rzz(π/2)&quot;],[&quot;}&quot;],[&quot;{ミキサー層&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="4" palette="[&quot;H&quot;,&quot;Rx&quot;,&quot;Rzz&quot;,&quot;Amps&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{初期化&quot;],[&quot;H&quot;,&quot;H&quot;,&quot;H&quot;,&quot;H&quot;],[&quot;}&quot;],[1],[&quot;{コスト層&quot;],[&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1,1],[1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;,1],[1,1,&quot;Rzz(π/2)&quot;,&quot;Rzz(π/2)&quot;],[&quot;Rzz(π/2)&quot;,1,1,&quot;Rzz(π/2)&quot;],[&quot;}&quot;],[1],[&quot;{ミキサー層&quot;],[&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;,&quot;Rx(π/2)&quot;],[&quot;}&quot;],[&quot;Probability2&quot;,1,&quot;Probability2&quot;,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
 <p>
   ここで 1 つ大きな疑問が生まれます。「4 量子ビットで見つけた最適角度 \((R_{ZZ}\, 3\pi/4,\; R_x\, \pi/4)\) は、頂点が <strong>32 個</strong>に増えてもそのまま通用するのでしょうか？」

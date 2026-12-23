@@ -1,5 +1,5 @@
 // Standalone <qni-webgpu-circuit> matching qni-tutorial-webgpu/src/components/qni-webgpu-circuit.ts
-import './qni-inline-gates.js?v=20261223d';
+import './qni-inline-gates.js?v=20261223e';
 const QNI_APP_BASE_URL = 'https://qniapp.github.io/qni-webgpu/';
 let embedModulePromise;
 
