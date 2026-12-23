@@ -132,15 +132,16 @@ orbit-reviewarea {
 }
 
 figure.static-diagram {
-  margin: 22px 0;
+  margin: 24px 0;
 }
+figcaption,
 figure.static-diagram figcaption,
 figure.media-figure figcaption {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   text-align: center;
-  margin-top: 10px;
-  line-height: 1.5;
+  margin-top: 8px;
+  line-height: 20px;
 }
 figure.media-figure {
   margin: 20px 0 24px;
@@ -236,12 +237,15 @@ qni-webgpu-circuit {
 .tutorial-note p { margin: 0; font-size: 15px; line-height: 1.7; }
 
 .static-diagram {
-  border: 1px solid var(--border); border-radius: 12px;
-  background: var(--bg-2); padding: 16px 20px; margin: 22px 0; overflow-x: auto;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 24px 0;
 }
 .static-diagram.wide { width: 100% !important; max-width: 920px; clear: both; }
-.static-diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
-.diagram-caption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; }
+.static-diagram svg { display: block; margin: 0 auto; width: 100%; max-width: 100%; height: auto; }
+.diagram-caption { font-size: 14px; color: var(--muted); text-align: center; margin-top: 8px; line-height: 20px; }
 
 .handson-box {
   border: 1px solid #b8cde8; background: #f8fbff;
