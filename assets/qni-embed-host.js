@@ -1,11 +1,11 @@
 // Standalone <qni-webgpu-circuit> matching qni-tutorial-webgpu/src/components/qni-webgpu-circuit.ts
-import './qni-inline-gates.js?v=20261223e';
+import './qni-inline-gates.js?v=20261223f';
 const QNI_APP_BASE_URL = 'https://qniapp.github.io/qni-webgpu/';
 let embedModulePromise;
 
 function loadEmbedModule() {
   if (!embedModulePromise) {
-    embedModulePromise = import(new URL('../qni-webgpu-6f52bf0f/qni-embed.mjs', import.meta.url));
+    embedModulePromise = import(new URL('../qni-webgpu-76dcc9a5/qni-embed.mjs', import.meta.url));
   }
   return embedModulePromise;
 }
@@ -16,8 +16,11 @@ function buildQniAppUrl(circuitJson) {
 
 function estimateEmbedHeight(circuit, paletteAttr, maxWireCount, showStatePanel, width) {
   let wires = 1;
+  let hasParams = false;
   try {
-    const cols = JSON.parse(circuit).cols || [];
+    const parsedDoc = JSON.parse(circuit);
+    const cols = parsedDoc.cols || [];
+    hasParams = Boolean(parsedDoc.params && Object.keys(parsedDoc.params).length > 0);
     for (const col of cols) {
       for (let row = 0; row < col.length; row++) {
         const token = col[row];
@@ -41,7 +44,7 @@ function estimateEmbedHeight(circuit, paletteAttr, maxWireCount, showStatePanel,
       }
     }
   } catch (_) {}
-  const lastLine = 8 - shift + 256 + 56 * (wires - 1);
+  const lastLine = 8 - shift + 256 + (hasParams ? 42 : 0) + 56 * (wires - 1);
   const bottom = lastLine + 52;
   return Math.ceil(Math.max(lastLine + 56, bottom + (showStatePanel ? 272 : 16)) + 8);
 }
