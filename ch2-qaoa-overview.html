@@ -247,53 +247,53 @@
     <rect width="600" height="226" fill="url(#dot-s2)"/>
 
     <!-- Column Headers -->
-    <text x="148" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#4f4e4a">Step 1（初期化直後）</text>
-    <text x="308" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">コスト層 (γ = 3π/4)</text>
-    <text x="468" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#100f0f">Step 2（コスト層直後）</text>
+    <text x="168" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#4f4e4a">Step 1（初期化直後）</text>
+    <text x="304" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#205ea6">コスト層 (γ = 3π/4)</text>
+    <text x="456" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#100f0f">Step 2（コスト層直後）</text>
 
     <!-- Row 1: 0101 (4 cuts, optimal) -->
     <text x="16" y="64" font-size="12.5" font-weight="700" fill="#205ea6">最適解</text>
     <text x="16" y="81" font-size="11.5" fill="#6f6e69" font-family="monospace">|0101⟩ (4本)</text>
-    <!-- Before circle -->
-    <circle cx="148" cy="68" r="20" fill="#eef4fb" stroke="#205ea6" stroke-width="1.6"/>
-    <line x1="148" y1="68" x2="148" y2="48" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="178" y="72" font-size="11.5" fill="#6f6e69" font-family="monospace">6.25%</text>
+    <!-- Before: outer circle r=22, inner probability circle r=5.5 (6.25%), needle to top -->
+    <circle cx="168" cy="68" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
+    <circle cx="168" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
+    <line x1="168" y1="68" x2="168" y2="46" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
     <!-- Arrow -->
-    <line x1="242" y1="68" x2="374" y2="68" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-s2)"/>
-    <text x="308" y="61" text-anchor="middle" font-size="11.5" fill="#205ea6">左へ 90° 回る</text>
-    <!-- After circle (phase -90° = left) -->
-    <circle cx="430" cy="68" r="20" fill="#bfdbfe" stroke="#205ea6" stroke-width="2"/>
-    <line x1="430" y1="68" x2="410" y2="68" stroke="#100f0f" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="460" y="64" font-size="12" font-weight="700" fill="#205ea6">6.25% のまま</text>
-    <text x="460" y="80" font-size="11.5" fill="#4f4e4a">針だけ左向き (-90°)</text>
+    <line x1="224" y1="68" x2="384" y2="68" stroke="#205ea6" stroke-width="1.8" marker-end="url(#arr-s2)"/>
+    <text x="304" y="60" text-anchor="middle" font-size="11.5" fill="#205ea6">左へ 90° 回る</text>
+    <!-- After: same r=5.5 inner circle, needle left -->
+    <circle cx="430" cy="68" r="22" fill="#fffcf0" stroke="#205ea6" stroke-width="1.8"/>
+    <circle cx="430" cy="68" r="5.5" fill="#7db4e8" stroke="#205ea6" stroke-width="1.2"/>
+    <line x1="430" y1="68" x2="408" y2="68" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="466" y="72" font-size="12.5" font-weight="700" fill="#205ea6">針が左向き (-90°)</text>
 
     <!-- Row 2: 0011 (2 cuts, mid) -->
     <text x="16" y="128" font-size="12.5" font-weight="700" fill="#4f4e4a">中間解</text>
     <text x="16" y="145" font-size="11.5" fill="#6f6e69" font-family="monospace">|0011⟩ (2本)</text>
-    <circle cx="148" cy="132" r="20" fill="#f2f0e5" stroke="#878580" stroke-width="1.6"/>
-    <line x1="148" y1="132" x2="148" y2="112" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="178" y="136" font-size="11.5" fill="#6f6e69" font-family="monospace">6.25%</text>
-    <line x1="242" y1="132" x2="374" y2="132" stroke="#878580" stroke-width="1.8" marker-end="url(#arr-s2-g)"/>
-    <text x="308" y="125" text-anchor="middle" font-size="11.5" fill="#6f6e69">0°（回らない）</text>
-    <circle cx="430" cy="132" r="20" fill="#e6e4d9" stroke="#6f6e69" stroke-width="2"/>
-    <line x1="430" y1="132" x2="430" y2="112" stroke="#100f0f" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="460" y="128" font-size="12" font-weight="700" fill="#4f4e4a">6.25% のまま</text>
-    <text x="460" y="144" font-size="11.5" fill="#4f4e4a">針は真上 (0°)</text>
+    <circle cx="168" cy="132" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
+    <circle cx="168" cy="132" r="5.5" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
+    <line x1="168" y1="132" x2="168" y2="110" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <line x1="224" y1="132" x2="384" y2="132" stroke="#878580" stroke-width="1.8" marker-end="url(#arr-s2-g)"/>
+    <text x="304" y="124" text-anchor="middle" font-size="11.5" fill="#6f6e69">0°（回らない）</text>
+    <circle cx="430" cy="132" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.8"/>
+    <circle cx="430" cy="132" r="5.5" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
+    <line x1="430" y1="132" x2="430" y2="110" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="466" y="136" font-size="12.5" font-weight="700" fill="#4f4e4a">針は真上 (0°)</text>
 
     <!-- Row 3: 0000 (0 cuts, worst) -->
     <text x="16" y="192" font-size="12.5" font-weight="700" fill="#af3029">最悪解</text>
     <text x="16" y="209" font-size="11.5" fill="#6f6e69" font-family="monospace">|0000⟩ (0本)</text>
-    <circle cx="148" cy="196" r="20" fill="#fdf2f1" stroke="#af3029" stroke-width="1.6"/>
-    <line x1="148" y1="196" x2="148" y2="176" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
-    <text x="178" y="200" font-size="11.5" fill="#6f6e69" font-family="monospace">6.25%</text>
-    <line x1="242" y1="196" x2="374" y2="196" stroke="#af3029" stroke-width="1.8" marker-end="url(#arr-s2-r)"/>
-    <text x="308" y="189" text-anchor="middle" font-size="11.5" fill="#af3029">右へ 90° 回る</text>
-    <circle cx="430" cy="196" r="20" fill="#fecdd3" stroke="#af3029" stroke-width="2"/>
-    <line x1="430" y1="196" x2="450" y2="196" stroke="#100f0f" stroke-width="2.4" stroke-linecap="round"/>
-    <text x="460" y="192" font-size="12" font-weight="700" fill="#af3029">6.25% のまま</text>
-    <text x="460" y="208" font-size="11.5" fill="#4f4e4a">針だけ右向き (+90°)</text>
+    <circle cx="168" cy="196" r="22" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
+    <circle cx="168" cy="196" r="5.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
+    <line x1="168" y1="196" x2="168" y2="174" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <line x1="224" y1="196" x2="384" y2="196" stroke="#af3029" stroke-width="1.8" marker-end="url(#arr-s2-r)"/>
+    <text x="304" y="188" text-anchor="middle" font-size="11.5" fill="#af3029">右へ 90° 回る</text>
+    <circle cx="430" cy="196" r="22" fill="#fffcf0" stroke="#af3029" stroke-width="1.8"/>
+    <circle cx="430" cy="196" r="5.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
+    <line x1="430" y1="196" x2="452" y2="196" stroke="#100f0f" stroke-width="2.1" stroke-linecap="round"/>
+    <text x="466" y="200" font-size="12.5" font-weight="700" fill="#af3029">針が右向き (+90°)</text>
   </svg>
-  <figcaption>図 2-7: コスト層は円の大きさ（確率 6.25%）を変えず、カット数に応じて針の向き（位相）だけを 3 方向へ分ける。</figcaption>
+  <figcaption>図 2-7: コスト層では真ん中の確率円（6.25%）の大きさは一切変わらず、カット数に応じて針の向き（位相）だけが 3 方向へ分かれる。</figcaption>
 </figure>
 
 <h3>Step 3（ミキサー層・角度 \(\beta\)）：隣り合う候補を混ぜて確率を動かす</h3>
@@ -324,40 +324,44 @@
     <!-- Left side: Constructive interference on |0101> -->
     <text x="150" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#205ea6">最適解 |0101⟩：波が強め合う</text>
 
-    <!-- Neighbor wave in -->
-    <circle cx="56" cy="102" r="17" fill="#e6e4d9" stroke="#6f6e69" stroke-width="1.6"/>
-    <line x1="56" y1="102" x2="56" y2="85" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="56" y="135" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
-    <text x="56" y="149" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">0001, 0111…</text>
+    <!-- Neighbor wave in (6.25% -> inner r=7.5 in outer r=30) -->
+    <circle cx="58" cy="102" r="28" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
+    <circle cx="58" cy="102" r="7" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
+    <line x1="58" y1="102" x2="58" y2="74" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="58" y="148" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
+    <text x="58" y="163" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">0001, 0111…</text>
 
     <!-- Mixing arrow -->
-    <line x1="80" y1="102" x2="152" y2="102" stroke="#205ea6" stroke-width="2.2" marker-end="url(#arr-s3-b)"/>
-    <text x="116" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">同じ向きで合流</text>
+    <line x1="94" y1="102" x2="178" y2="102" stroke="#205ea6" stroke-width="2.2" marker-end="url(#arr-s3-b)"/>
+    <text x="136" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">同じ向きで合流</text>
 
-    <!-- Big amplified circle -->
-    <circle cx="218" cy="102" r="42" fill="#bfdbfe" stroke="#205ea6" stroke-width="2.4"/>
-    <line x1="218" y1="102" x2="178" y2="102" stroke="#100f0f" stroke-width="2.6" stroke-linecap="round"/>
-    <text x="218" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">6.25% → 26.6%</text>
-    <text x="218" y="182" text-anchor="middle" font-size="11.5" fill="#4f4e4a">円が大きく膨らむ</text>
+    <!-- Amplified circle (26.6% -> inner r=14.4 in outer r=28) -->
+    <circle cx="222" cy="102" r="28" fill="#fffcf0" stroke="#205ea6" stroke-width="2"/>
+    <circle cx="222" cy="102" r="14.4" fill="#7db4e8" stroke="#205ea6" stroke-width="1.5"/>
+    <line x1="222" y1="102" x2="194" y2="102" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="222" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#205ea6">6.25% → 26.6%</text>
+    <text x="222" y="165" text-anchor="middle" font-size="11.5" fill="#4f4e4a">中の円が大きく膨らむ</text>
 
     <!-- Right side: Destructive interference on |0000> -->
     <text x="450" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="#af3029">最悪解 |0000⟩：波が打ち消し合う</text>
 
     <!-- Neighbor wave in -->
-    <circle cx="356" cy="102" r="17" fill="#e6e4d9" stroke="#6f6e69" stroke-width="1.6"/>
-    <line x1="356" y1="102" x2="356" y2="85" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="356" y="135" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
-    <text x="356" y="149" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">1000, 0100…</text>
+    <circle cx="358" cy="102" r="28" fill="#fffcf0" stroke="#6f6e69" stroke-width="1.6"/>
+    <circle cx="358" cy="102" r="7" fill="#c7c5bc" stroke="#6f6e69" stroke-width="1.2"/>
+    <line x1="358" y1="102" x2="358" y2="74" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
+    <text x="358" y="148" text-anchor="middle" font-size="11" fill="#6f6e69">隣の候補 (2本)</text>
+    <text x="358" y="163" text-anchor="middle" font-size="10.5" fill="#6f6e69" font-family="monospace">1000, 0100…</text>
 
     <!-- Mixing arrow -->
-    <line x1="380" y1="102" x2="472" y2="102" stroke="#af3029" stroke-width="2.2" marker-end="url(#arr-s3-r)"/>
-    <text x="426" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#af3029">逆向きに衝突</text>
+    <line x1="394" y1="102" x2="478" y2="102" stroke="#af3029" stroke-width="2.2" marker-end="url(#arr-s3-r)"/>
+    <text x="436" y="92" text-anchor="middle" font-size="11.5" font-weight="700" fill="#af3029">逆向きに衝突</text>
 
-    <!-- Small shrunk circle -->
-    <circle cx="518" cy="102" r="11" fill="#fecdd3" stroke="#af3029" stroke-width="2"/>
-    <line x1="518" y1="102" x2="528" y2="102" stroke="#100f0f" stroke-width="2" stroke-linecap="round"/>
-    <text x="518" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">6.25% → 1.6%</text>
-    <text x="518" y="182" text-anchor="middle" font-size="11.5" fill="#4f4e4a">円が小さく縮む</text>
+    <!-- Shrunk circle (1.6% -> inner r=3.5 in outer r=28) -->
+    <circle cx="522" cy="102" r="28" fill="#fffcf0" stroke="#af3029" stroke-width="2"/>
+    <circle cx="522" cy="102" r="3.5" fill="#f0a3a0" stroke="#af3029" stroke-width="1.2"/>
+    <line x1="522" y1="102" x2="550" y2="102" stroke="#100f0f" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="522" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#af3029">6.25% → 1.6%</text>
+    <text x="522" y="165" text-anchor="middle" font-size="11.5" fill="#4f4e4a">中の円が小さく縮む</text>
   </svg>
   <figcaption>図 2-8: ミキサー層で 1 ビット違いの隣どうしが混ざると、最適解は強め合って確率が跳ね上がり、最悪解は打ち消し合って縮む。</figcaption>
 </figure>
@@ -532,13 +536,13 @@ function updateLab() {
     const isWorst = (CUTS[i] === 0);
     expCut += prob * CUTS[i];
     if (isOpt) optProb += prob;
-    const maxR = 17, rad = Math.min(maxR, Math.max(2, (amp / 0.55) * maxR));
-    const nx = Math.sin(phase) * rad, ny = -Math.cos(phase) * rad;
-    const fillCol = isOpt ? "#bfdbfe" : (isWorst ? "#fecdd3" : "#e6e4d9");
+    const maxR = 17, rad = Math.min(maxR, Math.max(1.8, amp * maxR));
+    const nx = Math.sin(phase) * maxR, ny = -Math.cos(phase) * maxR;
+    const fillCol = isOpt ? "#7db4e8" : (isWorst ? "#f0a3a0" : "#c7c5bc");
     const strokeCol = isOpt ? "#205ea6" : (isWorst ? "#af3029" : "#6f6e69");
     const cell = document.createElement('div');
     cell.className = 'amp-cell' + (isOpt ? ' optimal' : (isWorst ? ' worst' : ''));
-    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="17" fill="none" stroke="#dad8ce" stroke-width="1"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.5"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.8" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
+    cell.innerHTML = `<svg viewBox="-21 -21 42 42" width="44" height="44"><circle cx="0" cy="0" r="${maxR}" fill="#fffcf0" stroke="${strokeCol}" stroke-width="1.3"/><circle cx="0" cy="0" r="${rad.toFixed(1)}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.1"/><line x1="0" y1="0" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#100f0f" stroke-width="1.6" stroke-linecap="round"/></svg><div class="amp-ket">|${ket}⟩</div><div class="amp-meta">${(prob*100).toFixed(1)}%</div>`;
     grid.appendChild(cell);
   }
   document.getElementById('kpi-cut').textContent = expCut.toFixed(2) + " / 4.00 本";
