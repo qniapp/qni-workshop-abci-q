@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>第 4 章 4.2: 非破壊シンドローム測定と訂正 | Qni Tutorial (ABCI-Q 実践)</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27%3E%3Ccircle cx=%2714%27 cy=%2714%27 r=%2711%27 fill=%27%23205ea6%27/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="assets/tutorial.css?v=20261223f" />
-  <script type="module" src="assets/qni-embed-host.js?v=20261223f"></script>
+  <link rel="stylesheet" href="assets/tutorial.css?v=20261223g" />
+  <script type="module" src="assets/qni-embed-host.js?v=20261223g"></script>
   <script>
     window.MathJax = {
       tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
@@ -140,32 +140,28 @@
 
 <h2>ハンズオン 4-2: 5 量子ビットの非破壊自動訂正回路</h2>
 
-<div class="tutorial-note future">
-  <p><strong>現在の機能と今後のアップデート予定:</strong> 現在の Qni WebGPU の古典条件付きゲートは単一変数（<code>X&lt;a</code>）のみ対応しています。2 変数の組み合わせ（<code>X&lt;s0&amp;!s1</code> 等）は今後追加予定のため、下の回路では 1 ラウンド分の自動訂正を量子制御ドット（<control-gate></control-gate> と白丸 <code>◦</code>）で組んでいます（連続して複数ラウンド訂正する場合は、各ラウンド後に補助ビットを測定して \(|0\rangle\) へ初期化します）。</p>
-</div>
-
 <div class="handson-box">
   <div class="handson-title">やるべきこと（5 量子ビット: データ 3 + 補助 2）</div>
   <ol>
-    <li>下の埋め込み回路の左端にある <bloch-display></bloch-display> ブロッホ球表示ブロック（<rx-gate></rx-gate>(\(\pi/3\)) 直後の元の状態）と、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロック（自動訂正後に確認のため復号した状態）を比べます。途中の <code>q1</code>（<code>d1</code>）に <x-gate></x-gate> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
-    <li>補助ビット（下 2 本: <code>q3=s0</code>, <code>q4=s1</code>）に置いた <probability-display></probability-display> 確率表示ブロックが <strong>\(|11\rangle\)（100%）</strong> を示していることを確認します。</li>
-    <li>途中の <code>q1</code> にある <x-gate></x-gate> ゲートをドラッグして <code>q0</code>（<code>d0</code>）、<code>q2</code>（<code>d2</code>）へ動かしてみてください。<probability-display></probability-display> 確率表示ブロック（リトルエンディアン \(|s_1 s_0\rangle\)）が <strong>\(|11\rangle \to |01\rangle \to |10\rangle\)</strong> と切り替わりながら、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックはぶれずに保たれます。</li>
-    <li>パレットから <x-gate></x-gate> ゲートをもう 1 個別のデータワイヤへドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロックが反転することも確かめてみましょう。</li>
+    <li>下の埋め込み回路の左端にある <bloch-display></bloch-display> ブロッホ球表示ブロック（<rx-gate></rx-gate>(\(\pi/3\)) 直後の元の状態）と、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロック（動的訂正後に確認のため復号した状態）を比べます。途中の <code>q1</code>（<code>d1</code>）に <x-gate></x-gate> エラーが入っているのに、<strong>元の角度へ完全に戻っている</strong>ことを確認します。</li>
+    <li>補助ビット（下 2 本: <code>q3=s0</code>, <code>q4=s1</code>）の <code>Measure&gt;s0</code>・<code>Measure&gt;s1</code> でシンドロームを古典変数へ読み出し、続く「動的訂正」ブロックの <code>X&lt;s0&amp;!s1</code>（<code>q0</code>）・<code>X&lt;s0&amp;s1</code>（<code>q1</code>）・<code>X&lt;!s0&amp;s1</code>（<code>q2</code>）を見てください。現在のシンドローム <code>(s0, s1) = (1, 1)</code> に一致する <strong><code>q1</code> の <code>X&lt;s0&amp;s1</code> だけが発火</strong>し、条件に合わない残り 2 個はグレーアウトされます（条件ラベルにカーソルを乗せると、参照している測定ゲートが連動してハイライトされます）。</li>
+    <li>途中の <code>q1</code> にある <x-gate></x-gate> ゲートをドラッグして <code>q0</code>（<code>d0</code>）、<code>q2</code>（<code>d2</code>）へ動かしてみてください。シンドローム <code>(s0, s1)</code> が <strong><code>(1, 1) → (1, 0) → (0, 1)</code></strong> と切り替わり、発火する条件付き <x-gate></x-gate> ゲートがリアルタイムに切り替わりながら、右端の <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックはぶれずに保たれます。</li>
+    <li>パレットから <x-gate></x-gate> ゲートをもう 1 個別のデータワイヤへドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロックが反転することも確かめてみましょう。また、各条件ゲートのラベルをクリック（またはゲートを右クリック）すると、<code>s0</code> / <code>!s0</code> チップから条件式を対話的に編集できます。</li>
   </ol>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ:</strong> 符号化直後と<strong>パリティ抽出の直前（エラー区間の前後）</strong>にデータビット 3 本すべてへ <h-gate></h-gate> ゲートを挟み、中央の <x-gate></x-gate> を <z-gate></z-gate> へ差し替えて、Z エラー（位相反転）を直せる「<a href="https://qniapp.github.io/qni-tutorial-webgpu/phase_flip_code/" target="_blank" rel="noopener">位相反転符号</a>」へ書き換えてみましょう。
   </div>
 </div>
 
-<qni-webgpu-circuit max-wire-count="5" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;•&quot;,&quot;◦&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,1,1],[&quot;}&quot;],[1],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[1],[&quot;{エラー&quot;],[1,&quot;X&quot;,1,1,1],[&quot;}&quot;],[1],[&quot;{パリティ&quot;],[&quot;•&quot;,1,1,&quot;X&quot;,1],[1,&quot;•&quot;,1,&quot;X&quot;,&quot;X&quot;],[1,1,&quot;•&quot;,1,&quot;X&quot;],[&quot;}&quot;],[1,1,1,&quot;Probability2&quot;,1],[&quot;{訂正&quot;],[&quot;X&quot;,1,1,&quot;•&quot;,&quot;◦&quot;],[1,&quot;X&quot;,1,&quot;•&quot;,&quot;•&quot;],[1,1,&quot;X&quot;,&quot;◦&quot;,&quot;•&quot;],[&quot;}&quot;],[1],[&quot;{復号&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
+<qni-webgpu-circuit max-wire-count="5" palette="[&quot;X&quot;,&quot;Z&quot;,&quot;H&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;,&quot;Probability&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備&quot;],[&quot;Rx(π/3)&quot;,1,1,1,1],[&quot;Bloch&quot;,1,1,1,1],[&quot;}&quot;],[1],[&quot;{符号化&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[1],[&quot;{エラー&quot;],[1,&quot;X&quot;,1,1,1],[&quot;}&quot;],[1],[&quot;{シンドローム測定&quot;],[&quot;•&quot;,1,1,&quot;X&quot;,1],[1,&quot;•&quot;,1,&quot;X&quot;,&quot;X&quot;],[1,1,&quot;•&quot;,1,&quot;X&quot;],[1,1,1,&quot;Measure&gt;s0&quot;,&quot;Measure&gt;s1&quot;],[&quot;}&quot;],[1],[&quot;{動的訂正&quot;],[&quot;X&lt;s0&amp;!s1&quot;,&quot;X&lt;s0&amp;s1&quot;,&quot;X&lt;!s0&amp;s1&quot;],[&quot;}&quot;],[1],[&quot;{復号&quot;],[&quot;•&quot;,&quot;X&quot;,&quot;X&quot;,1,1],[&quot;}&quot;],[&quot;Bloch&quot;,1,1,1,1]]}" show-state-panel="false"></qni-webgpu-circuit>
 
-<p style="font-size:13px; color:#6f6e69; margin-top:-8px;">※ 5 量子ビット回路は横に広いため、右側の「訂正」「復号」と末尾のブロッホ球表示ブロックを見るときは回路内を左右にスクロールするか、左下の「Qni で開く」で全画面表示してください。</p>
+<p style="font-size:13px; color:#6f6e69; margin-top:-8px;">※ 5 量子ビット回路は横に広いため、右側の「動的訂正」「復号」と末尾のブロッホ球表示ブロックを見るときは回路内を左右にスクロールするか、左下の「Qni で開く」で全画面表示してください。</p>
 
-<h2>ハンズオン 4-3: 測定変数と古典条件付きゲート</h2>
+<h2>ハンズオン 4-3: 古典フィードバックの応用（量子テレポーテーション）</h2>
 
 <p>
-  Qni WebGPU は測定結果を古典変数へ保存し（<code>Measure&gt;a</code>）、その結果に応じて後続のゲートを実行する（<code>X&lt;b</code>, <code>Z&lt;a</code>）古典フィードバックにも対応しています。
-  下の<a href="https://qniapp.github.io/qni-tutorial-webgpu/teleportation_circuit/" target="_blank" rel="noopener">量子テレポーテーション</a>回路で、単一フラグの条件付き訂正がどう動くか確認しましょう（測定結果が変わっても、右端の <code>q2</code> のブロッホ球は常に元の角度へ一致します）。
+  同じ測定変数と古典条件付きゲートの仕組みは、誤り訂正だけでなく<a href="https://qniapp.github.io/qni-tutorial-webgpu/teleportation_circuit/" target="_blank" rel="noopener">量子テレポーテーション</a>の動的フィードバックにもそのまま使えます。
+  下の回路では 2 本のベル測定結果を <code>Measure&gt;a</code>・<code>Measure&gt;b</code> で記録し、単一フラグの <code>X&lt;b</code>・<code>Z&lt;a</code> で遠隔の <code>q2</code> を元の状態へ復元します（測定結果がランダムに変わっても、右端の <code>q2</code> のブロッホ球は常に元の角度へ一致します）。
 </p>
 
 <qni-webgpu-circuit max-wire-count="3" palette="[&quot;H&quot;,&quot;X&quot;,&quot;Z&quot;,&quot;•&quot;,&quot;Measure&quot;,&quot;Bloch&quot;]" circuit="{&quot;cols&quot;:[[&quot;{準備・ベル対&quot;],[&quot;Rx(π/3)&quot;,1,1],[&quot;Bloch&quot;,&quot;H&quot;,1],[1,&quot;•&quot;,&quot;X&quot;],[&quot;}&quot;],[1],[&quot;{ベル測定&quot;],[&quot;•&quot;,&quot;X&quot;,1],[&quot;H&quot;,1,1],[&quot;Measure>a&quot;,&quot;Measure>b&quot;,1],[&quot;}&quot;],[1],[&quot;{訂正&quot;],[1,1,&quot;X<b&quot;],[1,1,&quot;Z<a&quot;],[&quot;}&quot;],[1,1,&quot;Bloch&quot;]]}" show-state-panel="false"></qni-webgpu-circuit>
