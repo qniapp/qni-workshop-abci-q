@@ -96,7 +96,7 @@ const base = import.meta.env.BASE_URL
     <li>パレットから <x-gate></x-gate> ゲートをもう 1 個別のデータワイヤへドラッグして「2 ビット同時エラー」を起こすと、多数決が裏目に出て右端の <bloch-display></bloch-display> ブロッホ球表示ブロックが反転することも確かめてみましょう。また、各条件ゲートのラベルをクリック（またはゲートを右クリック）すると、<code>s0</code> / <code>!s0</code> チップから条件式を対話的に編集できます。</li>
   </ol>
   <div class="pro-challenge">
-    <strong>プロ向けチャレンジ:</strong> 符号化直後と<strong>パリティ抽出の直前（エラー区間の前後）</strong>にデータビット 3 本すべてへ <h-gate></h-gate> ゲートを挟み、中央の <x-gate></x-gate> を <z-gate></z-gate> へ差し替えて、Z エラー（位相反転）を直せる「<a href="https://qniapp.github.io/qni-tutorial-webgpu/phase_flip_code/" target="_blank" rel="noopener">位相反転符号</a>」へ書き換えてみましょう。
+    <strong>プロ向けチャレンジ:</strong> 符号化直後と<strong>パリティ抽出の直前（エラー区間の前後）</strong>にデータビット 3 本すべてへ <h-gate></h-gate> ゲートを挟み、中央の <x-gate></x-gate> を <z-gate></z-gate> へ差し替えて、Z エラー（位相反転）を直せる「<a href="https://qniapp.github.io/qni/phase_flip_code.html" target="_blank" rel="noopener">位相反転符号</a>」へ書き換えてみましょう。
   </div>
 </div>
 
@@ -107,12 +107,12 @@ const base = import.meta.env.BASE_URL
 <h2>ハンズオン 4-3: 古典フィードバックの応用（量子テレポーテーション）</h2>
 
 <p>
-  同じ測定変数と古典条件付きゲートの仕組みは、誤り訂正だけでなく<a href="https://qniapp.github.io/qni-tutorial-webgpu/teleportation_circuit/" target="_blank" rel="noopener">量子テレポーテーション</a>の動的フィードバックにもそのまま使えます。
+  同じ測定変数と古典条件付きゲートの仕組みは、誤り訂正だけでなく<a href="https://qniapp.github.io/qni/teleportation_circuit.html" target="_blank" rel="noopener">量子テレポーテーション</a>の動的フィードバックにもそのまま使えます。
   下の回路では 2 本のベル測定結果を <code>Measure&gt;a</code>・<code>Measure&gt;b</code> で記録し、単一フラグの <code>X&lt;b</code>・<code>Z&lt;a</code> で遠隔の <code>q2</code> を元の状態へ復元します（測定結果がランダムに変わっても、右端の <code>q2</code> のブロッホ球は常に元の角度へ一致します）。
 </p>
 
 <qni-webgpu-circuit max-wire-count="3" palette='["H","X","Z","•","Measure","Bloch"]' circuit='{"cols":[["{準備・ベル対"],["Rx(π/3)",1,1],["Bloch","H",1],[1,"•","X"],["}"],[1],["{ベル測定"],["•","X",1],["H",1,1],["Measure>a","Measure>b",1],["}"],[1],["{訂正"],[1,1,"X<b"],[1,1,"Z<a"],["}"],[1,1,"Bloch"]]}' show-state-panel="false"></qni-webgpu-circuit>
-<p><a class="qni-open-btn sub" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7B%E6%BA%96%E5%82%99%22%5D%2C%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E5%AF%BE%22%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9A%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E8%A8%82%E6%AD%A3%22%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B%22%7D%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">フル画面の Qni WebGPU でこの回路を開く ↗</a></p>
+<p><a class="qni-open-btn sub" href="https://qniapp.net/#%7B%22cols%22%3A%5B%5B%22%7B%E6%BA%96%E5%82%99%22%5D%2C%5B%22Rx%28%CF%80%2F3%29%22%2C1%2C1%5D%2C%5B%22Bloch%22%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E5%AF%BE%22%5D%2C%5B1%2C%22H%22%2C1%5D%2C%5B1%2C%22%E2%80%A2%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E3%83%99%E3%83%AB%E6%B8%AC%E5%AE%9A%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C1%5D%2C%5B%22H%22%2C1%2C1%5D%2C%5B%22Measure%3Ea%22%2C%22Measure%3Eb%22%2C1%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E8%A8%82%E6%AD%A3%22%5D%2C%5B1%2C1%2C%22X%3Cb%22%5D%2C%5B1%2C1%2C%22Z%3Ca%22%5D%2C%5B%22%7D%22%5D%2C%5B1%2C1%2C%22Bloch%22%5D%5D%7D" target="_blank" rel="noopener">フル画面の Qni WebGPU でこの回路を開く ↗</a></p>
 
 <h2>クイズ</h2>
 

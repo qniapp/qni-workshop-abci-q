@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL
 <WorkshopLayout slug="ch5-ghz-32">
 <p>
   <a href={`${base}ch4-qec/`}>第 4 章</a>で学んだ誤り訂正を実用規模（回転表面符号など）へ広げると、1 論理量子ビットを守るだけでも 17〜49 量子ビット以上が必要になります。
-  この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてが<a href="https://qniapp.github.io/qni-tutorial-webgpu/entanglement/" target="_blank" rel="noopener">もつれ</a>た GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
+  この章では ABCI-Q の 32 量子ビットを使い、<strong>32 本すべてが<a href="https://qniapp.github.io/qni/entanglement.html" target="_blank" rel="noopener">もつれ</a>た GHZ 状態で局所位相エラーが全体にどう伝播するか</strong>を観察します。
 </p>
 
 <h2>大規模 FTQC 検証と ABCI-Q の役割</h2>
@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL
 <p>
   32 量子ビットの GHZ 状態 \(\frac&#123;|00\cdots 0\rangle + |11\cdots 1\rangle&#125;&#123;\sqrt&#123;2&#125;&#125;\) を実機で作るとき、CNOT を 1 本ずつ直列に並べると 31 段かかります。
   しかしツリー状に並列化すれば、<code>1 → 2 → 4 → 8 → 16 → 32</code> と <strong>CNOT 5 段（\(\log_2 32\)、先頭の <h-gate></h-gate> を含めると 6 段）</strong> で 32 本すべてをもつれさせられます。
-  <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、実機では<a href="https://qniapp.github.io/qni-tutorial-webgpu/decoherence/" target="_blank" rel="noopener">デコヒーレンス</a>（時間経過によるノイズ）の影響を大幅に減らせます。なお Qni WebGPU の回路では 1 列の同時 CNOT（q0 を制御・残りを標的）で同じ GHZ 状態を簡潔に表現できます。</span>
+  <label for="sn-c5-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-c5-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">回路の深さ（段数）を log₂(N) に抑えることで、実機では<a href="https://qniapp.github.io/qni/decoherence.html" target="_blank" rel="noopener">デコヒーレンス</a>（時間経過によるノイズ）の影響を大幅に減らせます。なお Qni WebGPU の回路では 1 列の同時 CNOT（q0 を制御・残りを標的）で同じ GHZ 状態を簡潔に表現できます。</span>
 </p>
 
 <figure class="static-diagram">
@@ -82,7 +82,7 @@ const base = import.meta.env.BASE_URL
     <rect x="454" y="118" width="118" height="28" rx="5" fill="#fffcf0" stroke="#dad8ce" stroke-width="1.2"/>
     <text x="513" y="136" text-anchor="middle" font-size="10.5" fill="#4f4e4a">q15 自身は |0⟩ へ戻る</text>
   </svg>
-  <figcaption>図 5-1: GHZ 状態の 1 本（<code>q15</code>）へ入れた局所位相エラーが、同じ CNOT による<a href="https://qniapp.github.io/qni-tutorial-webgpu/disentangle/" target="_blank" rel="noopener">もつれ解除</a>のあと離れた <code>q0</code> へ集約する流れ。</figcaption>
+  <figcaption>図 5-1: GHZ 状態の 1 本（<code>q15</code>）へ入れた局所位相エラーが、同じ CNOT による<a href="https://qniapp.github.io/qni/disentangle.html" target="_blank" rel="noopener">もつれ解除</a>のあと離れた <code>q0</code> へ集約する流れ。</figcaption>
 </figure>
 
 <p>
@@ -121,7 +121,7 @@ const base = import.meta.env.BASE_URL
     <li>32 本の中央にある <code>q15</code> に入れた <rz-gate></rz-gate>(\(\pi/2\)) が、もつれ解除の後に離れた <code>q0</code> の <bloch-display></bloch-display> ブロッホ球表示ブロックと <probability-display></probability-display> 確率表示ブロック（\(|00\rangle\) 50% / \(|01\rangle\) 50%）へ丸ごと集約することを確認します。</li>
     <li><code>q15</code> の角度を <rz-gate></rz-gate>(\(\pi\)) に変えて再実行すると、末尾の <probability-display></probability-display> 確率表示ブロック（リトルエンディアン \(|q_1 q_0\rangle\)）が 50% / 50%（エラーなし時は \(|00\rangle\)）から <strong>\(|01\rangle\)（<code>q0=1, q1=0</code>）へ 100% 反転</strong>します。</li>
   </ol>
-  <a class="qni-open-btn" href="https://qniapp.github.io/qni-webgpu/#%7B%22cols%22%3A%5B%5B%22%7BGHZ%E7%94%9F%E6%88%90%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E4%BD%8D%E7%9B%B8%E3%82%A8%E3%83%A9%E3%83%BC%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E3%82%82%E3%81%A4%E3%82%8C%E8%A7%A3%E9%99%A4%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E8%AA%AD%E3%81%BF%E5%87%BA%E3%81%97%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q GPU モード）を開く ↗</a>
+  <a class="qni-open-btn" href="https://qniapp.net/#%7B%22cols%22%3A%5B%5B%22%7BGHZ%E7%94%9F%E6%88%90%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B1%5D%2C%5B%22%7B%E4%BD%8D%E7%9B%B8%E3%82%A8%E3%83%A9%E3%83%BC%22%5D%2C%5B1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Rz%28%CF%80%2F2%29%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E3%82%82%E3%81%A4%E3%82%8C%E8%A7%A3%E9%99%A4%22%5D%2C%5B%22%E2%80%A2%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%2C%22X%22%5D%2C%5B%22%7D%22%5D%2C%5B%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C%22Bloch%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B1%5D%2C%5B%22%7B%E8%AA%AD%E3%81%BF%E5%87%BA%E3%81%97%22%5D%2C%5B%22H%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%2C%5B%22%7D%22%5D%2C%5B%22Probability2%22%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%2C1%5D%5D%7D" target="_blank" rel="noopener">32 qubit GHZ（ABCI-Q GPU モード）を開く ↗</a>
   <div class="pro-challenge">
     <strong>プロ向けチャレンジ（量子センシングの直感）:</strong> 32 本のうち 2 箇所（例: <code>q15</code> と <code>q20</code>）に <rz-gate></rz-gate>(\(\pi/4\)) を 1 つずつ置いて実行すると、<code>q0</code> に集約する位相が足し合わさって \(\pi/2\) になります。全 32 本に微小な磁場による位相 \(\theta\) がかかると <code>q0</code> では \(32\theta\) に増幅するため、GHZ 状態を高感度センサへ応用する研究が進んでいます（ただし独立な位相ノイズによるデコヒーレンスも \(N\) 倍速く進むため、その対策とセットで研究されています）。
   </div>
@@ -156,9 +156,9 @@ const base = import.meta.env.BASE_URL
 </p>
 
 <ul>
-  <li><strong>普段のアイデア検証・学習（1〜16 量子ビット）:</strong> 自宅や職場のブラウザで <a href="https://qniapp.github.io/qni-webgpu/" target="_blank" rel="noopener">Qni WebGPU</a> を開くだけで、インストール不要ですぐ動きます。</li>
+  <li><strong>普段のアイデア検証・学習（1〜16 量子ビット）:</strong> 自宅や職場のブラウザで <a href="https://qniapp.net/" target="_blank" rel="noopener">Qni WebGPU</a> を開くだけで、インストール不要ですぐ動きます。</li>
   <li><strong>大規模検証（17〜32 量子ビット）:</strong> ABCI-Q 上の Qni WebGPU で GPU モードを使えば、約 43 億個の基底状態（振幅）を持つ回路から部分確率やブロッホ球を直接観測できます。</li>
   <li><strong>回路の共有:</strong> 編集した回路はそのままブラウザの URL ハッシュに記録されます。URL をコピーしてチャットやゼミ資料・論文の補足に貼るだけで、相手も同じ回路を 1 クリックで開けます。</li>
-  <li><strong>基礎をさらに学ぶ:</strong> <a href="https://qniapp.github.io/qni-tutorial-webgpu/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、もつれ、量子フーリエ変換、グローバー探索、ショアのアルゴリズム、量子誤り訂正までを同じスタイルで解説しています。</li>
+  <li><strong>基礎をさらに学ぶ:</strong> <a href="https://qniapp.github.io/qni/" target="_blank" rel="noopener">Qni チュートリアル本編</a>では、位相、もつれ、量子フーリエ変換、グローバー探索、ショアのアルゴリズム、量子誤り訂正までを同じスタイルで解説しています。</li>
 </ul>
 </WorkshopLayout>

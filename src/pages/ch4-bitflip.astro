@@ -5,14 +5,14 @@ const base = import.meta.env.BASE_URL
 <WorkshopLayout slug="ch4-bitflip">
 <p>
   ここから後半の第 2 部（FTQC: 誤り耐性量子計算）に入ります。
-  まずは次の節の非破壊シンドローム測定を理解する基礎として、<strong>3 量子ビットの<a href="https://qniapp.github.io/qni-tutorial-webgpu/bit_flip_code/" target="_blank" rel="noopener">ビット反転符号</a></strong>の仕組みを順を追って確かめます。
+  まずは次の節の非破壊シンドローム測定を理解する基礎として、<strong>3 量子ビットの<a href="https://qniapp.github.io/qni/bit_flip_code.html" target="_blank" rel="noopener">ビット反転符号</a></strong>の仕組みを順を追って確かめます。
 </p>
 
 <h2>クローン禁止定理と量子もつれによる符号化</h2>
 
 <p>
   古典コンピュータでビット反転ノイズ（<code>0 ↔ 1</code>）を防ぐ最も単純な方法は、同じビットを 3 つにコピーして多数決を取ることです（<code>0 → 000</code>, <code>1 → 111</code>）。
-  しかし量子計算には<strong><a href="https://qniapp.github.io/qni-tutorial-webgpu/no_cloning_theorem/" target="_blank" rel="noopener">クローン禁止定理</a></strong>があるため、未知の重ね合わせ状態 \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\) をそのまま 3 つ複製して \(|\psi\rangle|\psi\rangle|\psi\rangle\) にすることは物理法則としてできません。
+  しかし量子計算には<strong><a href="https://qniapp.github.io/qni/no_cloning_theorem.html" target="_blank" rel="noopener">クローン禁止定理</a></strong>があるため、未知の重ね合わせ状態 \(|\psi\rangle = \alpha|0\rangle + \beta|1\rangle\) をそのまま 3 つ複製して \(|\psi\rangle|\psi\rangle|\psi\rangle\) にすることは物理法則としてできません。
   <label for="sn-c4a-tutor-1" class="margin-note__toggle margin-note__toggle--tutor"></label><input type="checkbox" id="sn-c4a-tutor-1" class="margin-note__toggle margin-note__input" /><span class="margin-note margin-note--tutor"><span class="tutor-badge">講師・チューター向け</span>休憩明けの導入パートです。「独立したコピー（\(|\psi\rangle|\psi\rangle|\psi\rangle\)）ではなく、もつれ（\(\alpha|000\rangle + \beta|111\rangle\)）で符号化する」という違いを図 4-1 で対比させると、初心者の疑問がすっきり解消します。</span>
 </p>
 
@@ -70,7 +70,7 @@ const base = import.meta.env.BASE_URL
     <text x="450" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#205ea6">基底 |0⟩, |1⟩ に沿って 3 本をもつれさせる</text>
     <text x="450" y="192" text-anchor="middle" font-size="11" fill="#6f6e69">振幅 α, β を壊さず冗長化できる</text>
   </svg>
-  <figcaption>図 4-1: 未知の状態を 3 つに複製することはクローン禁止定理で禁じられているが、CNOT 2 回で基底に沿って<a href="https://qniapp.github.io/qni-tutorial-webgpu/entanglement/" target="_blank" rel="noopener">もつれ</a>させれば冗長化できる。</figcaption>
+  <figcaption>図 4-1: 未知の状態を 3 つに複製することはクローン禁止定理で禁じられているが、CNOT 2 回で基底に沿って<a href="https://qniapp.github.io/qni/entanglement.html" target="_blank" rel="noopener">もつれ</a>させれば冗長化できる。</figcaption>
 </figure>
 
 <p>

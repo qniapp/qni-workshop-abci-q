@@ -84,7 +84,7 @@ const base = import.meta.env.BASE_URL
 <ol>
   <li><strong>1 回目の CNOT:</strong> 制御ビット <code>q0</code> を使って、2 ビットの排他的論理和（XOR：同じ色なら <code>0</code>、違う色なら <code>1</code>）で下のビット <code>q1</code> を上書きします（\(q_1 \leftarrow q_0 \oplus q_1\)）。</li>
   <li><strong><rz-gate></rz-gate>(\(\gamma\)):</strong> <code>q1</code> が <code>0</code>（同じ色）なら \(-\gamma/2\)、<code>1</code>（違う色）なら \(+\gamma/2\) の位相を付けます。</li>
-  <li><strong>2 回目の CNOT:</strong> <code>q1</code> を元の値へ戻します（<strong><a href="https://qniapp.github.io/qni-tutorial-webgpu/uncompute/" target="_blank" rel="noopener">アンコンピュート</a></strong>）。これでビット列は変えずに位相だけを残せます。</li>
+  <li><strong>2 回目の CNOT:</strong> <code>q1</code> を元の値へ戻します（<strong><a href="https://qniapp.github.io/qni/uncompute.html" target="_blank" rel="noopener">アンコンピュート</a></strong>）。これでビット列は変えずに位相だけを残せます。</li>
 </ol>
 
 <table>

@@ -412,7 +412,7 @@ const base = import.meta.env.BASE_URL
 <h3>良い角度の条件</h3>
 
 <p>
-  <a href="https://qniapp.github.io/qni-tutorial-webgpu/grover_iteration/" target="_blank" rel="noopener">グローバー探索</a>のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます（<a href="https://qniapp.github.io/qni-tutorial-webgpu/quantum_interference/" target="_blank" rel="noopener">量子干渉</a>）。
+  <a href="https://qniapp.github.io/qni/grover_iteration.html" target="_blank" rel="noopener">グローバー探索</a>のように正解だけを \(180^\circ\) 反転させるのとは違い、QAOA ではミキサー層（<rx-gate></rx-gate>）が隣の候補の波を<strong>右へ \(90^\circ\)（時計回り）回してから</strong>混ぜ合わせます（<a href="https://qniapp.github.io/qni/quantum_interference.html" target="_blank" rel="noopener">量子干渉</a>）。
   そのため、<strong>最適解の針が隣の中間解より時計回りにちょうど \(90^\circ\) 先（右向き）へ回る角度 \(\gamma\)</strong> を選ぶと強め合いと打ち消し合いが最も強く働きます。
   反対に、\(\gamma = \pi/2\) のように最適解と最悪解の針が同じ真下（\(180^\circ\)）へ折り返して重なってしまう角度では、両者が同じだけ増減するため、期待カット数はどの \(\beta\) でもランダムと同じ 2.00 / 4.00 本から動きません（\(\beta = \pi/2\) のときは全 16 状態が 6.25% のままです）。
 </p>

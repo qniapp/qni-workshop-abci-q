@@ -253,7 +253,7 @@ const base = import.meta.env.BASE_URL
 </table>
 
 <p>
-  一般のグラフに対する Max-Cut（最適化問題）は、<a href="https://qniapp.github.io/qni-tutorial-webgpu/complexity_classes/" target="_blank" rel="noopener">計算量理論</a>で <strong>NP 困難（NP-hard）</strong> に分類されます（カット数 \(k\) 以上が存在するか問う判定問題版は <strong>NP 完全</strong>）。
+  一般のグラフに対する Max-Cut（最適化問題）は、<a href="https://qniapp.github.io/qni/complexity_classes.html" target="_blank" rel="noopener">計算量理論</a>で <strong>NP 困難（NP-hard）</strong> に分類されます（カット数 \(k\) 以上が存在するか問う判定問題版は <strong>NP 完全</strong>）。
   そのため、どんなグラフに対しても高速（多項式時間）に必ず厳密な最適解を見つけるアルゴリズムは知られていません。
   <label for="sn-mc-1" class="margin-note__toggle margin-note--numbered"></label><input type="checkbox" id="sn-mc-1" class="margin-note__toggle margin-note__input" /><span class="margin-note">今回のような偶数頂点の輪っか状グラフ（青とオレンジを交互に塗るだけで全辺が切れる形）は特別に簡単ですが、辺が複雑に入り組んだ一般のグラフでは途端に難しくなります。本ワークショップでは、まず答えがすぐ分かる 4 頂点の輪っか状グラフを「結果が合っているか検算しやすい実験台」として使います。</span>
   そのため実用では完璧な最適解を諦めてでも<strong>現実的な時間でなるべく高いカット数（近似解）を出す</strong>アルゴリズムが重要になります。次節で学ぶ QAOA はまさにその近似解を狙う量子アルゴリズムです。
