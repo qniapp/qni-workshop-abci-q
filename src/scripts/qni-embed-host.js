@@ -14,7 +14,7 @@ function loadEmbedModule() {
 }
 
 function buildQniAppUrl(circuitJson) {
-  return QNI_APP_BASE_URL + '#' + encodeURIComponent(circuitJson);
+  return QNI_APP_BASE_URL + encodeURIComponent(circuitJson);
 }
 
 function estimateEmbedHeight(circuit, paletteAttr, maxWireCount, showStatePanel, width) {
